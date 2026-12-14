@@ -350,3 +350,5 @@ export async function getAliexpressOrder(
     carrier: logistics[0]?.logistic_service_name ? String(logistics[0].logistic_service_name) : null,
   };
 }
+
+export const aliexpressCall = call;
