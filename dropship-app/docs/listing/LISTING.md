@@ -16,8 +16,8 @@ brackets are for the text as written here.
 |---|---|---|
 | App icon (upload this) | `public/brand/icon-square-1200.png` | 1200 x 1200, full-bleed square. Shopify rounds the corners itself, so the upload must not be pre-rounded. |
 | App icon (rounded) | `public/brand/icon-1200.png`, `public/brand/icon.svg` | Transparent corners. For the landing page, decks, docs and social. |
-| Mark | `public/brand/mark.svg` | Glyph only, clay tones, for light surfaces. |
-| Wordmark | `public/brand/wordmark.svg` | "DropFlow" outlined from Inter Display SemiBold (SIL OFL 1.1), ink `#1F1E1B`. Swap the fill to `#F2EFE8` on dark surfaces. |
+| Mark | `public/brand/mark.svg` | Glyph only, in the brand gradient (#3634D1 to #8B3DFF to #FF7A5C), for light surfaces. |
+| Wordmark | `public/brand/wordmark.svg` | "DropFlow" outlined from Inter Display SemiBold (SIL OFL 1.1), ink `#1D1D1F`. Swap the fill to `#F5F5F7` on dark surfaces. |
 | Lockup | `public/brand/lockup.svg` | Mark + wordmark, horizontal. |
 | Feature image 1 | `docs/listing/feature-1600x900-1-import.png` | Import from AliExpress, Alibaba and Temu. |
 | Feature image 2 | `docs/listing/feature-1600x900-2-pricing.png` | Pricing rules and per-variant profit. |
@@ -35,8 +35,12 @@ node docs/listing/src/render.cjs feature-2  # one image
 ```
 
 **The icon.** A geometric drop (that also reads as a "D") carried by three
-layered streams: three supplier sources flowing into one store. Warm
-clay-to-peach gradient, ivory glyph with a soft clay shadow. Keep clear space
+layered streams: three supplier sources flowing into one store. The brand
+gradient (indigo #3634D1 to violet #8B3DFF to coral #FF7A5C, 120 degrees) with
+a soft white highlight, white glyph layers with a deep indigo shadow. Matches
+the in-app brand mark (`.df-brand__mark`). The feature images use the app's
+neutral canvas (#FFFFFF / #F5F5F7, ink #1D1D1F) with blue #0071E3 as the only
+action colour. Keep clear space
 around the mark of at least one stream band (about 7% of its width); don't
 recolour the bands, rotate the glyph or add effects.
 

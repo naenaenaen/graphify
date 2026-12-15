@@ -24,7 +24,7 @@ The extension needs Chrome or Edge 111 or later.
 2. Copy the **App URL** and the **Access token** (it starts with `dfx_`).
 3. Click the DropFlow icon in the toolbar, open **Connect store**, paste both
    values and click **Save**. The extension checks the connection and shows the
-   connected shop (for example `clay-and-co.myshopify.com`).
+   connected shop (for example `example-shop.myshopify.com`).
 
 **Test connection** checks the values in the form without saving them. If you
 regenerate the token in DropFlow, the old one stops working at once: paste the
