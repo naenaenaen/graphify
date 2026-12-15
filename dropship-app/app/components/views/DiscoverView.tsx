@@ -226,7 +226,7 @@ function DiscoverBody({
           </Button>
         </form>
 
-        <div className="df-discover-chips" role="list" aria-label="Trending niches">
+        <div className="df-discover-chips" role="group" aria-label="Trending niches">
           <Chip
             active={isFeed}
             onClick={() => {
@@ -362,7 +362,6 @@ function Chip({
   return (
     <motion.button
       type="button"
-      role="listitem"
       className={`df-discover-chip${active ? " df-discover-chip--active" : ""}`}
       aria-pressed={active}
       onClick={onClick}

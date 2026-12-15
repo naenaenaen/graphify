@@ -309,7 +309,7 @@ function LineRow({ line, currency }: { line: SupplierOrderLine; currency: string
   return (
     <li className="dfo-line">
       <div className="dfo-line__main">
-        <div className="dfo-line__title df-truncate" title={line.title}>
+        <div className="dfo-line__title df-clamp-2" title={line.title}>
           {line.title}
         </div>
         <div className="dfo-line__meta">
@@ -686,6 +686,8 @@ function Drawer({
   return (
     <AnimatePresence>
       {open ? (
+        // Keyboard handler traps Tab focus and closes on Escape for the dialog inside.
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div className="dfo-drawer-layer" key="drawer" onKeyDown={onKeyDown}>
           <motion.div
             className="dfo-scrim"
@@ -1089,7 +1091,7 @@ export function OrdersView({
 
       <section className="df-grid df-grid--4 dfo-stats" aria-label="Order summary">
         <GlassCard padding="md">
-          <Stat label="To place" value={totals.toPlace} hint={counts.failed ? `${counts.failed} need a retry` : "Ready for the supplier"} />
+          <Stat label="To place" value={totals.toPlace} hint={counts.failed ? `${counts.failed} ${counts.failed === 1 ? "needs" : "need"} a retry` : "Ready for the supplier"} />
         </GlassCard>
         <GlassCard padding="md">
           <Stat label="Awaiting tracking" value={totals.awaitingTracking} hint="Placed with suppliers" />

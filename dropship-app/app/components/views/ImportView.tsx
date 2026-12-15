@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { Link } from "react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  AppShell,
   Badge,
   Button,
   EmptyState,
@@ -256,7 +255,7 @@ export function ImportView({
   const isEmpty = items.length === 0 && pendingCount === 0;
 
   return (
-    <AppShell backdrop="app">
+    <>
       <MotionPage className="df-import">
         <PageHeader
           eyebrow="Import"
@@ -388,7 +387,7 @@ export function ImportView({
           setSelected(new Set());
         }}
       />
-    </AppShell>
+    </>
   );
 }
 

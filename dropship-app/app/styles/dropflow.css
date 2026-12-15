@@ -217,13 +217,15 @@ body {
   margin: 0;
 }
 
-.df-root a {
+/* Zero specificity so component classes (cards, buttons, list rows that
+   render as links) win without needing `.df-root a.foo` overrides. */
+:where(.df-root a) {
   color: var(--df-accent-ink);
   text-decoration: none;
   text-underline-offset: 3px;
 }
 
-.df-root a:hover {
+:where(.df-root a:hover) {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }

@@ -16,8 +16,10 @@ export const DEFAULT_RULES: PricingRules = {
   roundToCents: 99,
 };
 
-function roundMoney(n: number) {
-  return Math.round(n * 100) / 100;
+export function roundMoney(n: number) {
+  // toPrecision strips binary noise first, so half-cents round up as a person
+  // would expect (19.99 * 2.5 = 49.975 -> 49.98, not 49.97).
+  return Math.round(Number((n * 100).toPrecision(12))) / 100;
 }
 
 /**

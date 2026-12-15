@@ -90,7 +90,7 @@
   padding: 0;
   list-style: none;
 }
-.df-settings__nav-link {
+.df-root .df-settings__nav-link {
   position: relative;
   display: flex;
   align-items: center;
@@ -108,14 +108,15 @@
   position: relative;
   z-index: 1;
 }
-.df-settings__nav-link:hover {
+.df-root .df-settings__nav-link:hover {
   color: var(--df-ink);
+  text-decoration: none;
 }
 .df-settings__nav-link:focus-visible {
   outline: none;
   box-shadow: var(--df-focus-ring);
 }
-.df-settings__nav-link--on {
+.df-root .df-settings__nav-link--on {
   color: var(--df-ink);
 }
 .df-settings__nav-link--on .df-icon {

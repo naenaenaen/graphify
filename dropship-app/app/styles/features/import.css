@@ -449,11 +449,13 @@
   letter-spacing: -0.01em;
   min-height: calc(2 * 1.35em);
 }
-.df-import-card__link {
+.df-import-card__link,
+.df-root .df-import-card__link {
   color: inherit;
   text-decoration: none;
 }
-.df-import-card__link:hover {
+.df-import-card__link:hover,
+.df-root .df-import-card__link:hover {
   color: var(--df-accent-ink);
 }
 .df-import-card__link:focus-visible {
@@ -494,6 +496,11 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--df-ink-3);
+}
+.df-import-price__cost,
+.df-import-price__value {
+  /* Shared line box so the COST and PRICE labels sit on one baseline. */
+  line-height: 24px;
 }
 .df-import-price__cost {
   font-size: var(--df-text-13);

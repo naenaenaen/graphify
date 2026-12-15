@@ -273,7 +273,6 @@ export function AnalyticsView({
   const { totals, currency, range } = data;
   const period = `previous ${range} days`;
   const money = (v: number) => formatMoney(v, currency);
-  const moneyAxis = (v: number) => formatMoney(v, currency, true);
   const lowData = totals.orders.current > 0 && totals.orders.current < 3;
 
   const header = (

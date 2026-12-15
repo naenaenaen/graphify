@@ -16,7 +16,6 @@ import {
 import { AnimatePresence, Reorder, motion, useReducedMotion } from "motion/react";
 import {
   AnimatedNumber,
-  AppShell,
   Badge,
   Button,
   EmptyState,
@@ -825,7 +824,7 @@ function VariantsCard({
                       onChange={(checked) => update(r.key, { enabled: checked })}
                     />
                   </td>
-                  <td>
+                  <td className="dfe-vtable__variant">
                     <div className="dfe-variant">
                       <ProductThumb className="dfe-variant__thumb" src={r.v.image ?? null} alt="" size={40} radius={10} />
                       <div style={{ minWidth: 0 }}>
@@ -845,8 +844,8 @@ function VariantsCard({
                       </div>
                     </div>
                   </td>
-                  <td className="dfe-num">{formatMoney(r.v.cost, currency)}</td>
-                  <td className="dfe-num">
+                  <td className="dfe-num" data-label="Cost">{formatMoney(r.v.cost, currency)}</td>
+                  <td className="dfe-num" data-label="Price">
                     <MoneyInput
                       label={`Price for ${name}`}
                       currency={currency}
@@ -855,7 +854,7 @@ function VariantsCard({
                       onChange={(t) => update(r.key, { priceText: t })}
                     />
                   </td>
-                  <td className="dfe-num">
+                  <td className="dfe-num" data-label="Compare at">
                     <MoneyInput
                       label={`Compare-at price for ${name}`}
                       currency={currency}
@@ -866,10 +865,10 @@ function VariantsCard({
                       onChange={(t) => update(r.key, { compareText: t })}
                     />
                   </td>
-                  <td className={cx("dfe-num", profit !== null && profit < 0 && "dfe-profit--neg")}>
+                  <td className={cx("dfe-num", profit !== null && profit < 0 && "dfe-profit--neg")} data-label="Profit">
                     {profit === null ? "—" : formatMoney(profit, currency)}
                   </td>
-                  <td className="dfe-num">
+                  <td className="dfe-num" data-label="Margin">
                     {margin === null ? (
                       <span className="df-subtle">—</span>
                     ) : (
@@ -1173,6 +1172,8 @@ function SummaryCard({
                   {pushed ? " The Shopify product stays in your store." : ""}
                 </span>
                 <div className="df-row df-row--end">
+                  {/* Focus lands on the safe choice when the inline confirm opens. */}
+                  {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
                   <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} autoFocus>
                     Keep
                   </Button>
@@ -1211,7 +1212,7 @@ function safeHost(url: string): string | null {
 
 function EditorSkeleton({ backHref }: { backHref: string }) {
   return (
-    <AppShell backdrop="quiet">
+    <>
       <MotionPage className="dfe">
         <PageHeader eyebrow="Product editor" title={<Skeleton width={320} height={32} radius={10} />} back={{ href: backHref, label: "Import list" }} />
         <div className="dfe-layout" aria-busy="true" aria-label="Loading product">
@@ -1255,7 +1256,7 @@ function EditorSkeleton({ backHref }: { backHref: string }) {
           </div>
         </div>
       </MotionPage>
-    </AppShell>
+    </>
   );
 }
 
@@ -1355,7 +1356,7 @@ export function EditorView({
   const pushed = product.status === "pushed";
 
   return (
-    <AppShell backdrop="app">
+    <>
       <MotionPage className="dfe">
         <PageHeader
           eyebrow={pushed ? "Product editor · In Shopify" : "Product editor"}
@@ -1501,7 +1502,7 @@ export function EditorView({
           </StaggerItem>
         </div>
       </MotionPage>
-    </AppShell>
+    </>
   );
 }
 

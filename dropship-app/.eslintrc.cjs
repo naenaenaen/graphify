@@ -50,6 +50,19 @@ module.exports = {
       },
       rules: {
         "react/no-unknown-property": ["error", { ignore: ["variant"] }],
+        // Apostrophes and quotes in JSX copy are safe; only flag characters
+        // that are genuinely ambiguous in JSX text.
+        "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
+        // eslint-plugin-react-hooks v7 ships React Compiler rules in
+        // "recommended". DropFlow does not run the compiler (React 18), and
+        // the patterns they flag (latest-ref, reset-on-prop-change effects,
+        // the frozen outlet in app.tsx) are intentional, so keep them visible
+        // as warnings rather than build-breaking errors.
+        "react-hooks/set-state-in-effect": "warn",
+        "react-hooks/refs": "warn",
+        "react-hooks/purity": "warn",
+        "react-hooks/immutability": "warn",
+        "react-hooks/preserve-manual-memoization": "warn",
       },
     },
 
@@ -74,6 +87,35 @@ module.exports = {
         "plugin:import/recommended",
         "plugin:import/typescript",
       ],
+      rules: {
+        "@typescript-eslint/no-unused-vars": [
+          "error",
+          {
+            argsIgnorePattern: "^_",
+            varsIgnorePattern: "^_",
+            destructuredArrayIgnorePattern: "^_",
+            ignoreRestSiblings: true,
+          },
+        ],
+        // Supplier APIs (AliExpress, Shopify Admin) return loosely shaped
+        // JSON that the .server parsers narrow by hand.
+        "@typescript-eslint/no-explicit-any": "warn",
+      },
+    },
+
+    // Browser extension (Manifest V3, plain JS, runs outside the app bundle)
+    {
+      files: ["extension-browser/**/*.{js,mjs}"],
+      env: {
+        browser: true,
+        webextensions: true,
+      },
+    },
+    {
+      files: ["extension-browser/scripts/**/*.mjs"],
+      env: {
+        node: true,
+      },
     },
 
     // Node

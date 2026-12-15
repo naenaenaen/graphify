@@ -111,12 +111,15 @@ export async function matchLines(
     const variants = JSON.parse(product.variantsJson) as ImportVariant[];
     const skuId = skuByVariant.get(`gid://shopify/ProductVariant/${li.variant_id}`);
     const title = (li.variant_title || "").split(" / ").map((s) => s.trim());
+    const enabled = variants.filter((v) => v.enabled);
+    // Only fall back to "the" enabled variant when there is exactly one;
+    // guessing among several would send the wrong SKU to the supplier.
     const variant =
       variants.find((v) => skuId && v.sourceSkuId === skuId) ??
-      variants.find(
-        (v) => v.enabled && v.optionValues.length && v.optionValues.join("|") === title.join("|"),
+      enabled.find(
+        (v) => v.optionValues.length && v.optionValues.join("|") === title.join("|"),
       ) ??
-      variants.find((v) => v.enabled);
+      (enabled.length === 1 ? enabled[0] : undefined);
     if (!variant) continue;
     lines.push({
       shopifyLineItemId: String(li.id),
@@ -149,7 +152,9 @@ export async function recordOrder(
     [payload.customer?.first_name, payload.customer?.last_name].filter(Boolean).join(" ");
   return db.supplierOrder.upsert({
     where: { shop_shopifyOrderId: { shop, shopifyOrderId } },
-    update: { linesJson: JSON.stringify(lines) },
+    // orders/create can be delivered more than once. A redelivery must not
+    // rewrite an order the merchant may already have placed with a supplier.
+    update: {},
     create: {
       shop,
       shopifyOrderId,

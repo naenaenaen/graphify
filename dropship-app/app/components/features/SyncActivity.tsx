@@ -172,6 +172,8 @@ export function SyncActivity({
           {emptyText}
         </motion.p>
       ) : (
+        // Explicit role keeps list semantics in Safari, which drops them for list-style: none.
+        // eslint-disable-next-line jsx-a11y/no-redundant-roles
         <ul className="df-sync__list" role="list">
           <AnimatePresence initial={true} mode="popLayout">
             {rows.map((r, i) => {

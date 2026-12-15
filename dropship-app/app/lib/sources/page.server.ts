@@ -8,6 +8,7 @@
 // fetch below is a best-effort fallback for pages that do serve JSON-LD.
 
 import type { ImportVariant, NormalizedProduct, SourceName } from "../types";
+import { BlockedUrlError, safeFetch } from "../safe-fetch.server";
 
 const decode = (s: string) =>
   s
@@ -72,7 +73,8 @@ export function parseProductHtml(
     metaContent(html, "og:image"),
   ]
     .filter((s): s is string => typeof s === "string" && s.length > 0)
-    .map((s) => (s.startsWith("//") ? `https:${s}` : s));
+    .map((s) => (s.startsWith("//") ? `https:${s}` : s))
+    .filter((s) => /^https?:\/\//i.test(s));
 
   const offers = asArray(ld?.offers).flatMap((o: any) =>
     o?.["@type"] === "AggregateOffer" ? [{ ...o, price: o.lowPrice ?? o.price }] : [o],
@@ -122,22 +124,32 @@ export async function fetchProductPage(
   source: SourceName,
   productId: string | null,
 ): Promise<NormalizedProduct> {
-  const res = await fetch(url, {
-    redirect: "follow",
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-      "Accept-Language": "en-US,en;q=0.9",
-      Accept: "text/html,application/xhtml+xml",
-    },
-    signal: AbortSignal.timeout(15000),
-  });
+  // safeFetch refuses private/loopback/link-local hosts and re-checks every
+  // redirect hop, so a pasted link can't reach the app's own network.
+  let res;
+  try {
+    res = await safeFetch(url, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+        Accept: "text/html,application/xhtml+xml",
+      },
+      timeoutMs: 15000,
+      maxBytes: 5 * 1024 * 1024,
+    });
+  } catch (e) {
+    if (e instanceof BlockedUrlError) throw new Error(`${e.message} Paste a public supplier product link.`);
+    throw new Error(
+      `Couldn't reach the supplier page (${e instanceof Error ? e.message : "network error"}). Use the browser extension to import this product.`,
+    );
+  }
   if (!res.ok) {
     throw new Error(
       `The supplier page answered HTTP ${res.status}. Use the browser extension to import this product.`,
     );
   }
-  const html = await res.text();
+  const html = res.text;
   const product = parseProductHtml(html, res.url || url, source, productId);
   if (!product || !product.variants[0].cost) {
     throw new Error(
@@ -235,11 +247,54 @@ export function normalizeExtensionPayload(body: any): NormalizedProduct {
   };
 }
 
+const URL_ATTR = /(\s)((?:xlink:)?href|src|action|formaction|poster|background|data|lowsrc|dynsrc)(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/gi;
+const SAFE_SCHEME = /^(https?|mailto|tel):/;
+
+/** Decode the entities and control characters browsers ignore in URLs. */
+function decodeUrlForCheck(v: string): string {
+  return v
+    .replace(/&#x([0-9a-f]+);?/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16) || 0))
+    .replace(/&#(\d+);?/g, (_m, d: string) => String.fromCodePoint(Number(d) || 0))
+    .replace(/&colon;/gi, ":")
+    .replace(/&(tab|newline);/gi, "")
+    // Browsers drop control characters and whitespace inside URL schemes.
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0020\u007f-\u009f]/g, "")
+    .toLowerCase();
+}
+
+/** Replace any URL attribute whose scheme isn't http(s)/mailto/tel with "#". */
+function neutraliseUrlAttributes(html: string): string {
+  return html.replace(/<[a-z][^>]*>/gi, (tag) =>
+    tag
+      .replace(URL_ATTR, (m, sp: string, attr: string, _eq: string, raw: string) => {
+        const value = raw.replace(/^["']|["']$/g, "");
+        const plain = decodeUrlForCheck(value);
+        const hasScheme = /^[a-z][a-z0-9+.-]*:/.test(plain);
+        return hasScheme && !SAFE_SCHEME.test(plain) ? `${sp}${attr}="#"` : m;
+      })
+      // CSS expressions and script URLs inside inline styles.
+      .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, v: string) =>
+        /expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding/i.test(decodeUrlForCheck(v)) ? "" : m,
+      ),
+  );
+}
+
 /** Strip scripts, styles, iframes and inline handlers from supplier HTML. */
 export function sanitizeHtml(html: string): string {
-  return html
-    .replace(/<(script|style|iframe|object|embed|form)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<(script|style|iframe|object|embed|link|meta)[^>]*\/?>/gi, "")
+  const out = html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|iframe|object|embed|form|frameset|applet|template|noscript)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<\/?(script|style|iframe|object|embed|link|meta|base|frame|frameset|applet)[^>]*\/?>/gi, "")
+    // "<img/onerror=...>" is parsed like "<img onerror=...>".
+    .replace(/(<[a-z][a-z0-9-]*)\/+(?=on\w+\s*=)/gi, "$1 ")
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, "$1=$2#$2");
+    // javascript: URLs, including ones whose code contains the other quote.
+    .replace(
+      /(href|src)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*'|javascript:[^\s>]*)/gi,
+      (_m, attr: string) => `${attr}="#"`,
+    );
+  // Entity-encoded or obfuscated schemes (java&#x09;script:, data:text/html,
+  // vbscript:) that the plain patterns above can't see.
+  return neutraliseUrlAttributes(out);
 }

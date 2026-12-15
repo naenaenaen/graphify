@@ -28,6 +28,21 @@ const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const SUPPLIER_ID_RE = /^[A-Za-z0-9-]{3,64}$/;
 const TRACKING_RE = /^[A-Za-z0-9][A-Za-z0-9 -]{3,63}$/;
 const STATUSES: OrderStatus[] = ["pending", "placed", "shipped", "failed"];
+/**
+ * Transient status held while an AliExpress order is being placed. The
+ * conditional pending -> placing transition is what stops a double click (or
+ * two tabs) from placing the same order twice. A row stuck in "placing" for
+ * longer than this (the server died mid-request) is shown as failed so the
+ * merchant checks AliExpress before retrying.
+ */
+const PLACING = "placing";
+const PLACING_STALE_MS = 5 * 60 * 1000;
+const STALE_PLACING_ERROR =
+  "DropFlow lost track of this order while placing it with AliExpress. Check your AliExpress orders before trying again, so it isn't bought twice.";
+
+function isStalePlacing(row: { status: string; updatedAt: Date }, now = Date.now()): boolean {
+  return row.status === PLACING && now - row.updatedAt.getTime() > PLACING_STALE_MS;
+}
 const SOURCES: SourceName[] = ["aliexpress", "alibaba", "temu", "other"];
 
 type AdminGraphql = (query: string, options?: { variables?: Record<string, unknown> }) => Promise<Response>;
@@ -167,7 +182,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     const totalRevenue = prices.every((p) => typeof p === "number")
       ? round2(lines.reduce((s, l, i) => s + (prices[i] as number) * l.quantity, 0))
       : 0;
-    const status = (STATUSES as string[]).includes(row.status) ? (row.status as OrderStatus) : "pending";
+    const stale = isStalePlacing(row);
+    const status: OrderStatus = stale
+      ? "failed"
+      : (STATUSES as string[]).includes(row.status)
+        ? (row.status as OrderStatus)
+        : "pending";
     return {
       id: row.id,
       shopifyOrderId: row.shopifyOrderId,
@@ -179,7 +199,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       supplierOrderIds: splitIds(row.supplierOrderIds),
       trackingNumber: row.trackingNumber,
       trackingCompany: row.trackingCompany,
-      error: row.error,
+      error: stale ? STALE_PLACING_ERROR : row.error,
       totalCost,
       totalRevenue,
       currency: settings.targetCurrency,
@@ -229,6 +249,9 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
 
   // -- place ---------------------------------------------------------------
   if (intent === "place") {
+    if (row.status === PLACING && !isStalePlacing(row)) {
+      return { intent, id, ok: false, message: `${row.orderName} is being placed with AliExpress right now.` };
+    }
     if (row.status !== "pending") {
       return { intent, id, ok: false, message: `${row.orderName} has already been ${row.status}.` };
     }
@@ -274,10 +297,11 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
       return { intent, id, ok: false, message: "This order has no shipping address, so it can't be sent to AliExpress." };
     }
 
-    // Claim the order so a double click can't place it twice.
+    // Claim the order (pending -> placing) so a double click, a second tab or
+    // a retried request can't place it twice while AliExpress is answering.
     const claimed = await db.supplierOrder.updateMany({
       where: { id, shop, status: "pending", updatedAt: row.updatedAt },
-      data: { error: null },
+      data: { status: PLACING, error: null },
     });
     if (!claimed.count) {
       return { intent, id, ok: false, message: "This order changed while you were working. Refresh and try again." };
@@ -294,7 +318,7 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
       const all = [...new Set([...existing, ...ids])];
       // A mixed order stays pending until the other suppliers' lines are bought.
       await db.supplierOrder.updateMany({
-        where: { id, shop },
+        where: { id, shop, status: PLACING },
         data: {
           supplierOrderIds: all.join(","),
           status: manual ? "pending" : "placed",
@@ -313,14 +337,17 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
     } catch (e) {
       const message = friendly(e, "AliExpress didn't accept the order. Try again in a moment.");
       console.error(`Orders: AliExpress placement failed for ${row.orderName} (${shop})`, e);
-      await db.supplierOrder.updateMany({ where: { id, shop }, data: { status: "failed", error: message } });
+      await db.supplierOrder.updateMany({
+        where: { id, shop, status: PLACING },
+        data: { status: "failed", error: message },
+      });
       return { intent, id, ok: false, message };
     }
   }
 
   // -- markPlaced ----------------------------------------------------------
   if (intent === "markPlaced") {
-    if (row.status !== "pending" && row.status !== "failed") {
+    if (row.status !== "pending" && row.status !== "failed" && !isStalePlacing(row)) {
       return { intent, id, ok: false, message: `${row.orderName} has already been ${row.status}.` };
     }
     const entered = splitIds(String(form.get("supplierOrderIds") ?? "").slice(0, 600));
@@ -328,10 +355,13 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
       return { intent, id, ok: false, message: "Add each supplier order number (letters, digits and dashes), separated by commas." };
     }
     const all = [...new Set([...splitIds(row.supplierOrderIds), ...entered])].slice(0, 20);
-    await db.supplierOrder.updateMany({
-      where: { id, shop },
+    const marked = await db.supplierOrder.updateMany({
+      where: { id, shop, status: row.status, updatedAt: row.updatedAt },
       data: { supplierOrderIds: all.join(","), status: "placed", error: null },
     });
+    if (!marked.count) {
+      return { intent, id, ok: false, message: "This order changed while you were working. Refresh and try again." };
+    }
     return { intent, id, ok: true, message: `${row.orderName} marked as placed.` };
   }
 
@@ -439,11 +469,12 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
   }
 
   // -- retry ---------------------------------------------------------------
-  if (row.status !== "failed") {
+  const stale = isStalePlacing(row);
+  if (row.status !== "failed" && !stale) {
     return { intent, id, ok: false, message: `${row.orderName} isn't marked as failed.` };
   }
   await db.supplierOrder.updateMany({
-    where: { id, shop, status: "failed" },
+    where: { id, shop, status: row.status, updatedAt: row.updatedAt },
     data: { status: "pending", error: null },
   });
   return { intent, id, ok: true, message: `${row.orderName} is back in Pending, ready to place again.` };

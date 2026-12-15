@@ -66,7 +66,7 @@ const TITLE_ALIASES = ["title", "custom title", "product title", "name", "produc
 const PRICE_ALIASES = ["price", "custom price", "price override", "selling price", "sale price", "retail price"];
 
 function normHeader(s: string) {
-  return s.toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
+  return s.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
 const looksLikeUrl = (s: string) => /^https?:\/\//i.test(s.trim());
@@ -78,7 +78,7 @@ const looksLikeUrl = (s: string) => /^https?:\/\//i.test(s.trim());
  */
 export function parsePriceCell(raw: string | null | undefined): number | null {
   if (raw === null || raw === undefined) return null;
-  let s = raw.replace(/[^\d.,\-]/g, "");
+  let s = raw.replace(/[^\d.,-]/g, "");
   if (raw.trim() === "") return null;
   if (!/\d/.test(s) || s.includes("-")) return Number.NaN;
   const lastDot = s.lastIndexOf(".");

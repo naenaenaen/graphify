@@ -1296,6 +1296,8 @@ function Confirm({
       exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
       transition={spring}
     >
+      {/* Escape cancels the inline confirm; its buttons remain the interactive controls. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         className={cx("df-settings__confirm", `df-settings__confirm--${tone}`)}
         role="alertdialog"

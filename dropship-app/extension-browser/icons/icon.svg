@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- DropFlow Importer mark. Rasterised by scripts/make-icons.mjs, which
+       understands this subset: linearGradient, rect (rx), circle, line,
+       polyline. Every shape after the first is clipped to the first (the tile). -->
+  <defs>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EE9474"/>
+      <stop offset="0.55" stop-color="#D97757"/>
+      <stop offset="1" stop-color="#BC5F38"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#clay)"/>
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#sheen)"/>
+  <circle cx="112" cy="116" r="46" fill="#3B3F8F" opacity="0.18"/>
+  <circle cx="18" cy="10" r="40" fill="#FFE3D3" opacity="0.18"/>
+  <line x1="64" y1="26" x2="64" y2="70" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <polyline points="43,51 64,72 85,51" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="31,76 31,98 97,98 97,76" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -74,6 +74,8 @@ async function call(
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
     body: new URLSearchParams(all).toString(),
+    // Never hang a request (or an order stuck in "placing") on a slow gateway.
+    signal: AbortSignal.timeout(30_000),
   });
   const json: any = await res.json().catch(() => null);
   if (!res.ok || !json) {
@@ -124,6 +126,8 @@ async function tokenCall(apiPath: string, params: Record<string, string>) {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
     body: new URLSearchParams(all).toString(),
+    // Never hang a request (or an order stuck in "placing") on a slow gateway.
+    signal: AbortSignal.timeout(30_000),
   });
   const json: any = await res.json().catch(() => null);
   if (!json?.access_token) {
@@ -157,6 +161,16 @@ export function list<T = any>(v: any): T[] {
   if (typeof v === "object") {
     const inner = Object.values(v).find((x) => Array.isArray(x));
     if (inner) return inner as T[];
+    // A one-item list can arrive as {foo_d_t_o: {...}} instead of an array.
+    const keys = Object.keys(v);
+    if (
+      keys.length === 1 &&
+      /(_d_t_o|_dto|_vo)$/i.test(keys[0]) &&
+      v[keys[0]] &&
+      typeof v[keys[0]] === "object"
+    ) {
+      return [v[keys[0]] as T];
+    }
     return [v as T];
   }
   return [];
@@ -286,6 +300,14 @@ export async function placeAliexpressOrder(opts: {
   memo?: string;
 }): Promise<string[]> {
   const a = opts.address;
+  for (const l of opts.lines) {
+    if (!/^\d{6,20}$/.test(l.sourceId) || !Number.isSafeInteger(Number(l.sourceId))) {
+      throw new Error(`"${l.title}" doesn't have a valid AliExpress product id. Re-import it before ordering.`);
+    }
+    if (!Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 999) {
+      throw new Error(`"${l.title}" has an invalid quantity (${l.quantity}).`);
+    }
+  }
   const request = {
     out_order_id: opts.outOrderId,
     logistics_address: {

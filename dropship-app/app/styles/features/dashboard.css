@@ -34,7 +34,7 @@
 
 .dfd-hero__art {
   position: absolute;
-  inset: -6% -4% -6% 38%;
+  inset: -6% 1.5% -6% 38%;
   z-index: -2;
   pointer-events: none;
 }
@@ -779,12 +779,11 @@
 }
 
 @media (max-width: 640px) {
+  /* Kind + supplier on the first line, the time on its own quiet line
+     below, rather than a dangling separator when the row wraps. */
   .dfd-activity__time {
     margin-left: 0;
-  }
-  .dfd-activity__time::before {
-    content: "\00B7";
-    margin-right: 6px;
-    color: var(--df-ink-3);
+    flex-basis: 100%;
+    margin-top: -2px;
   }
 }

@@ -14,8 +14,11 @@ const PATTERNS: Array<{
 }> = [
   {
     source: "aliexpress",
-    host: /(^|\.)aliexpress\.(com|us|ru)$|(^|\.)aliexpress\.[a-z.]+$/i,
-    id: [/\/item\/(?:[^/]*?)(\d{8,})\.html/i, /[?&]productIds?=(\d{8,})/i],
+    // aliexpress.com / .us / .ru and country domains such as aliexpress.com.br,
+    // but not look-alikes such as aliexpress.com.phish.example.
+    host: /(^|\.)aliexpress\.[a-z]{2,3}(\.[a-z]{2})?$/i,
+    // /item/1005006123456789.html and legacy /item/Some-Title/32812345678.html
+    id: [/\/item\/(?:[^?#]*\/)?[^/?#]*?(\d{8,})\.html/i, /[?&]productIds?=(\d{8,})/i],
   },
   {
     source: "alibaba",

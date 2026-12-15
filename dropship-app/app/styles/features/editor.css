@@ -375,7 +375,7 @@
 }
 
 .dfe-vtable {
-  min-width: 760px;
+  min-width: 680px;
 }
 .dfe-vtable th.dfe-num,
 .dfe-vtable td.dfe-num {
@@ -411,7 +411,7 @@
 .dfe-money-input {
   display: inline-flex;
   align-items: center;
-  width: 108px;
+  width: 96px;
   height: 34px;
   padding: 0 10px;
   border-radius: 9px;
@@ -639,5 +639,91 @@
   .dfe-tile__remove,
   .dfe-variant__thumb {
     transition: none;
+  }
+}
+
+/* Variants table on phones: each variant becomes a compact card. The
+   toggle and name sit on top, the two editable prices get a full row, and
+   cost, profit and margin read as a small summary line beneath. */
+@media (max-width: 640px) {
+  .dfe-vtable {
+    min-width: 0;
+    display: block;
+  }
+  .dfe-vtable thead,
+  .dfe-vtable tbody {
+    display: block;
+  }
+  .dfe-vtable thead tr {
+    display: flex;
+    align-items: center;
+    gap: var(--df-space-3);
+  }
+  .dfe-vtable thead th.dfe-num {
+    display: none;
+  }
+  .dfe-vtable thead th {
+    border: 0;
+  }
+  .dfe-vtable tbody tr {
+    display: grid;
+    grid-template-columns: 44px repeat(6, minmax(0, 1fr));
+    gap: 10px 10px;
+    align-items: center;
+    padding: var(--df-space-4) 0;
+    border-top: 1px solid var(--df-hairline);
+  }
+  .dfe-vtable tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .dfe-vtable tbody td.dfe-vtable__check {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dfe-vtable tbody td.dfe-vtable__variant {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .dfe-vtable tbody td.dfe-num {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    white-space: normal;
+  }
+  .dfe-vtable tbody td.dfe-num::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 560;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--df-ink-3);
+  }
+  .dfe-vtable tbody td:nth-child(4) {
+    grid-column: 2 / 5;
+    grid-row: 2;
+  }
+  .dfe-vtable tbody td:nth-child(5) {
+    grid-column: 5 / 8;
+    grid-row: 2;
+  }
+  .dfe-vtable tbody td:nth-child(3) {
+    grid-column: 2 / 4;
+    grid-row: 3;
+  }
+  .dfe-vtable tbody td:nth-child(6) {
+    grid-column: 4 / 6;
+    grid-row: 3;
+  }
+  .dfe-vtable tbody td:nth-child(7) {
+    grid-column: 6 / 8;
+    grid-row: 3;
+  }
+  .dfe-vtable .dfe-money-input {
+    width: 100%;
   }
 }
