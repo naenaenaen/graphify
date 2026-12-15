@@ -30,8 +30,14 @@ import {
   snappySpring,
   type IconName,
 } from "../ui";
-import { applyEnding, sellingPrice, type PricingRules } from "../../lib/pricing";
+import {
+  applyEnding,
+  sellingPrice,
+  type PricingRules,
+} from "../../lib/pricing";
 import { detectSource, SOURCE_LABEL } from "../../lib/sources/detect";
+import { PLANS } from "../../lib/billing";
+import "../../styles/features/onboarding.css";
 
 // ---------------------------------------------------------------------------
 // Types and shared constants
@@ -110,10 +116,14 @@ function validateDraft(raw: {
   priceMultiplier: string;
   priceFixedAdd: string;
   roundToCents: string;
-}): { draft: PricingDraft | null; errors: Partial<Record<PricingField, string>> } {
+}): {
+  draft: PricingDraft | null;
+  errors: Partial<Record<PricingField, string>>;
+} {
   const { multiplier, fixed, round } = ONBOARDING_LIMITS;
   const errors: Partial<Record<PricingField, string>> = {};
-  const m = raw.priceMultiplier.trim() === "" ? NaN : Number(raw.priceMultiplier);
+  const m =
+    raw.priceMultiplier.trim() === "" ? NaN : Number(raw.priceMultiplier);
   const f = raw.priceFixedAdd.trim() === "" ? NaN : Number(raw.priceFixedAdd);
   const r = raw.roundToCents.trim() === "" ? NaN : Number(raw.roundToCents);
   if (!Number.isFinite(m) || m < multiplier.min || m > multiplier.max) {
@@ -123,16 +133,25 @@ function validateDraft(raw: {
     errors.priceFixedAdd = `Use an amount between ${fixed.min} and ${fixed.max}.`;
   }
   if (!Number.isInteger(r) || r < round.min || r > round.max) {
-    errors.roundToCents = "Choose an ending between .00 and .99, or no rounding.";
+    errors.roundToCents =
+      "Choose an ending between .00 and .99, or no rounding.";
   }
   if (Object.keys(errors).length) return { draft: null, errors };
-  return { draft: { priceMultiplier: m, priceFixedAdd: f, roundToCents: r }, errors };
+  return {
+    draft: { priceMultiplier: m, priceFixedAdd: f, roundToCents: r },
+    errors,
+  };
 }
 
 function isTypingTarget(el: EventTarget | null) {
   if (!(el instanceof HTMLElement)) return false;
   const tag = el.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    el.isContentEditable
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -142,8 +161,14 @@ function isTypingTarget(el: EventTarget | null) {
 export function OnboardingView(props: OnboardingViewProps) {
   const { initialStep = "welcome", pricing, onSkip, onFinish } = props;
   const reduced = useReducedMotion() ?? false;
-  const startIndex = Math.max(0, STEPS.findIndex((s) => s.id === initialStep));
-  const [[index, direction], setPage] = useState<[number, 1 | -1]>([startIndex, 1]);
+  const startIndex = Math.max(
+    0,
+    STEPS.findIndex((s) => s.id === initialStep),
+  );
+  const [[index, direction], setPage] = useState<[number, 1 | -1]>([
+    startIndex,
+    1,
+  ]);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const firstRender = useRef(true);
 
@@ -153,7 +178,9 @@ export function OnboardingView(props: OnboardingViewProps) {
     priceFixedAdd: String(props.rules.priceFixedAdd),
     roundToCents: String(props.rules.roundToCents),
   }));
-  const [clientErrors, setClientErrors] = useState<Partial<Record<PricingField, string>>>({});
+  const [clientErrors, setClientErrors] = useState<
+    Partial<Record<PricingField, string>>
+  >({});
 
   const goTo = useCallback((next: number) => {
     setPage(([current]) => {
@@ -195,7 +222,8 @@ export function OnboardingView(props: OnboardingViewProps) {
     function onKey(e: KeyboardEvent) {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTypingTarget(e.target)) {
-        if (e.key === "Escape" && e.target instanceof HTMLElement) e.target.blur();
+        if (e.key === "Escape" && e.target instanceof HTMLElement)
+          e.target.blur();
         return;
       }
       if (e.key === "ArrowRight") {
@@ -219,17 +247,26 @@ export function OnboardingView(props: OnboardingViewProps) {
       firstRender.current = false;
       return;
     }
-    const t = window.setTimeout(() => headingRef.current?.focus({ preventScroll: true }), 260);
+    const t = window.setTimeout(
+      () => headingRef.current?.focus({ preventScroll: true }),
+      260,
+    );
     return () => window.clearTimeout(t);
   }, [index]);
 
   const stepVariants: Variants = useMemo(
     () => ({
       enter: (dir: number) =>
-        reduced ? { opacity: 0 } : { opacity: 0, x: dir * 56, filter: "blur(6px)", scale: 0.99 },
+        reduced
+          ? { opacity: 0 }
+          : { opacity: 0, x: dir * 56, filter: "blur(6px)", scale: 0.99 },
       center: {
         opacity: 1,
-        ...(reduced ? {} : { x: 0, filter: "blur(0px)", scale: 1 }),
+        // always reset: the server may have rendered the non-reduced enter state
+        x: 0,
+        filter: "blur(0px)",
+        scale: 1,
+        transitionEnd: { filter: "none" },
         transition: {
           ...gentleSpring,
           opacity: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
@@ -262,7 +299,13 @@ export function OnboardingView(props: OnboardingViewProps) {
           <div className="df-onb__brand">
             <span className="df-onb__brand-mark" aria-hidden="true">
               <svg viewBox="0 0 20 20" width="20" height="20">
-                <path d="M4 6.5c3 0 4 7 7 7s3-7 5-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path
+                  d="M4 6.5c3 0 4 7 7 7s3-7 5-7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
                 <circle cx="4" cy="6.5" r="1.6" fill="currentColor" />
                 <circle cx="16" cy="6.5" r="1.6" fill="currentColor" />
               </svg>
@@ -270,7 +313,12 @@ export function OnboardingView(props: OnboardingViewProps) {
             DropFlow
           </div>
           <StepIndicator index={index} onSelect={goTo} />
-          <Button variant="ghost" size="sm" onClick={onSkip} className="df-onb__skip">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onSkip}
+            className="df-onb__skip"
+          >
             Skip setup
           </Button>
         </header>
@@ -298,7 +346,8 @@ export function OnboardingView(props: OnboardingViewProps) {
                     setDraftRaw((d) => ({ ...d, ...patch }));
                     setClientErrors((e) => {
                       const copy = { ...e };
-                      for (const k of Object.keys(patch) as PricingField[]) delete copy[k];
+                      for (const k of Object.keys(patch) as PricingField[])
+                        delete copy[k];
                       return copy;
                     });
                   }}
@@ -327,35 +376,56 @@ export function OnboardingView(props: OnboardingViewProps) {
           </AnimatePresence>
         </main>
 
-        <motion.footer className="df-onb__footer" layout transition={gentleSpring}>
-          <div className="df-onb__footer-inner">
-            <Button
-              variant="ghost"
-              icon="chevron-left"
-              onClick={back}
-              disabled={index === 0}
-              aria-label="Previous step"
-            >
-              Back
-            </Button>
-            <span className="df-onb__hint df-caption df-subtle" aria-hidden="true">
-              <kbd>←</kbd> <kbd>→</kbd> to move, <kbd>Esc</kbd> to skip
-            </span>
-            {isLast ? (
-              <Button variant="secondary" onClick={onFinish}>
-                Finish without importing
+        {/* The welcome step has one clear action ("Set up my store") and
+            nothing to go back to, so it has no footer bar at all. */}
+        {step.id === "welcome" ? null : (
+          <motion.footer
+            className="df-onb__footer"
+            layout
+            transition={gentleSpring}
+          >
+            <div className="df-onb__footer-inner">
+              <Button
+                variant="ghost"
+                icon="chevron-left"
+                onClick={back}
+                disabled={index === 0}
+                aria-label="Previous step"
+              >
+                Back
               </Button>
-            ) : step.id === "pricing" ? (
-              <Button variant="primary" iconEnd="arrow-right" onClick={next} loading={pricing.saving}>
-                Save and continue
-              </Button>
-            ) : (
-              <Button variant="primary" iconEnd="arrow-right" onClick={next}>
-                {step.id === "welcome" ? "Get started" : "Continue"}
-              </Button>
-            )}
-          </div>
-        </motion.footer>
+              <span
+                className="df-onb__hint df-caption df-subtle"
+                aria-hidden="true"
+              >
+                <kbd>←</kbd> <kbd>→</kbd> to move, <kbd>Esc</kbd> to skip
+              </span>
+              {isLast ? (
+                <span className="df-onb__footer-end">
+                  <Button variant="link" href="/app/billing">
+                    See Pro
+                  </Button>
+                  <Button variant="secondary" onClick={onFinish}>
+                    Start free
+                  </Button>
+                </span>
+              ) : step.id === "pricing" ? (
+                <Button
+                  variant="primary"
+                  iconEnd="arrow-right"
+                  onClick={next}
+                  loading={pricing.saving}
+                >
+                  Save and continue
+                </Button>
+              ) : (
+                <Button variant="primary" iconEnd="arrow-right" onClick={next}>
+                  Continue
+                </Button>
+              )}
+            </div>
+          </motion.footer>
+        )}
       </LayoutGroup>
     </div>
   );
@@ -365,15 +435,25 @@ export function OnboardingView(props: OnboardingViewProps) {
 // Step indicator
 // ---------------------------------------------------------------------------
 
-function StepIndicator({ index, onSelect }: { index: number; onSelect: (i: number) => void }) {
+function StepIndicator({
+  index,
+  onSelect,
+}: {
+  index: number;
+  onSelect: (i: number) => void;
+}) {
   const reduced = useReducedMotion() ?? false;
   return (
     <nav className="df-onb__steps" aria-label="Setup progress">
       <ol>
         {STEPS.map((s, i) => {
-          const state = i < index ? "done" : i === index ? "current" : "upcoming";
+          const state =
+            i < index ? "done" : i === index ? "current" : "upcoming";
           return (
-            <li key={s.id} className={`df-onb__stepper df-onb__stepper--${state}`}>
+            <li
+              key={s.id}
+              className={`df-onb__stepper df-onb__stepper--${state}`}
+            >
               <button
                 type="button"
                 onClick={() => onSelect(i)}
@@ -392,7 +472,11 @@ function StepIndicator({ index, onSelect }: { index: number; onSelect: (i: numbe
                     {state === "done" ? (
                       <motion.span
                         key="check"
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4, rotate: -30 }}
+                        initial={
+                          reduced
+                            ? { opacity: 0 }
+                            : { opacity: 0, scale: 0.4, rotate: -30 }
+                        }
                         animate={{ opacity: 1, scale: 1, rotate: 0 }}
                         exit={{ opacity: 0, scale: 0.4 }}
                         transition={snappySpring}
@@ -400,7 +484,12 @@ function StepIndicator({ index, onSelect }: { index: number; onSelect: (i: numbe
                         <Icon name="check" size={12} />
                       </motion.span>
                     ) : (
-                      <motion.span key="num" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      <motion.span
+                        key="num"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                      >
                         {i + 1}
                       </motion.span>
                     )}
@@ -437,8 +526,11 @@ function useItemVariants(): Variants {
       enter: reduced ? { opacity: 0 } : { opacity: 0, y: 10 },
       center: {
         opacity: 1,
-        ...(reduced ? {} : { y: 0 }),
-        transition: { ...spring, opacity: { duration: 0.26, ease: [0.16, 1, 0.3, 1] } },
+        y: 0,
+        transition: {
+          ...spring,
+          opacity: { duration: 0.26, ease: [0.16, 1, 0.3, 1] },
+        },
       },
     }),
     [reduced],
@@ -508,24 +600,33 @@ function WelcomeStep({
             <>
               From supplier
               <br />
-              to storefront, <span className="df-onb__title-accent">in one flow.</span>
+              to storefront,{" "}
+              <span className="df-onb__title-accent">in one flow.</span>
             </>
           }
-          body="Import products from AliExpress, Alibaba and Temu, price them with your own rules, and fulfil orders without leaving Shopify. Setup takes about two minutes."
+          body="Import products from AliExpress, Alibaba and Temu, price them with your own rules, and fulfil orders without leaving Shopify."
         />
         <motion.ul className="df-onb__promises" variants={item}>
           <li>
-            <Icon name="tag" size={16} /> Pricing rules applied to every import
+            <Icon name="tag" size={16} /> Your pricing rules applied to every
+            import
           </li>
           <li>
-            <Icon name="refresh" size={16} /> Stock and price sync from suppliers
+            <Icon name="store" size={16} /> Push to your Shopify store in one
+            click
           </li>
           <li>
-            <Icon name="truck" size={16} /> Orders placed and tracked for you
+            <Icon name="truck" size={16} /> Supplier orders and tracking in one
+            place
           </li>
         </motion.ul>
         <motion.div variants={item} className="df-onb__welcome-cta">
-          <Button variant="primary" size="lg" iconEnd="arrow-right" onClick={onStart}>
+          <Button
+            variant="primary"
+            size="lg"
+            iconEnd="arrow-right"
+            onClick={onStart}
+          >
             Set up my store
           </Button>
         </motion.div>
@@ -538,7 +639,12 @@ function WelcomeStep({
 }
 
 const FLOW_SOURCES = [
-  { id: "aliexpress", label: "AliExpress", y: 70, color: "var(--df-src-aliexpress)" },
+  {
+    id: "aliexpress",
+    label: "AliExpress",
+    y: 70,
+    color: "var(--df-src-aliexpress)",
+  },
   { id: "alibaba", label: "Alibaba", y: 190, color: "var(--df-src-alibaba)" },
   { id: "temu", label: "Temu", y: 310, color: "var(--df-src-temu)" },
 ] as const;
@@ -547,30 +653,33 @@ const FLOW_SOURCES = [
 function FlowIllustration() {
   const reduced = useReducedMotion() ?? false;
   const uid = useId().replace(/:/g, "");
-  const store = { x: 408, y: 190 };
+  const store = { x: 394, y: 190 };
   const paths = FLOW_SOURCES.map(
-    (s) => `M 112 ${s.y} C 220 ${s.y}, 268 ${store.y}, ${store.x - 58} ${store.y}`,
+    (s) =>
+      `M 132 ${s.y} C 230 ${s.y}, 268 ${store.y}, ${store.x - 58} ${store.y}`,
   );
 
   return (
     <svg
       className="df-onb__flow"
-      viewBox="0 0 480 380"
+      viewBox="-20 0 524 380"
       role="img"
       aria-label="Products flowing from AliExpress, Alibaba and Temu into your Shopify store"
     >
       <defs>
+        {/* Hero art: the only place colour lives (brand gradient on the store mark). */}
         <radialGradient id={`${uid}-glow`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--df-accent)" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="var(--df-accent)" stopOpacity="0" />
+          <stop offset="0%" stopColor="#8B3DFF" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#8B3DFF" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-line`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor="var(--df-ink-3)" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="var(--df-accent)" stopOpacity="0.7" />
+          <stop offset="0%" stopColor="#86868B" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#86868B" stopOpacity="0.75" />
         </linearGradient>
-        <linearGradient id={`${uid}-store`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="var(--df-accent-top)" />
-          <stop offset="100%" stopColor="var(--df-accent-hover)" />
+        <linearGradient id={`${uid}-store`} x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stopColor="#3634D1" />
+          <stop offset="58%" stopColor="#8B3DFF" />
+          <stop offset="100%" stopColor="#FF7A5C" />
         </linearGradient>
         {paths.map((d, i) => (
           <path key={i} id={`${uid}-p${i}`} d={d} />
@@ -578,15 +687,15 @@ function FlowIllustration() {
       </defs>
 
       {/* orbits behind the store */}
-      {[132, 98, 66].map((r, i) => (
+      {[66, 84, 102].reverse().map((r, i) => (
         <motion.circle
           key={r}
           cx={store.x}
           cy={store.y}
           r={r}
           fill="none"
-          stroke="var(--df-indigo)"
-          strokeOpacity={0.08 + i * 0.03}
+          stroke="var(--df-ink-4)"
+          strokeOpacity={0.16 + i * 0.06}
           strokeDasharray={i === 0 ? "2 6" : undefined}
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -594,7 +703,7 @@ function FlowIllustration() {
           style={{ transformOrigin: `${store.x}px ${store.y}px` }}
         />
       ))}
-      <circle cx={store.x} cy={store.y} r={120} fill={`url(#${uid}-glow)`} />
+      <circle cx={store.x} cy={store.y} r={104} fill={`url(#${uid}-glow)`} />
 
       {/* routes */}
       {paths.map((d, i) => (
@@ -607,40 +716,13 @@ function FlowIllustration() {
           strokeLinecap="round"
           initial={{ pathLength: reduced ? 1 : 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: reduced ? 0 : 1.1, delay: 0.25 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+          transition={{
+            duration: reduced ? 0 : 1.1,
+            delay: 0.25 + i * 0.12,
+            ease: [0.16, 1, 0.3, 1],
+          }}
         />
       ))}
-
-      {/* travelling parcels (SMIL keeps them on-path at any scale) */}
-      {!reduced
-        ? paths.map((_, i) =>
-            [0, 1].map((k) => (
-              <g key={`${i}-${k}`} opacity="0">
-                <rect x="-7" y="-7" width="14" height="14" rx="4" fill="var(--df-canvas-raised)" stroke={FLOW_SOURCES[i].color} strokeWidth="1.5" />
-                <path d="M-3.5 -1.5 L0 -3.5 L3.5 -1.5 M0 -3.5 V3.5" stroke={FLOW_SOURCES[i].color} strokeWidth="1.2" fill="none" strokeLinecap="round" />
-                <animateMotion
-                  dur="3.6s"
-                  begin={`${1.2 + i * 0.7 + k * 1.8}s`}
-                  repeatCount="indefinite"
-                  keyPoints="0;1"
-                  keyTimes="0;1"
-                  calcMode="spline"
-                  keySplines="0.45 0 0.2 1"
-                >
-                  <mpath href={`#${uid}-p${i}`} />
-                </animateMotion>
-                <animate
-                  attributeName="opacity"
-                  values="0;1;1;0"
-                  keyTimes="0;0.12;0.85;1"
-                  dur="3.6s"
-                  begin={`${1.2 + i * 0.7 + k * 1.8}s`}
-                  repeatCount="indefinite"
-                />
-              </g>
-            )),
-          )
-        : null}
 
       {/* supplier nodes */}
       {FLOW_SOURCES.map((s, i) => (
@@ -650,9 +732,17 @@ function FlowIllustration() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ ...spring, delay: 0.1 + i * 0.09 }}
         >
-          <rect x="12" y={s.y - 26} width="100" height="52" rx="16" fill="var(--df-glass-strong)" stroke="var(--df-hairline-strong)" />
-          <circle cx="34" cy={s.y} r="6" fill={s.color} />
-          <text x="46" y={s.y + 4.5} className="df-onb__flow-label">
+          <rect
+            x="8"
+            y={s.y - 26}
+            width="124"
+            height="52"
+            rx="16"
+            fill="var(--df-canvas-raised)"
+            stroke="var(--df-hairline-strong)"
+          />
+          <circle cx="28" cy={s.y} r="3.5" fill={s.color} />
+          <text x="40" y={s.y + 5} className="df-onb__flow-label">
             {s.label}
           </text>
         </motion.g>
@@ -665,26 +755,42 @@ function FlowIllustration() {
         transition={{ ...gentleSpring, delay: 0.45 }}
         style={{ transformOrigin: `${store.x}px ${store.y}px` }}
       >
-        <motion.circle
-          cx={store.x}
-          cy={store.y}
-          r={52}
-          fill="none"
-          stroke="var(--df-accent)"
-          strokeWidth={1.5}
-          animate={reduced ? { opacity: 0.25 } : { opacity: [0.35, 0, 0.35], scale: [1, 1.28, 1] }}
-          transition={reduced ? { duration: 0 } : { duration: 1.8, repeat: Infinity, ease: "easeOut", delay: 1.6 }}
-          style={{ transformOrigin: `${store.x}px ${store.y}px` }}
+        <rect
+          x={store.x - 46}
+          y={store.y - 46}
+          width="92"
+          height="92"
+          rx="26"
+          fill={`url(#${uid}-store)`}
         />
-        <rect x={store.x - 46} y={store.y - 46} width="92" height="92" rx="26" fill={`url(#${uid}-store)`} />
-        <rect x={store.x - 46} y={store.y - 46} width="92" height="92" rx="26" fill="none" stroke="rgba(255,255,255,.45)" />
-        <g transform={`translate(${store.x - 16} ${store.y - 18})`} fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect
+          x={store.x - 46}
+          y={store.y - 46}
+          width="92"
+          height="92"
+          rx="26"
+          fill="none"
+          stroke="rgba(255,255,255,.3)"
+        />
+        <g
+          transform={`translate(${store.x - 16} ${store.y - 18})`}
+          fill="none"
+          stroke="#fff"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M3 10 L6 2 H26 L29 10" />
           <path d="M3 10 Q3 15 8.3 15 Q13.6 15 13.6 10 Q13.6 15 18.9 15 Q24.2 15 24.2 10 Q24.2 15 29 13" />
           <path d="M5 16 V32 H27 V16" />
           <path d="M13 32 V24 H19 V32" />
         </g>
-        <text x={store.x} y={store.y + 76} textAnchor="middle" className="df-onb__flow-label df-onb__flow-label--strong">
+        <text
+          x={store.x}
+          y={store.y + 128}
+          textAnchor="middle"
+          className="df-onb__flow-label df-onb__flow-label--strong"
+        >
           Your store
         </text>
       </motion.g>
@@ -696,7 +802,11 @@ function FlowIllustration() {
 // Step 2: Pricing
 // ---------------------------------------------------------------------------
 
-type RawDraft = { priceMultiplier: string; priceFixedAdd: string; roundToCents: string };
+type RawDraft = {
+  priceMultiplier: string;
+  priceFixedAdd: string;
+  roundToCents: string;
+};
 
 function PricingStep({
   headingRef,
@@ -721,7 +831,9 @@ function PricingStep({
   const reduced = useReducedMotion() ?? false;
   const [sampleIndex, setSampleIndex] = useState(1);
   const roundValue = Number(raw.roundToCents);
-  const isPreset = ROUND_PRESETS.some((p) => p.value === roundValue) && raw.roundToCents.trim() !== "";
+  const isPreset =
+    ROUND_PRESETS.some((p) => p.value === roundValue) &&
+    raw.roundToCents.trim() !== "";
   const [customRound, setCustomRound] = useState(!isPreset);
 
   // Preview uses whatever is valid right now, falling back field by field.
@@ -731,15 +843,22 @@ function PricingStep({
     const r = Number(raw.roundToCents);
     const { multiplier, fixed, round } = ONBOARDING_LIMITS;
     return {
-      priceMultiplier: Number.isFinite(m) && m >= multiplier.min && m <= multiplier.max ? m : 1,
-      priceFixedAdd: Number.isFinite(f) && f >= fixed.min && f <= fixed.max ? f : 0,
-      roundToCents: Number.isInteger(r) && r >= round.min && r <= round.max ? r : -1,
+      priceMultiplier:
+        Number.isFinite(m) && m >= multiplier.min && m <= multiplier.max
+          ? m
+          : 1,
+      priceFixedAdd:
+        Number.isFinite(f) && f >= fixed.min && f <= fixed.max ? f : 0,
+      roundToCents:
+        Number.isInteger(r) && r >= round.min && r <= round.max ? r : -1,
       compareAtMultiplier: 0,
     };
   }, [raw]);
 
   const cost = SAMPLE_COSTS[sampleIndex];
-  const beforeRounding = Math.round((cost * preview.priceMultiplier + preview.priceFixedAdd) * 100) / 100;
+  const beforeRounding =
+    Math.round((cost * preview.priceMultiplier + preview.priceFixedAdd) * 100) /
+    100;
   const price = sellingPrice(cost, preview);
   const profit = Math.round((price - cost) * 100) / 100;
   const margin = price > 0 ? profit / price : 0;
@@ -759,7 +878,12 @@ function PricingStep({
           title="Set your pricing rules"
           body="Every product you import is priced with these rules. You can fine-tune single products later, and change the rules any time in Settings."
         />
-        <motion.form className="df-onb__form" variants={item} onSubmit={submit} noValidate>
+        <motion.form
+          className="df-onb__form"
+          variants={item}
+          onSubmit={submit}
+          noValidate
+        >
           <div className="df-onb__field-group">
             <TextField
               label="Cost multiplier"
@@ -771,11 +895,17 @@ function PricingStep({
               step="0.05"
               suffix="×"
               value={raw.priceMultiplier}
-              onChange={(e) => setRaw({ priceMultiplier: e.currentTarget.value })}
+              onChange={(e) =>
+                setRaw({ priceMultiplier: e.currentTarget.value })
+              }
               error={errors.priceMultiplier}
               hint="Supplier cost is multiplied by this. 2× is a common starting point."
             />
-            <div className="df-onb__chips" role="group" aria-label="Common multipliers">
+            <div
+              className="df-onb__chips"
+              role="group"
+              aria-label="Common multipliers"
+            >
               {MULTIPLIER_PRESETS.map((m) => (
                 <Chip
                   key={m}
@@ -806,7 +936,11 @@ function PricingStep({
 
           <fieldset className="df-onb__fieldset">
             <legend className="df-field__label">Price ending</legend>
-            <div className="df-onb__chips" role="radiogroup" aria-label="Price ending">
+            <div
+              className="df-onb__chips"
+              role="radiogroup"
+              aria-label="Price ending"
+            >
               {ROUND_PRESETS.map((p) => (
                 <Chip
                   key={p.value}
@@ -821,7 +955,12 @@ function PricingStep({
                   {p.label}
                 </Chip>
               ))}
-              <Chip role="radio" active={customRound} onClick={() => setCustomRound(true)} layoutGroup="round">
+              <Chip
+                role="radio"
+                active={customRound}
+                onClick={() => setCustomRound(true)}
+                layoutGroup="round"
+              >
                 Custom
               </Chip>
             </div>
@@ -831,7 +970,7 @@ function PricingStep({
                   key="custom"
                   className="df-onb__collapse"
                   initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                  animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+                  animate={{ opacity: 1, height: "auto" }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
                   transition={spring}
                 >
@@ -845,7 +984,9 @@ function PricingStep({
                     step="1"
                     prefix="."
                     value={raw.roundToCents}
-                    onChange={(e) => setRaw({ roundToCents: e.currentTarget.value })}
+                    onChange={(e) =>
+                      setRaw({ roundToCents: e.currentTarget.value })
+                    }
                     hint="0 to 99, or -1 to keep exact prices."
                   />
                 </motion.div>
@@ -865,7 +1006,12 @@ function PricingStep({
             </p>
           ) : null}
           {/* Lets Enter in any field submit the step. */}
-          <button type="submit" className="df-visually-hidden" tabIndex={-1} aria-hidden="true">
+          <button
+            type="submit"
+            className="df-visually-hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
             Save
           </button>
         </motion.form>
@@ -875,9 +1021,19 @@ function PricingStep({
         <GlassCard padding="lg" className="df-onb__example" layout>
           <div className="df-onb__example-head">
             <span className="df-eyebrow">Live example</span>
-            <div className="df-onb__chips df-onb__chips--sm" role="group" aria-label="Example supplier cost">
+            <div
+              className="df-onb__chips df-onb__chips--sm"
+              role="group"
+              aria-label="Example supplier cost"
+            >
               {SAMPLE_COSTS.map((c, i) => (
-                <Chip key={c} active={sampleIndex === i} onClick={() => setSampleIndex(i)} layoutGroup="sample" size="sm">
+                <Chip
+                  key={c}
+                  active={sampleIndex === i}
+                  onClick={() => setSampleIndex(i)}
+                  layoutGroup="sample"
+                  size="sm"
+                >
                   {formatMoney(c, currency)}
                 </Chip>
               ))}
@@ -892,13 +1048,24 @@ function PricingStep({
             <div>
               <dt>
                 × {preview.priceMultiplier}
-                {preview.priceFixedAdd ? ` + ${formatMoney(preview.priceFixedAdd, currency)}` : ""}
+                {preview.priceFixedAdd
+                  ? ` + ${formatMoney(preview.priceFixedAdd, currency)}`
+                  : ""}
               </dt>
               <dd>{formatMoney(beforeRounding, currency)}</dd>
             </div>
             <div>
-              <dt>{preview.roundToCents < 0 ? "No rounding" : `Ends in .${String(preview.roundToCents).padStart(2, "0")}`}</dt>
-              <dd>{formatMoney(applyEnding(beforeRounding, preview.roundToCents), currency)}</dd>
+              <dt>
+                {preview.roundToCents < 0
+                  ? "No rounding"
+                  : `Ends in .${String(preview.roundToCents).padStart(2, "0")}`}
+              </dt>
+              <dd>
+                {formatMoney(
+                  applyEnding(beforeRounding, preview.roundToCents),
+                  currency,
+                )}
+              </dd>
             </div>
           </dl>
 
@@ -908,9 +1075,17 @@ function PricingStep({
               <motion.span
                 key={price}
                 className="df-onb__price-value df-tabular"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, filter: "blur(4px)" }}
+                initial={
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 12, filter: "blur(4px)" }
+                }
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12, filter: "blur(4px)" }}
+                exit={
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -12, filter: "blur(4px)" }
+                }
                 transition={spring}
               >
                 {formatMoney(price, currency)}
@@ -921,11 +1096,15 @@ function PricingStep({
           <div className="df-onb__profit">
             <div>
               <span className="df-caption df-muted">Profit per sale</span>
-              <strong className="df-tabular">{formatMoney(profit, currency)}</strong>
+              <strong className="df-tabular">
+                {formatMoney(profit, currency)}
+              </strong>
             </div>
             <div>
               <span className="df-caption df-muted">Margin</span>
-              <strong className="df-tabular">{Math.round(margin * 100)}%</strong>
+              <strong className="df-tabular">
+                {Math.round(margin * 100)}%
+              </strong>
             </div>
           </div>
           <div className="df-onb__meter" aria-hidden="true">
@@ -936,7 +1115,9 @@ function PricingStep({
               transition={reduced ? { duration: 0 } : gentleSpring}
             />
           </div>
-          <p className="df-caption df-subtle">Before shipping, payment fees and taxes.</p>
+          <p className="df-caption df-subtle">
+            Before shipping, payment fees and taxes.
+          </p>
         </GlassCard>
       </motion.div>
     </div>
@@ -1020,7 +1201,10 @@ function SuppliersStep({
 
       <div className="df-onb__supplier-grid">
         <motion.div variants={item} className="df-onb__supplier-main">
-          <GlassCard padding="lg" className="df-onb__supplier-card df-onb__supplier-card--primary">
+          <GlassCard
+            padding="lg"
+            className="df-onb__supplier-card df-onb__supplier-card--primary"
+          >
             <div className="df-onb__supplier-head">
               <SourceBadge source="aliexpress" />
               {aliexpress.connected ? (
@@ -1034,22 +1218,30 @@ function SuppliersStep({
             <h2 className="df-onb__card-title">AliExpress Dropshipping</h2>
             {aliexpress.connected ? (
               <p className="df-muted df-small">
-                Connected{aliexpress.account ? ` as ${aliexpress.account}` : ""}.
+                Connected{aliexpress.account ? ` as ${aliexpress.account}` : ""}
+                .
                 {aliexpress.expiresAt
                   ? ` Access renews automatically before ${new Date(aliexpress.expiresAt).toLocaleDateString()}.`
                   : ""}
               </p>
             ) : aliexpress.configured ? (
               <p className="df-muted df-small">
-                You'll sign in on AliExpress and come straight back here. We only request dropshipping access: product data and orders.
+                You'll sign in on AliExpress and come straight back here. We
+                only request dropshipping access: product data and orders.
               </p>
             ) : (
               <p className="df-muted df-small">
-                This app's AliExpress API keys aren't set up yet, so connecting isn't possible. You can still import AliExpress products with the browser extension.
+                This app's AliExpress API keys aren't set up yet, so connecting
+                isn't possible. You can still import AliExpress products with
+                the browser extension.
               </p>
             )}
             <ul className="df-onb__checks df-small">
-              {["All variants and options", "Live stock and prices", "Place orders in one click"].map((t) => (
+              {[
+                "All variants and options",
+                "Live stock and prices",
+                "Place orders in one click",
+              ].map((t) => (
                 <li key={t}>
                   <Icon name="check" size={14} /> {t}
                 </li>
@@ -1057,13 +1249,21 @@ function SuppliersStep({
             </ul>
             <div className="df-onb__card-actions">
               {aliexpress.connected ? (
-                <Button variant="secondary" href="/app/aliexpress/connect" icon="refresh">
+                <Button
+                  variant="secondary"
+                  href="/app/aliexpress/connect"
+                  icon="refresh"
+                >
                   Reconnect
                 </Button>
               ) : (
                 <Button
                   variant="primary"
-                  href={aliexpress.configured ? "/app/aliexpress/connect" : undefined}
+                  href={
+                    aliexpress.configured
+                      ? "/app/aliexpress/connect"
+                      : undefined
+                  }
                   disabled={!aliexpress.configured}
                   icon="link"
                 >
@@ -1085,7 +1285,8 @@ function SuppliersStep({
             </div>
             <h2 className="df-onb__card-title">Alibaba and Temu</h2>
             <p className="df-muted df-small">
-              Nothing to connect. Paste a product link in the next step, or send products from the browser extension.
+              Nothing to connect. Paste a product link in the next step, or send
+              products from the browser extension.
             </p>
           </GlassCard>
         </motion.div>
@@ -1100,10 +1301,16 @@ function SuppliersStep({
             </div>
             <h2 className="df-onb__card-title">Your extension token</h2>
             <p className="df-muted df-small">
-              Paste this into the DropFlow extension to send products from any supplier page to your import list.
+              Paste this into the DropFlow extension to send products from any
+              supplier page to your import list.
             </p>
             <div className="df-onb__token">
-              <code className="df-mono df-onb__token-value" aria-label={revealed ? "Extension token" : "Extension token, hidden"}>
+              <code
+                className="df-mono df-onb__token-value"
+                aria-label={
+                  revealed ? "Extension token" : "Extension token, hidden"
+                }
+              >
                 {revealed ? extensionToken : masked}
               </code>
               <Button
@@ -1126,7 +1333,12 @@ function SuppliersStep({
               </Button>
             </div>
             <p className="df-caption df-subtle">
-              Keep it private. You can generate a new one in <Link to="/app/settings" className="df-onb__link">Settings</Link>.
+              Keep it private. The extension also needs your app URL; both are
+              in{" "}
+              <Link to="/app/settings#extension" className="df-onb__link">
+                Settings
+              </Link>
+              , where you can also make a new token.
             </p>
           </GlassCard>
         </motion.div>
@@ -1176,7 +1388,11 @@ function ImportStep({
     try {
       detectSource(value);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "That doesn't look like a product link.");
+      setLocalError(
+        err instanceof Error
+          ? err.message
+          : "That doesn't look like a product link.",
+      );
       return;
     }
     setLocalError(null);
@@ -1217,7 +1433,9 @@ function ImportStep({
                   {detected ? (
                     <motion.span
                       key={detected.source}
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                      initial={
+                        reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }
+                      }
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.85 }}
                       transition={snappySpring}
@@ -1229,7 +1447,13 @@ function ImportStep({
               }
               disabled={submitting}
             />
-            <Button type="submit" variant="primary" size="lg" loading={submitting} iconEnd="arrow-right">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              loading={submitting}
+              iconEnd="arrow-right"
+            >
               {submitting ? "Importing" : "Import product"}
             </Button>
           </form>
@@ -1244,19 +1468,38 @@ function ImportStep({
                 transition={spring}
               >
                 {SOURCE_LABEL[detected.source]} product
-                {detected.productId ? <> · id <span className="df-mono">{detected.productId}</span></> : null}
+                {detected.productId ? (
+                  <>
+                    {" "}
+                    · id <span className="df-mono">{detected.productId}</span>
+                  </>
+                ) : null}
               </motion.p>
             ) : null}
           </AnimatePresence>
           {submitting ? (
             <div className="df-onb__importing" aria-live="polite">
               <span className="df-onb__shimmer" aria-hidden="true" />
-              <span className="df-caption df-muted">Fetching product details from the supplier…</span>
+              <span className="df-caption df-muted">
+                Fetching product details from the supplier…
+              </span>
             </div>
           ) : null}
         </GlassCard>
       </motion.div>
-      <motion.p variants={item} className="df-caption df-subtle df-onb__import-foot">
+      <motion.div variants={item} className="df-onb__plan">
+        <Badge tone="neutral">{PLANS.starter.name}</Badge>
+        <p className="df-onb__plan-text" style={{ margin: 0 }}>
+          Free, with {PLANS.starter.importsPerMonth ?? 0} imports a month. No
+          card needed.
+          <span>
+            {PLANS.pro.name} adds {PLANS.pro.importsPerMonth ?? 0} imports a
+            month, auto-order on AliExpress and AI product copy, whenever you
+            need them.
+          </span>
+        </p>
+      </motion.div>
+      <motion.p variants={item} className="df-onb__import-foot">
         {importedCount > 0
           ? `You already have ${importedCount} product${importedCount === 1 ? "" : "s"} in your import list.`
           : "Imported products stay as drafts in your import list until you push them to Shopify."}
@@ -1264,3 +1507,33 @@ function ImportStep({
     </div>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Preview (/preview/Onboarding): opens on the welcome step.
+// ---------------------------------------------------------------------------
+
+export const previewProps: OnboardingViewProps = {
+  initialStep: "welcome",
+  rules: {
+    priceMultiplier: 2,
+    priceFixedAdd: 0,
+    roundToCents: 99,
+    compareAtMultiplier: 0,
+  },
+  currency: "USD",
+  importedCount: 0,
+  aliexpress: {
+    configured: true,
+    connected: false,
+    account: null,
+    expiresAt: null,
+  },
+  extensionToken: "dfx_preview_0000000000000000000000000000",
+  pricing: { saving: false, savedAt: null, errors: {}, formError: null },
+  importing: { submitting: false, error: null },
+  onSavePricing: () => undefined,
+  onImport: () => undefined,
+  onCopyToken: () => undefined,
+  onSkip: () => undefined,
+  onFinish: () => undefined,
+};

@@ -8,6 +8,7 @@ import db from "../db.server";
 import { authenticate } from "../shopify.server";
 import { aliexpressToken, getSettings } from "../lib/settings.server";
 import { fulfillWithTracking } from "../lib/orders.server";
+import { UPGRADE_HREF, featureLockedMessage, getPlan } from "../lib/plan.server";
 import { getAliexpressOrder, placeAliexpressOrder } from "../lib/sources/aliexpress.server";
 import type { ImportVariant, ShippingAddress, SourceName, SupplierOrderLine } from "../lib/types";
 import {
@@ -142,9 +143,9 @@ function outOrderId(row: SupplierOrder): string {
 // ---------------------------------------------------------------------------
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
   const shop = session.shop;
-  const settings = await getSettings(shop);
+  const [settings, plan] = await Promise.all([getSettings(shop), getPlan(billing)]);
 
   const rows = await db.supplierOrder.findMany({
     where: { shop },
@@ -211,6 +212,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return {
     orders,
     aliexpressConnected: Boolean(settings.aliexpressAccessToken),
+    autoOrderLocked: !plan.features.autoOrderAliexpress,
+    billingHref: UPGRADE_HREF,
     currency: settings.targetCurrency,
     now: new Date().toISOString(),
   };
@@ -232,7 +235,7 @@ export interface OrdersActionData {
 const INTENTS: OrderIntent[] = ["place", "markPlaced", "refresh", "fulfill", "retry"];
 
 export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersActionData> => {
-  const { admin, session } = await authenticate.admin(request);
+  const { admin, session, billing } = await authenticate.admin(request);
   const shop = session.shop;
   const form = await request.formData();
   const rawIntent = String(form.get("intent") ?? "");
@@ -277,6 +280,18 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<OrdersAct
         ok: true,
         manual: manual ?? manualFrom(lines),
         message: "The AliExpress items are already ordered. Buy the remaining items by hand, then mark the order as placed.",
+      };
+    }
+
+    // Auto-ordering on AliExpress is a paid feature; buying by hand stays free.
+    const plan = await getPlan(billing);
+    if (!plan.features.autoOrderAliexpress) {
+      return {
+        intent,
+        id,
+        ok: false,
+        manual: manualFrom(lines),
+        message: featureLockedMessage("autoOrderAliexpress"),
       };
     }
 
@@ -570,6 +585,8 @@ export default function OrdersPage() {
       <OrdersView
         orders={data.orders}
         aliexpressConnected={data.aliexpressConnected}
+        autoOrderLocked={data.autoOrderLocked}
+        billingHref={data.billingHref}
         currency={data.currency}
         now={data.now}
         pending={pending}

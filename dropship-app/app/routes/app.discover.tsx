@@ -22,6 +22,7 @@ import {
   type DiscoverSort,
 } from "../lib/sources/aliexpress-discover.server";
 import { fetchFromUrl, saveToImportList } from "../lib/importer.server";
+import { canImport, getPlan } from "../lib/plan.server";
 import {
   DiscoverView,
   type AddStatus,
@@ -108,7 +109,7 @@ type AddResult =
   | { ok: false; productId: string; error: string };
 
 export const action = async ({ request }: ActionFunctionArgs): Promise<AddResult> => {
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
   const form = await request.formData();
   const productId = String(form.get("productId") ?? "").trim();
 
@@ -129,6 +130,10 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<AddResult
     });
     if (existing && existing.status !== "draft") {
       return { ok: true, productId, importId: existing.id, title: existing.title };
+    }
+    const allowance = await canImport(session.shop, await getPlan(billing));
+    if (!allowance.ok) {
+      return { ok: false, productId, error: allowance.message ?? "You've reached this month's import limit." };
     }
     const settings = await getSettings(session.shop);
     // Build the canonical URL server-side rather than trusting the client.

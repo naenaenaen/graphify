@@ -30,9 +30,7 @@
   gap: var(--df-space-3);
   padding: var(--df-space-3) var(--df-space-3) var(--df-space-3) var(--df-space-4);
   border-radius: var(--df-radius-card);
-  background: var(--df-glass);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  background: var(--df-canvas-raised);
   box-shadow: inset 0 0 0 1px var(--df-hairline), var(--df-shadow-1);
 }
 .df-settings__notice-icon {
@@ -120,13 +118,13 @@
   color: var(--df-ink);
 }
 .df-settings__nav-link--on .df-icon {
-  color: var(--df-accent);
+  color: var(--df-ink);
 }
 .df-settings__nav-pill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--df-glass-strong, rgba(255, 255, 255, 0.8));
+  background: var(--df-canvas-raised);
   box-shadow: inset 0 0 0 1px var(--df-hairline), var(--df-shadow-1);
 }
 
@@ -180,9 +178,9 @@
     margin: 0 calc(var(--df-space-2) * -1);
     padding: var(--df-space-2);
     border-radius: var(--df-radius-card);
-    background: var(--df-glass);
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    background: var(--df-bar);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
     box-shadow: inset 0 0 0 1px var(--df-hairline);
     overflow-x: auto;
     scrollbar-width: none;
@@ -254,7 +252,7 @@
   font-size: var(--df-text-13);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--df-ink-2);
+  color: var(--df-ink-strong-2); /* ink-2 on the grey fill was 4.37:1 */
   background: var(--df-fill);
   box-shadow: inset 0 0 0 1px var(--df-hairline);
   cursor: pointer;
@@ -277,9 +275,9 @@
 }
 .df-settings__chip--on,
 .df-settings__chip--on:hover {
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--df-accent-soft-2);
+  color: var(--df-ink);
+  background: var(--df-canvas-raised);
+  box-shadow: inset 0 0 0 1.5px var(--df-ink);
 }
 .df-settings__chip--sm {
   height: 30px;
@@ -296,11 +294,8 @@
   gap: var(--df-space-3);
   padding: var(--df-space-5);
   border-radius: var(--df-radius-card);
-  background:
-    radial-gradient(120% 90% at 100% 0%, var(--df-accent-soft), transparent 60%),
-    radial-gradient(90% 80% at 0% 100%, var(--df-indigo-soft), transparent 65%),
-    var(--df-canvas-raised);
-  box-shadow: inset 0 0 0 1px var(--df-hairline), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  background: var(--df-canvas-sunken);
+  box-shadow: inset 0 0 0 1px var(--df-hairline);
   overflow: hidden;
 }
 .df-settings__result {
@@ -314,7 +309,7 @@
   gap: var(--df-space-2);
   padding: var(--df-space-6) var(--df-space-2);
   text-align: center;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 .df-settings__result--empty p {
   margin: 0;
@@ -337,12 +332,12 @@
 }
 .df-settings__compare {
   font-size: var(--df-text-17);
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   text-decoration-thickness: 1.5px;
 }
 .df-settings__math {
   font-size: var(--df-text-12);
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 
 .df-settings__bar {
@@ -356,14 +351,14 @@
   border-radius: 999px;
   min-width: 4px;
 }
+/* Chart colours: ink for the series that matters, light grey for the rest. */
 .df-settings__bar-cost,
 .df-settings__key--cost {
-  background: var(--df-ink-3);
-  opacity: 0.55;
+  background: var(--df-hairline-strong);
 }
 .df-settings__bar-profit,
 .df-settings__key--profit {
-  background: linear-gradient(90deg, var(--df-accent-top), var(--df-accent));
+  background: var(--df-ink);
 }
 
 .df-settings__figures {
@@ -382,7 +377,7 @@
   align-items: center;
   gap: 6px;
   font-size: var(--df-text-12);
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 .df-settings__figures dd {
   margin: 0;
@@ -413,11 +408,22 @@
   height: 48px;
   border-radius: 14px;
   font-size: var(--df-text-15);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #fff;
-  background: linear-gradient(145deg, #f37a4f 0%, var(--df-src-aliexpress) 55%, #c63f17 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -8px rgba(232, 86, 42, 0.7);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--df-ink);
+  background: var(--df-canvas-sunken);
+  box-shadow: inset 0 0 0 1px var(--df-hairline);
+}
+/* Supplier colour as a 7px dot only (DESIGN.md colour rules). */
+.df-settings__supplier-mark::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--df-src-aliexpress);
 }
 .df-settings__supplier-mark--live::after {
   content: "";
@@ -481,7 +487,7 @@
 .df-settings__benefits .df-icon {
   flex: none;
   margin-top: 2px;
-  color: var(--df-accent);
+  color: var(--df-ink);
 }
 @media (max-width: 760px) {
   .df-settings__benefits {
@@ -577,7 +583,7 @@
   font-size: var(--df-text-13);
   color: var(--df-ink);
   background: var(--df-canvas-sunken);
-  box-shadow: inset 0 0 0 1px var(--df-hairline), inset 0 1px 2px rgba(31, 30, 27, 0.04);
+  box-shadow: inset 0 0 0 1px var(--df-hairline), inset 0 1px 2px rgba(0, 0, 0, 0.04);
   user-select: all;
 }
 .df-settings__secret-value--token {
@@ -595,7 +601,7 @@
   }
 }
 
-.df-settings__steps-title {
+.df-root .df-settings__steps-title {
   margin: 0 0 var(--df-space-3);
   font-size: var(--df-text-15);
   font-weight: 600;
@@ -635,9 +641,8 @@
   font-size: var(--df-text-12);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--df-accent-soft-2);
+  color: var(--df-ink-strong-2);
+  background: var(--df-fill-hover);
 }
 @media (max-width: 900px) {
   .df-settings__steps {
@@ -658,11 +663,10 @@
   max-width: calc(100vw - 32px);
   padding: 8px 8px 8px 16px;
   border-radius: 999px;
-  background: var(--df-glass-strong, rgba(255, 255, 255, 0.8));
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  box-shadow: inset 0 0 0 1px var(--df-hairline), inset 0 1px 0 var(--df-glass-highlight, rgba(255, 255, 255, 0.7)),
-    var(--df-shadow-3);
+  background: var(--df-bar);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: inset 0 0 0 1px var(--df-hairline), var(--df-shadow-3);
   translate: -50% 0;
 }
 .df-settings__savebar-dot {
@@ -670,8 +674,8 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--df-accent);
-  box-shadow: 0 0 0 4px var(--df-accent-soft);
+  background: var(--df-warning);
+  box-shadow: 0 0 0 4px var(--df-warning-soft);
 }
 .df-settings__savebar-dot--invalid {
   background: var(--df-critical);
@@ -705,9 +709,6 @@
   }
 }
 @media (prefers-color-scheme: dark) {
-  .df-settings__preview {
-    box-shadow: inset 0 0 0 1px var(--df-hairline), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
   .df-settings__secret-value {
     box-shadow: inset 0 0 0 1px var(--df-hairline);
   }

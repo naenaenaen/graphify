@@ -115,11 +115,16 @@ async function callDropflow(appUrl, token, init = {}) {
     };
   }
   if (!res.ok || body.ok !== true) {
-    const code = res.status === 401 ? "auth" : res.status === 429 ? "rate_limited" : "server";
+    const code =
+      res.status === 401 ? "auth" : res.status === 429 ? "rate_limited" : res.status === 402 ? "plan_limit" : "server";
+    // 402: the shop's monthly import allowance is used up; the app sends where to upgrade.
+    const upgradeUrl =
+      code === "plan_limit" && /^https:\/\//i.test(String(body.upgradeUrl || "")) ? String(body.upgradeUrl) : "";
     return {
       ok: false,
       code,
       status: res.status,
+      upgradeUrl,
       error: typeof body.error === "string" && body.error ? body.error.slice(0, 300) : `DropFlow answered HTTP ${res.status}.`,
     };
   }

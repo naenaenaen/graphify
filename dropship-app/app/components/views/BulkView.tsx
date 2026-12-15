@@ -21,6 +21,7 @@ import {
 import { BULK_CHUNK_SIZE, BULK_MAX_ROWS, summarizeRows, type BulkRow, type BulkRowStatus } from "../../lib/bulk";
 import { toCsv } from "../../lib/csv";
 import type { PricingRules } from "../../lib/pricing";
+import "../../styles/features/bulk.css";
 
 export type BulkPhase = "idle" | "preview" | "running" | "stopping" | "stopped" | "finished";
 
@@ -240,7 +241,7 @@ function StatusPill({ row }: { row: BulkRow }) {
           key={row.status}
           className="df-bulk-status__inner"
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 4 }}
-          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -4 }}
           transition={spring}
         >
@@ -278,7 +279,7 @@ function RowsTable({
           <tr>
             <th scope="col" className="df-bulk-col-line">Line</th>
             <th scope="col">Product</th>
-            <th scope="col" className="df-num">Price override</th>
+            <th scope="col" className="df-num df-bulk-col-price">Price override</th>
             <th scope="col">Status</th>
             <th scope="col" className="df-bulk-col-actions">
               <span className="df-visually-hidden">Actions</span>
@@ -326,7 +327,7 @@ function RowsTable({
                     </div>
                   </div>
                 </td>
-                <td className="df-num">
+                <td className="df-num df-bulk-col-price">
                   {row.price !== null ? formatMoney(row.price, currency) : <span className="df-bulk-muted">Rules</span>}
                 </td>
                 <td>
@@ -451,6 +452,7 @@ function ImportPanel(props: BulkViewProps) {
       <AnimatePresence initial={false}>
         {warnings.length ? (
           <motion.ul
+            key="bulk-warnings"
             className="df-bulk-warnings"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
@@ -676,3 +678,47 @@ export function BulkView(props: BulkViewProps) {
     </MotionPage>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Preview data for /preview/Bulk (dev only): a run part-way through.
+// ---------------------------------------------------------------------------
+
+const previewRow = (
+  line: number,
+  url: string,
+  source: BulkRow["source"],
+  status: BulkRowStatus,
+  savedTitle: string | null = null,
+  message: string | null = null,
+): BulkRow => ({ key: `r${line}`, line, url, source, title: null, price: null, status, message, importId: null, savedTitle });
+
+export const previewProps: BulkViewProps = {
+  counts: { drafts: 18, pushed: 42, total: 60 },
+  rules: { priceMultiplier: 2.4, priceFixedAdd: 1.5, compareAtMultiplier: 1.35, roundToCents: 99 },
+  currency: "USD",
+  aliexpressConnected: true,
+  rows: [
+    previewRow(2, "https://www.aliexpress.com/item/1005006100000001.html", "aliexpress", "done", "Ceramic Pour-Over Mug, 350 ml"),
+    previewRow(3, "https://www.aliexpress.com/item/1005006100000002.html", "aliexpress", "done", "Minimal Arc Desk Lamp"),
+    previewRow(4, "https://www.alibaba.com/product-detail/planter_1600000000001.html", "alibaba", "skipped", "Self-Watering Planter", "Already in your store, left unchanged."),
+    previewRow(5, "https://www.temu.com/steel-bottle-g-601099500000001.html", "temu", "importing"),
+    previewRow(6, "https://www.aliexpress.com/item/1005006100000005.html", "aliexpress", "queued"),
+    previewRow(7, "https://www.aliexpress.com/item/1005006100000006.html", "aliexpress", "queued"),
+    previewRow(8, "https://example.com/not-a-supplier", null, "invalid", null, "This link isn't from a supported supplier."),
+  ],
+  warnings: [],
+  headerDetected: true,
+  sourceName: "best-sellers.csv",
+  phase: "running",
+  onLoadText: () => {},
+  onStart: () => {},
+  onStop: () => {},
+  onRetryFailed: () => {},
+  onRemoveRow: () => {},
+  onReset: () => {},
+  exporting: false,
+  onExport: () => {},
+  repricing: false,
+  repriceResult: null,
+  onReprice: () => {},
+};

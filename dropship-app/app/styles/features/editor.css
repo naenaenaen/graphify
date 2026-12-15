@@ -108,10 +108,8 @@
 }
 .dfe-desc__label {
   font-size: var(--df-text-12);
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .dfe-desc__code {
   width: 100%;
@@ -125,12 +123,12 @@
   font-family: var(--df-font-mono);
   font-size: var(--df-text-13);
   line-height: 1.6;
-  box-shadow: inset 0 1px 2px rgba(31, 30, 27, 0.05), 0 0 0 1px var(--df-hairline-strong);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--df-ink-4);
   transition: box-shadow var(--df-dur-fast) var(--df-ease);
 }
 .dfe-desc__code:focus {
   outline: none;
-  box-shadow: 0 0 0 1px var(--df-accent), 0 0 0 4px var(--df-accent-soft-2);
+  box-shadow: 0 0 0 1px var(--df-accent), 0 0 0 4px var(--df-focus-halo);
 }
 .dfe-desc__frame {
   width: 100%;
@@ -180,7 +178,7 @@
   cursor: grabbing;
 }
 .dfe-tile:focus-visible {
-  box-shadow: var(--df-shadow-1), 0 0 0 2px var(--df-accent), 0 0 0 5px var(--df-accent-soft-2);
+  box-shadow: var(--df-shadow-1), 0 0 0 2px var(--df-accent), 0 0 0 5px var(--df-focus-halo);
 }
 .dfe-tile--featured {
   width: 152px;
@@ -204,10 +202,10 @@
   bottom: 8px;
   padding: 2px 8px;
   border-radius: var(--df-radius-pill);
-  background: rgba(31, 30, 27, 0.72);
+  background: rgba(0, 0, 0, 0.64);
   color: #fff;
-  font-size: 11px;
-  font-weight: 560;
+  font-size: var(--df-text-12);
+  font-weight: 500;
   letter-spacing: 0.01em;
   backdrop-filter: blur(8px);
 }
@@ -221,7 +219,7 @@
   border-radius: var(--df-radius-pill);
   background: var(--df-glass-strong);
   color: var(--df-ink-2);
-  font-size: 11px;
+  font-size: var(--df-text-12);
   font-weight: 600;
   line-height: 20px;
   text-align: center;
@@ -254,7 +252,7 @@
   transform: scale(1);
 }
 .dfe-tile__remove:hover {
-  background: var(--df-critical);
+  background: var(--df-critical-solid);
   color: #fff;
 }
 .dfe-tile__remove:focus-visible {
@@ -327,7 +325,7 @@
   color: var(--df-ink);
   font: inherit;
   font-size: var(--df-text-13);
-  box-shadow: 0 0 0 1px var(--df-hairline);
+  box-shadow: 0 0 0 1px var(--df-ink-4); /* editable value: 3:1 boundary */
   transition: box-shadow var(--df-dur-fast) var(--df-ease), background-color var(--df-dur-fast) var(--df-ease);
 }
 .dfe-chip-input:hover {
@@ -336,7 +334,7 @@
 .dfe-chip-input:focus {
   outline: none;
   background: var(--df-canvas-raised);
-  box-shadow: 0 0 0 1px var(--df-accent), 0 0 0 4px var(--df-accent-soft-2);
+  box-shadow: 0 0 0 1px var(--df-accent), 0 0 0 4px var(--df-focus-halo);
 }
 .dfe-chip-input[aria-invalid="true"] {
   box-shadow: 0 0 0 1px var(--df-critical), 0 0 0 4px var(--df-critical-soft);
@@ -400,12 +398,12 @@
   transition: opacity var(--df-dur) var(--df-ease), filter var(--df-dur) var(--df-ease);
 }
 .dfe-variant__name {
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-ink);
 }
 .dfe-variant__sku {
   font-family: var(--df-font-mono);
-  font-size: 11px;
+  font-size: var(--df-text-12);
   color: var(--df-ink-3);
 }
 .dfe-money-input {
@@ -416,11 +414,11 @@
   padding: 0 10px;
   border-radius: 9px;
   background: var(--df-glass-strong);
-  box-shadow: inset 0 1px 2px rgba(31, 30, 27, 0.05), 0 0 0 1px var(--df-hairline-strong);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--df-ink-4);
   transition: box-shadow var(--df-dur-fast) var(--df-ease);
 }
 .dfe-money-input:focus-within {
-  box-shadow: 0 0 0 1px var(--df-accent), 0 0 0 4px var(--df-accent-soft-2);
+  box-shadow: 0 0 0 1px var(--df-accent), 0 0 0 4px var(--df-focus-halo);
 }
 .dfe-money-input--error {
   box-shadow: 0 0 0 1px var(--df-critical), 0 0 0 4px var(--df-critical-soft);
@@ -500,9 +498,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(260px 180px at 100% 0%, var(--df-accent-soft-2), transparent 72%),
-    radial-gradient(220px 200px at 0% 100%, var(--df-indigo-soft), transparent 74%);
+  background: none; /* decorative bloom retired: no glows in the app (DESIGN.md) */
 }
 .dfe-summary__inner {
   position: relative;
@@ -557,7 +553,7 @@
 .dfe-summary__facts dd {
   margin: 0;
   text-align: right;
-  font-weight: 560;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .dfe-summary__rule {
@@ -576,7 +572,7 @@
   align-items: center;
   gap: 8px;
   font-size: var(--df-text-12);
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-ink-2);
 }
 .dfe-dirty__dot {
@@ -697,10 +693,8 @@
   }
   .dfe-vtable tbody td.dfe-num::before {
     content: attr(data-label);
-    font-size: 11px;
-    font-weight: 560;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--df-text-12);
+    font-weight: 500;
     color: var(--df-ink-3);
   }
   .dfe-vtable tbody td:nth-child(4) {
@@ -726,4 +720,10 @@
   .dfe-vtable .dfe-money-input {
     width: 100%;
   }
+}
+
+/* the sandboxed description preview is a tab stop: give it the standard ring */
+.dfe-desc__frame:focus-visible {
+  outline: none;
+  box-shadow: var(--df-focus-ring);
 }

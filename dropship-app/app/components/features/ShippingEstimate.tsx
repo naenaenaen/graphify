@@ -233,7 +233,6 @@ export function ShippingEstimate({
       aria-labelledby={bare ? undefined : headingId}
       aria-busy={busy}
     >
-      <div className="df-ship__glow" aria-hidden="true" />
 
       {!bare ? (
         <header className="df-ship__head">
@@ -391,9 +390,10 @@ export function ShippingEstimate({
                         <AnimatePresence>
                           {isSelected ? (
                             <motion.span
+                              key="dot"
                               className="df-ship__radio-dot"
                               initial={reduced ? { opacity: 0 } : { scale: 0 }}
-                              animate={reduced ? { opacity: 1 } : { scale: 1 }}
+                              animate={{ opacity: 1, scale: 1 }}
                               exit={reduced ? { opacity: 0 } : { scale: 0 }}
                               transition={spring}
                             />
@@ -404,7 +404,7 @@ export function ShippingEstimate({
                         <span className="df-ship__company">
                           {o.company}
                           {o.method === fastest ? <Badge tone="accent">Fastest</Badge> : null}
-                          {o.method === cheapest ? <Badge tone="success">Cheapest</Badge> : null}
+                          {o.method === cheapest ? <Badge>Cheapest</Badge> : null}
                         </span>
                         <span className="df-ship__meta">
                           <span className="df-ship__meta-item">

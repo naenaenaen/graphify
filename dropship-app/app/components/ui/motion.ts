@@ -17,10 +17,13 @@ export function pageVariants(reduced: boolean): Variants {
     hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(4px)" },
     show: {
       opacity: 1,
-      ...(reduced ? {} : { y: 0, filter: "blur(0px)" }),
+      // Always reset y and filter: SSR renders the non-reduced hidden state (useReducedMotion is
+      // null on the server), so a reduced-motion client must still clear the 8px offset and blur.
+      y: 0,
+      filter: "blur(0px)",
       // A lingering `filter` on an ancestor would stop child glass from
       // blurring what is behind it (backdrop-filter root), so clear it.
-      transitionEnd: reduced ? {} : { filter: "none" },
+      transitionEnd: { filter: "none" },
       transition: {
         ...gentleSpring,
         opacity: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
@@ -45,7 +48,7 @@ export function staggerItemVariants(reduced: boolean): Variants {
     hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 8 },
     show: {
       opacity: 1,
-      ...(reduced ? {} : { y: 0 }),
+      y: 0, // always reset: the server may have rendered the non-reduced offset
       transition: { ...spring, opacity: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } },
     },
     exit: reduced

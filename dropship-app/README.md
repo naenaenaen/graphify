@@ -197,6 +197,17 @@ you. When you deploy, set them yourself.
 | `ANTHROPIC_MODEL` | no | Model id for AI copy |
 | `CRON_SECRET` | for sync job | Bearer secret for `POST /jobs/sync`. The endpoint returns 404 when this is unset. |
 | `DROPFLOW_SYNC_UNPUBLISH_SOLD_OUT` | no | `true` moves fully sold-out products to draft during sync |
+| `NODE_ENV` | in production | `production` makes plan charges real. Anything else creates Shopify test charges, which are never billed. |
+
+Plans and billing need no extra variables. The paid plans (Pro and Scale,
+monthly and annual) are defined in `app/lib/billing.ts` and passed to
+`shopifyApp({ billing })` in `app/shopify.server.ts`; Shopify Billing only
+charges public (App Store) apps, so use a development store while testing.
+`app/lib/plan.server.ts` reads the shop's plan and enforces it: the Starter
+import allowance (import page, dashboard quick import, onboarding, Discover,
+Bulk and the browser extension, which gets HTTP 402), AI copy (Pro), AliExpress
+auto-ordering (Pro) and the scheduled `/jobs/sync` run (Scale only). If the plan
+can't be read, the shop is treated as Starter.
 
 ### 3. AliExpress Open Platform (optional, recommended)
 

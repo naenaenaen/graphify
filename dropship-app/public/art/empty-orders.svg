@@ -1,55 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
-  <title>No supplier orders yet</title>
-  <defs>
-    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
-    <filter id="s" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/>
-      <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .14 0"/>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".72"/></linearGradient>
-    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8987C"/><stop offset=".55" stop-color="#D97757"/><stop offset="1" stop-color="#C4673F"/></linearGradient>
-    <radialGradient id="p" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#FBE3D3"/><stop offset="1" stop-color="#F0C2A6"/></radialGradient>
-    <radialGradient id="i" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#E1E2F4"/><stop offset="1" stop-color="#BCBFE4"/></radialGradient>
-    <radialGradient id="d" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#F6EEDF"/><stop offset="1" stop-color="#E3D4B8"/></radialGradient>
-  </defs>
-  <g filter="url(#b)"><ellipse cx="160" cy="116" rx="100" ry="60" fill="#F2C4A8" opacity=".75"/><ellipse cx="236" cy="140" rx="56" ry="40" fill="#3B3F8F" opacity=".12"/><ellipse cx="80" cy="88" rx="50" ry="36" fill="#E8DCC4"/></g>
-  <ellipse cx="160" cy="194" rx="110" ry="7" fill="#1F1E1B" opacity=".06"/>
-  <!-- route -->
-  <path d="M40 168c40-2 46-40 86-42s60 30 104 22 42-46 56-58" stroke="#3B3F8F" stroke-opacity=".28" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 6"/>
-  <circle cx="40" cy="168" r="4" fill="#fff" stroke="#3B3F8F" stroke-opacity=".4" stroke-width="1.5"/>
-  <g filter="url(#s)">
-    <circle cx="286" cy="90" r="13" fill="url(#c)"/>
-    <path d="M286 84a5 5 0 0 1 5 5c0 4-5 8-5 8s-5-4-5-8a5 5 0 0 1 5-5z" fill="#fff"/>
-    <circle cx="286" cy="89" r="1.8" fill="#D97757"/>
-  </g>
-  <!-- parcel -->
-  <g filter="url(#s)">
-    <path d="M110 86l50-22 50 22v58l-50 22-50-22z" fill="#EAD9BF"/>
-    <path d="M110 86l50 22v58l-50-22z" fill="#E3CDAE"/>
-    <path d="M210 86l-50 22v58l50-22z" fill="#F2E5CF"/>
-    <path d="M110 86l50-22 50 22-50 22z" fill="#F7EDDC"/>
-    <path d="M135 75l50 22v18l-10 4v-18l-50-22z" fill="#D97757" fill-opacity=".85"/>
-    <path d="M110 86l50 22 50-22M160 108v58" stroke="#fff" stroke-opacity=".6"/>
-    <path d="M110 86l50-22 50 22v58l-50 22-50-22z" stroke="#1F1E1B" stroke-opacity=".08" stroke-linejoin="round"/>
-    <path d="M172 136l24-10.5v14L172 150z" fill="#fff" fill-opacity=".85"/>
-  </g>
-  <!-- receipt -->
-  <g filter="url(#s)" transform="translate(212 112) rotate(6)">
-    <path d="M0 8a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v58l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4z" fill="url(#g)"/>
-    <rect x="10" y="12" width="32" height="5" rx="2.5" fill="#1F1E1B" fill-opacity=".7"/>
-    <rect x="10" y="24" width="48" height="4" rx="2" fill="#1F1E1B" fill-opacity=".15"/>
-    <rect x="10" y="33" width="40" height="4" rx="2" fill="#1F1E1B" fill-opacity=".15"/>
-    <rect x="10" y="44" width="22" height="5" rx="2.5" fill="#D97757" fill-opacity=".85"/>
-  </g>
-  <!-- status chip -->
-  <g filter="url(#s)" transform="translate(32 54)">
-    <rect width="84" height="28" rx="14" fill="url(#g)"/>
-    <rect x=".5" y=".5" width="83" height="27" rx="13.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-    <circle cx="15" cy="14" r="7" fill="#2F8F6B" fill-opacity=".14"/>
-    <path d="M12 14.2l2 2 4-4.3" stroke="#2F8F6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="28" y="11" width="44" height="6" rx="3" fill="#1F1E1B" fill-opacity=".22"/>
-  </g>
-  <g fill="#D97757"><path d="M250 40l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" opacity=".7"/></g>
-  <circle cx="66" cy="120" r="2.5" fill="#3B3F8F" opacity=".3"/>
+<defs>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dx="1" dy="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3634D1"/><stop offset=".6" stop-color="#8B3DFF"/><stop offset="1" stop-color="#FF7A5C"/>
+  </linearGradient>
+  <radialGradient id="fl"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="160" cy="196" rx="120" ry="10" fill="url(#fl)"/>
+<ellipse cx="120" cy="120" rx="70" ry="50" fill="url(#brand)" opacity=".15" filter="url(#glow)"/>
+<path fill="none" d="M60 168C100 168 110 96 160 96s70 40 110 40" stroke="#D2D2D7" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>
+<g filter="url(#sh)">
+  <path d="M84 92l52-24 52 24v58l-52 26-52-26z" fill="#FFFFFF"/>
+</g>
+<path fill="none" d="M84 92l52 24 52-24M136 116v60" stroke="#D2D2D7" stroke-width="1.6" stroke-linejoin="round"/>
+<path fill="none" d="M84 92l52-24 52 24v58l-52 26-52-26z" stroke="#000" stroke-opacity=".07"/>
+<path fill="none" d="M110 80l52 24v18" stroke="#C7C7CC" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<path d="M136 116l52-24v58l-52 26z" fill="#F5F5F7"/>
+<g filter="url(#sh)"><rect x="206" y="112" width="92" height="48" rx="14" fill="#FFFFFF"/></g><rect x="206.5" y="112.5" width="91" height="47" rx="13.5" stroke="#000" stroke-opacity=".06" fill="none"/>
+<circle cx="226" cy="136" r="9" fill="#F5F5F7"/><path fill="none" d="M222 136l3 3 6-6" stroke="#1F7A57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="242" y="128" width="42" height="8" rx="4.0" fill="#D2D2D7"/><rect x="242" y="142" width="28" height="8" rx="4.0" fill="#E8E8ED"/>
+<circle cx="270" cy="56" r="7" fill="url(#brand)"/>
+<circle cx="270" cy="56" r="14" stroke="url(#brand)" stroke-opacity=".35" stroke-width="1.6"/>
 </svg>

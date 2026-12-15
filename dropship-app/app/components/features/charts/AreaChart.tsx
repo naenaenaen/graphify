@@ -29,7 +29,7 @@ interface AreaChartProps {
 const M = { top: 16, right: 16, bottom: 30 };
 
 /**
- * Single-series area chart: smooth monotone curve, gradient wash, path
+ * Single-series area chart: smooth monotone curve, faint neutral wash, path
  * draw-in, snapping crosshair with tooltip, and roving-focus keyboard points
  * (Left/Right/Home/End). Reduced motion keeps the fade, drops the draw-in.
  */
@@ -146,8 +146,8 @@ export function AreaChart({
       >
         <defs>
           <linearGradient id={`${uid}-fill`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--df-chart-1)" stopOpacity={0.22} />
-            <stop offset="70%" stopColor="var(--df-chart-1)" stopOpacity={0.06} />
+            <stop offset="0%" stopColor="var(--df-chart-1)" stopOpacity={0.1} />
+            <stop offset="70%" stopColor="var(--df-chart-1)" stopOpacity={0.03} />
             <stop offset="100%" stopColor="var(--df-chart-1)" stopOpacity={0} />
           </linearGradient>
           <clipPath id={`${uid}-reveal`}>
@@ -219,7 +219,7 @@ export function AreaChart({
             strokeLinecap="round"
             strokeLinejoin="round"
             initial={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 1 }}
-            animate={reduce ? { opacity: 1 } : { pathLength: 1, opacity: 1 }}
+            animate={{ pathLength: 1, opacity: 1 }}
             transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 70, damping: 20, mass: 1 }}
             aria-hidden
           />

@@ -910,7 +910,7 @@ function CommandPalette({
                 className="df-cmdk__mode"
                 onClick={backToCommands}
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, x: -6 }}
-                animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, x: 0 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, x: -6 }}
                 transition={spring}
                 aria-label="Back to all commands"
@@ -925,7 +925,7 @@ function CommandPalette({
                 key="search"
                 className="df-cmdk__lead"
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
-                animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                animate={{ opacity: 1, scale: 1 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
                 transition={spring}
               >

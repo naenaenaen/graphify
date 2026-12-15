@@ -34,6 +34,7 @@ export function ChartTooltip({ open, x, y, bounds, title, rows, id }: ChartToolt
     <AnimatePresence>
       {open ? (
         <motion.div
+          key="tooltip"
           id={id}
           role="status"
           aria-live="polite"

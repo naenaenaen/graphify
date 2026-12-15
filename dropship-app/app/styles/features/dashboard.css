@@ -6,12 +6,14 @@
 }
 
 .dfd {
-  --dfd-ring-a: var(--df-accent-top);
-  --dfd-ring-b: var(--df-accent);
+  /* Setup ring: a chart, so ink rather than the action blue. */
+  --dfd-ring-a: var(--df-ink);
+  --dfd-ring-b: var(--df-ink);
 }
 
 /* --------------------------------------------------------------------------
-   Hero
+   Hero: a white card on the #F5F5F7 app canvas. Colour comes only from the
+   hero art (product renders) and the one blue Import button.
    -------------------------------------------------------------------------- */
 
 .dfd-hero {
@@ -20,47 +22,51 @@
   overflow: hidden;
   min-height: 320px;
   border-radius: var(--df-radius-hero);
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(242, 196, 168, 0.55) 0%, transparent 55%),
-    radial-gradient(90% 120% at 85% 110%, rgba(59, 63, 143, 0.14) 0%, transparent 60%),
-    linear-gradient(135deg, var(--df-glass-strong) 0%, var(--df-glass) 100%);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
-  box-shadow:
-    var(--df-glass-highlight),
-    0 0 0 1px var(--df-glass-border),
-    var(--df-shadow-2);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
 }
 
+/* Art: the shop's latest product images on a grey well, in their own
+   right-hand column. No text inside, so nothing is too small to read. */
 .dfd-hero__art {
   position: absolute;
-  inset: -6% 1.5% -6% 38%;
+  inset: 24px 24px 24px 54%;
   z-index: -2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 22px;
+  background: var(--df-canvas-sunken);
   pointer-events: none;
 }
-.dfd-hero__art img {
+.dfd-hero__art--1 {
+  grid-auto-columns: minmax(0, 220px);
+  justify-content: center;
+}
+.dfd-hero__tile {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+}
+.dfd-hero__tile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% 42%;
   user-select: none;
 }
+.dfd-hero--plain .dfd-hero__content {
+  max-width: 680px;
+}
 
-/* Soft veil so the copy sits on calm ground while the art stays vivid. */
+/* Kept for markup stability; the layout no longer needs a fade. */
 .dfd-hero__veil {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      var(--df-canvas-raised) 0%,
-      rgba(251, 249, 245, 0.92) 34%,
-      rgba(251, 249, 245, 0.35) 58%,
-      rgba(251, 249, 245, 0) 76%
-    ),
-    url("/art/contours.svg") left center / 900px auto no-repeat;
+  display: none;
 }
 
 .dfd-hero__content {
@@ -68,16 +74,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--df-space-3);
-  max-width: 600px;
+  max-width: min(600px, 50%);
   padding: var(--df-space-10) var(--df-space-10) var(--df-space-8);
 }
 
 .dfd-hero__title {
   margin: 0;
   font-size: var(--df-text-40);
-  line-height: 1.08;
+  line-height: 1.1;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--df-ink);
 }
 .dfd-hero__greeting {
@@ -88,7 +94,8 @@
   margin: 0 0 var(--df-space-3);
   max-width: 46ch;
   font-size: var(--df-text-17);
-  line-height: 1.45;
+  line-height: 1.47;
+  letter-spacing: -0.011em;
   color: var(--df-ink-2);
   text-wrap: pretty;
 }
@@ -97,52 +104,18 @@
   min-height: 280px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .dfd-hero {
-    background:
-      radial-gradient(120% 140% at 100% 0%, rgba(224, 133, 102, 0.22) 0%, transparent 55%),
-      radial-gradient(90% 120% at 85% 110%, rgba(141, 145, 224, 0.16) 0%, transparent 60%),
-      linear-gradient(135deg, var(--df-glass-strong) 0%, var(--df-glass) 100%);
-  }
+/* Below 1100px the copy and form need the full width: hide the art. */
+@media (max-width: 1100px) {
   .dfd-hero__art {
-    opacity: 0.55;
+    display: none;
   }
-  .dfd-hero__veil {
-    background:
-      linear-gradient(
-        90deg,
-        var(--df-canvas-raised) 0%,
-        rgba(29, 28, 25, 0.9) 36%,
-        rgba(29, 28, 25, 0.35) 60%,
-        rgba(29, 28, 25, 0) 78%
-      ),
-      url("/art/contours.svg") left center / 900px auto no-repeat;
-  }
-}
-
-@media (max-width: 900px) {
-  .dfd-hero__art {
-    inset: auto -10% -10% 20%;
-    height: 70%;
-    opacity: 0.45;
-  }
-  .dfd-hero__veil {
-    background: linear-gradient(
-      180deg,
-      var(--df-canvas-raised) 0%,
-      rgba(251, 249, 245, 0.86) 55%,
-      rgba(251, 249, 245, 0.55) 100%
-    );
-  }
-}
-@media (max-width: 900px) and (prefers-color-scheme: dark) {
-  .dfd-hero__veil {
-    background: linear-gradient(180deg, var(--df-canvas-raised) 0%, rgba(29, 28, 25, 0.88) 55%, rgba(29, 28, 25, 0.6) 100%);
+  .dfd-hero__content {
+    max-width: 640px;
   }
 }
 @media (max-width: 640px) {
   .dfd-hero {
-    border-radius: 20px;
+    border-radius: var(--df-radius-card);
     min-height: 0;
   }
   .dfd-hero__content {
@@ -174,21 +147,21 @@
 .dfd-quick__field .df-field__control {
   min-height: 48px;
   border-radius: 12px;
-  box-shadow:
-    inset 0 1px 2px rgba(31, 30, 27, 0.05),
-    0 0 0 1px var(--df-hairline-strong),
-    var(--df-shadow-1);
+  background: var(--df-canvas-raised);
+  box-shadow: 0 0 0 1px var(--df-ink-4); /* field boundary 3:1 (WCAG 1.4.11) */
 }
 .dfd-quick__field .df-field__control:focus-within {
   box-shadow:
     0 0 0 1px var(--df-accent),
-    0 0 0 4px var(--df-accent-soft-2),
-    var(--df-shadow-1);
+    0 0 0 4px var(--df-focus-halo);
 }
 .dfd-quick__field.df-field--error .df-field__control {
+  box-shadow: 0 0 0 1px var(--df-critical);
+}
+.dfd-quick__field.df-field--error .df-field__control:focus-within {
   box-shadow:
     0 0 0 1px var(--df-critical),
-    0 0 0 4px var(--df-critical-soft);
+    0 0 0 4px color-mix(in srgb, var(--df-critical) 24%, transparent);
 }
 .dfd-quick__field .df-field__input {
   height: 48px;
@@ -196,7 +169,6 @@
 .dfd-quick__row > .df-btn {
   flex: 0 0 auto;
   min-height: 48px;
-  border-radius: 12px;
 }
 .dfd-quick__detected {
   display: inline-flex;
@@ -204,7 +176,7 @@
 }
 
 .dfd-quick__status {
-  min-height: 26px;
+  min-height: 28px;
 }
 .dfd-quick__hint {
   display: flex;
@@ -212,14 +184,14 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: var(--df-text-13);
+  font-size: 14px;
   color: var(--df-ink-2);
 }
 .dfd-quick__busy {
   display: flex;
   align-items: center;
   gap: var(--df-space-3);
-  font-size: var(--df-text-13);
+  font-size: 14px;
   color: var(--df-ink-2);
 }
 .dfd-quick__shimmer {
@@ -228,7 +200,7 @@
   height: 4px;
   border-radius: var(--df-radius-pill);
   overflow: hidden;
-  background: var(--df-accent-soft-2);
+  background: var(--df-fill-quaternary);
 }
 .dfd-quick__shimmer::after {
   content: "";
@@ -236,7 +208,7 @@
   inset: 0;
   width: 40%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--df-accent-top), var(--df-accent));
+  background: var(--df-ink);
   animation: dfd-indeterminate 1.2s var(--df-ease) infinite;
 }
 @keyframes dfd-indeterminate {
@@ -270,29 +242,19 @@
   align-items: center;
   justify-content: space-between;
 }
+/* Neutral icon tile: grey fill, ink glyph. No colour on stat cards. */
 .dfd-stat__icon {
   display: inline-grid;
   place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  color: var(--df-ink);
+  background: var(--df-fill-hover);
 }
-.dfd-stat__icon--accent {
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
-}
-.dfd-stat__icon--success {
-  color: var(--df-success);
-  background: var(--df-success-soft);
-}
-.dfd-stat__icon--indigo {
-  color: var(--df-indigo);
-  background: var(--df-indigo-soft);
-}
-.dfd-stat__icon--sand {
-  color: var(--df-warning-ink);
-  background: var(--df-warning-soft);
+.dfd-stat .df-caption {
+  font-size: var(--df-text-13);
+  line-height: 1.4;
 }
 .dfd-stat__link {
   display: inline-grid;
@@ -339,6 +301,11 @@
   gap: var(--df-space-4);
   margin-bottom: var(--df-space-5);
 }
+.dfd-setup__finish {
+  margin-top: var(--df-space-4);
+  padding-top: var(--df-space-3);
+  border-top: 1px solid var(--df-hairline);
+}
 
 .dfd-ring {
   position: relative;
@@ -350,10 +317,10 @@
   display: block;
 }
 .dfd-ring__track {
-  stroke: var(--df-fill-active);
+  stroke: var(--df-fill-quaternary);
 }
 .dfd-ring--complete {
-  --dfd-ring-a: #5fb892;
+  --dfd-ring-a: var(--df-success);
   --dfd-ring-b: var(--df-success);
 }
 .dfd-ring__label {
@@ -409,17 +376,15 @@
   margin-top: 1px;
   border-radius: var(--df-radius-pill);
   box-shadow: inset 0 0 0 1.5px var(--df-hairline-strong);
-  color: #fff;
+  color: var(--df-on-success);
   transition: background-color var(--df-dur) var(--df-ease), box-shadow var(--df-dur) var(--df-ease);
 }
 .dfd-step--done .dfd-step__check {
   background: var(--df-success);
-  box-shadow: 0 1px 2px rgba(47, 143, 107, 0.3);
+  box-shadow: none;
 }
 .dfd-step--next .dfd-step__check {
-  box-shadow:
-    inset 0 0 0 1.5px var(--df-accent),
-    0 0 0 4px var(--df-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--df-ink);
 }
 .dfd-step__text {
   display: flex;
@@ -434,7 +399,7 @@
   color: var(--df-ink);
 }
 .dfd-step--done .dfd-step__title {
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 .dfd-step__link {
   display: inline-grid;
@@ -455,7 +420,7 @@
   box-shadow: var(--df-focus-ring);
 }
 .dfd-step__body {
-  font-size: var(--df-text-13);
+  font-size: 14px;
   line-height: 1.45;
   color: var(--df-ink-2);
 }
@@ -530,19 +495,14 @@
     0 0 0 4px var(--df-canvas-raised),
     var(--df-shadow-1);
 }
-.dfd-activity__icon--import {
-  color: var(--df-accent-ink);
-}
+/* Timeline glyphs stay neutral; only a problem gets a status colour. */
+.dfd-activity__icon--import,
 .dfd-activity__icon--push,
-.dfd-activity__icon--shipped {
-  color: var(--df-success);
-}
+.dfd-activity__icon--shipped,
 .dfd-activity__icon--order,
-.dfd-activity__icon--placed {
-  color: var(--df-indigo);
-}
+.dfd-activity__icon--placed,
 .dfd-activity__icon--sync {
-  color: var(--df-warning-ink);
+  color: var(--df-ink-strong-2);
 }
 .dfd-activity__icon--error {
   color: var(--df-critical);
@@ -583,7 +543,7 @@
   overflow-wrap: anywhere;
 }
 .dfd-activity__detail {
-  font-size: var(--df-text-13);
+  font-size: 14px;
   line-height: 1.45;
   color: var(--df-ink-2);
   overflow-wrap: anywhere;
@@ -628,8 +588,8 @@
   color: var(--df-ink-2);
 }
 .dfd-mix__dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--df-radius-pill);
   background: var(--df-src-other);
 }
@@ -645,26 +605,21 @@
 .dfd-mix__svg {
   display: block;
   width: 100%;
-  height: 10px;
+  height: 8px;
   overflow: visible;
 }
+/* Chart colours: ink for the live series, #86868B for the comparison. */
 .dfd-mix__track {
-  fill: var(--df-fill-active);
+  fill: var(--df-fill-quaternary);
 }
 .dfd-mix__bar {
-  fill: var(--df-src-other);
-}
-.dfd-mix__bar--aliexpress {
-  fill: var(--df-src-aliexpress);
-}
-.dfd-mix__bar--alibaba {
-  fill: var(--df-src-alibaba);
-}
-.dfd-mix__bar--temu {
-  fill: var(--df-src-temu);
+  fill: var(--df-ink);
 }
 .dfd-mix__bar--draft {
-  fill-opacity: 0.3;
+  fill: var(--df-ink-4);
+}
+.dfd-mix__row--ghost .dfd-mix__bar {
+  fill: var(--df-hairline-strong);
 }
 .dfd-mix__legend {
   display: flex;
@@ -685,10 +640,10 @@
   width: 14px;
   height: 6px;
   border-radius: var(--df-radius-pill);
-  background: var(--df-ink-2);
+  background: var(--df-ink);
 }
 .dfd-mix__key--draft {
-  opacity: 0.3;
+  background: var(--df-ink-4);
 }
 .dfd-mix__empty {
   display: flex;
@@ -696,7 +651,7 @@
   gap: var(--df-space-4);
 }
 .dfd-mix__row--ghost .dfd-mix__label {
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 
 /* --------------------------------------------------------------------------
@@ -716,7 +671,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.dfd-waiting > li {
+  display: flex;
+  min-width: 0;
+}
 .dfd-waiting__item {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--df-space-3);
@@ -724,15 +685,14 @@
   border-radius: 14px;
   color: inherit;
   text-decoration: none;
-  background: var(--df-fill);
-  box-shadow: inset 0 0 0 1px var(--df-hairline);
+  background: var(--df-canvas-sunken);
   transition:
     background-color var(--df-dur-fast) var(--df-ease),
     box-shadow var(--df-dur) var(--df-ease),
     transform var(--df-dur) var(--df-ease);
 }
 .dfd-waiting__item:hover {
-  background: var(--df-glass-strong);
+  background: var(--df-canvas-raised);
   box-shadow: inset 0 0 0 1px var(--df-hairline), var(--df-shadow-2);
   transform: translateY(-1px);
 }
@@ -748,7 +708,7 @@
   flex: 1 1 auto;
 }
 .dfd-waiting__title {
-  font-size: var(--df-text-13);
+  font-size: 14px;
   font-weight: 500;
   color: var(--df-ink);
 }
@@ -785,5 +745,78 @@
     margin-left: 0;
     flex-basis: 100%;
     margin-top: -2px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Plan usage (calm meter; upsell only near the limit)
+   -------------------------------------------------------------------------- */
+
+.dfd-plan__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--df-space-3);
+  margin-bottom: var(--df-space-4);
+}
+.dfd-plan__usage {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--df-space-3);
+  margin-bottom: var(--df-space-2);
+  font-size: 14px;
+  color: var(--df-ink-2);
+}
+.dfd-plan__used {
+  font-size: var(--df-text-24);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--df-ink);
+}
+.dfd-plan__of {
+  margin-left: 4px;
+}
+.dfd-plan__meter .df-progress__bar {
+  transition: width 600ms var(--df-ease);
+}
+.dfd-plan__note {
+  margin: var(--df-space-3) 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--df-ink-2);
+  text-wrap: pretty;
+}
+.dfd-plan__note--warning {
+  color: var(--df-warning-ink);
+}
+.dfd-plan__locked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--df-space-2);
+  margin-top: var(--df-space-4);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--df-canvas-sunken);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--df-ink);
+}
+.dfd-plan__locked .df-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--df-ink-strong-2);
+}
+.dfd-plan__cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--df-space-3);
+  margin-top: var(--df-space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dfd-plan__meter .df-progress__bar {
+    transition: none;
   }
 }

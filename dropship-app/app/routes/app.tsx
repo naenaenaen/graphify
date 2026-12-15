@@ -1,5 +1,5 @@
 import { useContext, useRef, type ReactNode } from "react";
-import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
+import type { HeadersFunction, LinksFunction, LoaderFunctionArgs } from "react-router";
 import {
   UNSAFE_DataRouterStateContext as DataRouterStateContext,
   UNSAFE_LocationContext as LocationContext,
@@ -13,13 +13,55 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 
 import { authenticate } from "../shopify.server";
+import db from "../db.server";
 import { AppShell } from "../components/ui";
+import {
+  CommandPaletteHost,
+  commandPaletteLinks,
+  type CommandPaletteRecentItem,
+} from "../components/features/CommandPalette";
+
+const RECENT_IMPORTS = 8;
+
+export const links: LinksFunction = () => commandPaletteLinks();
+
+function firstImage(imagesJson: string): string | null {
+  try {
+    const images = JSON.parse(imagesJson) as unknown;
+    return Array.isArray(images) && typeof images[0] === "string" ? images[0] : null;
+  } catch {
+    return null;
+  }
+}
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  await authenticate.admin(request);
+  const { session } = await authenticate.admin(request);
+  const shop = session.shop;
 
-  // eslint-disable-next-line no-undef
-  return { apiKey: process.env.SHOPIFY_API_KEY || "" };
+  // For the command palette: recent imports and AliExpress status, scoped to this shop.
+  const [rows, settings] = await Promise.all([
+    db.importedProduct.findMany({
+      where: { shop },
+      orderBy: { createdAt: "desc" },
+      take: RECENT_IMPORTS,
+      select: { id: true, title: true, source: true, imagesJson: true, status: true },
+    }),
+    db.shopSettings.findUnique({ where: { shop }, select: { aliexpressAccessToken: true } }),
+  ]);
+  const recentImports: CommandPaletteRecentItem[] = rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    source: r.source,
+    image: firstImage(r.imagesJson),
+    status: r.status,
+  }));
+
+  return {
+    // eslint-disable-next-line no-undef
+    apiKey: process.env.SHOPIFY_API_KEY || "",
+    recentImports,
+    aliexpressConnected: Boolean(settings?.aliexpressAccessToken),
+  };
 };
 
 /**
@@ -78,20 +120,25 @@ function AnimatedOutlet() {
 }
 
 export default function App() {
-  const { apiKey } = useLoaderData<typeof loader>();
+  const { apiKey, recentImports, aliexpressConnected } = useLoaderData<typeof loader>();
 
   return (
     <AppProvider apiKey={apiKey}>
       <s-app-nav>
         <s-link href="/app">Home</s-link>
+        <s-link href="/app/discover">Discover</s-link>
         <s-link href="/app/import">Import</s-link>
         <s-link href="/app/products">Products</s-link>
         <s-link href="/app/orders">Orders</s-link>
+        <s-link href="/app/analytics">Analytics</s-link>
+        <s-link href="/app/bulk">Bulk</s-link>
         <s-link href="/app/settings">Settings</s-link>
+        <s-link href="/app/billing">Plan</s-link>
       </s-app-nav>
       <AppShell>
         <AnimatedOutlet />
       </AppShell>
+      <CommandPaletteHost items={recentImports} aliexpressConnected={aliexpressConnected} />
     </AppProvider>
   );
 }

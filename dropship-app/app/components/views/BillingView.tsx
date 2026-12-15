@@ -34,6 +34,7 @@ import {
   type CurrentPlan,
   type PlanTier,
 } from "../../lib/billing";
+import "../../styles/features/billing.css";
 
 // ---------------------------------------------------------------------------
 // Data contract (plain, serialisable: produced by routes/app.billing.tsx)
@@ -216,6 +217,9 @@ export function BillingView({ data, pending = null, error, onSubscribe, onCancel
           onAskCancel={() => setConfirmCancel(true)}
           onDismissCancel={() => setConfirmCancel(false)}
           onCancel={onCancel}
+          cycle={cycle}
+          pending={pending}
+          onSubscribe={onSubscribe}
         />
       </StaggerItem>
 
@@ -231,7 +235,7 @@ export function BillingView({ data, pending = null, error, onSubscribe, onCancel
               label: (
                 <span className="df-billing-cycle__annual">
                   Annual
-                  <span className="df-billing-cycle__save">{12 - ANNUAL_MONTHS_CHARGED} months free</span>
+                  <span className="df-billing-cycle__save">Save {12 - ANNUAL_MONTHS_CHARGED} months</span>
                 </span>
               ),
             },
@@ -256,7 +260,19 @@ export function BillingView({ data, pending = null, error, onSubscribe, onCancel
       </Stagger>
 
       <StaggerItem>
+        <p className="df-billing-cycle__note" aria-live="polite">
+          {cycle === "annual"
+            ? `Annual plans are billed once a year: you pay for ${ANNUAL_MONTHS_CHARGED} months and get 12.`
+            : `Switch to annual to pay for ${ANNUAL_MONTHS_CHARGED} months and get 12.`}
+        </p>
+      </StaggerItem>
+
+      <StaggerItem>
         <ComparisonTable current={current.tier} />
+      </StaggerItem>
+
+      <StaggerItem>
+        <BillingFaq />
       </StaggerItem>
 
       <StaggerItem>
@@ -290,6 +306,9 @@ function CurrentPlanPanel({
   onAskCancel,
   onDismissCancel,
   onCancel,
+  cycle,
+  pending,
+  onSubscribe,
 }: {
   current: CurrentPlan;
   usage: BillingUsage;
@@ -299,14 +318,23 @@ function CurrentPlanPanel({
   onAskCancel: () => void;
   onDismissCancel: () => void;
   onCancel: () => void;
+  cycle: BillingCycle;
+  pending: BillingPending;
+  onSubscribe: (k: BillingPlanKey) => void;
 }) {
   const reduced = useReducedMotion() ?? false;
   const plan = PLANS[current.tier];
   const sub = current.subscription;
   const limit = usage.limit;
   const ratio = limit === null ? 0 : limit === 0 ? 1 : Math.min(1, usage.importsThisMonth / limit);
-  const tone = limit === null ? "ok" : ratio >= 1 ? "full" : ratio >= 0.8 ? "near" : "ok";
+  // Meter tones (DESIGN.md conversion rule 6): neutral < 70%, warning 70-99%, critical at the limit.
+  const tone = limit === null ? "ok" : ratio >= 1 ? "full" : ratio >= 0.7 ? "near" : "ok";
   const remaining = limit === null ? null : Math.max(0, limit - usage.importsThisMonth);
+  const next = nextPaidTier(current.tier);
+  const nextKey = next ? planKeyFor(next, cycle) : null;
+  const nextImports = next ? PLANS[next].importsPerMonth : null;
+  const nextAllowance = nextImports === null ? "unlimited imports" : `${formatNumber(nextImports)} imports a month`;
+  const upgrading = !!nextKey && pending?.intent === "subscribe" && pending.planKey === nextKey;
 
   return (
     <GlassCard padding="lg" className="df-billing-current">
@@ -369,6 +397,21 @@ function CurrentPlanPanel({
             </AnimatePresence>
           </div>
         ) : null}
+        {next ? (
+          // Fills the card's quiet half with the one thing worth knowing here:
+          // what the next plan adds. Read from PLANS, so it never drifts.
+          <div className="df-billing-current__next">
+            <p className="df-billing-current__next-title">What {PLANS[next].name} adds</p>
+            <ul className="df-billing-current__next-list">
+              {splitHighlights(PLANS[next].highlights).items.slice(0, 3).map((h) => (
+                <li key={h}>
+                  <Icon name="check" size={14} />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       <div className="df-billing-usage" data-tone={tone}>
@@ -406,6 +449,33 @@ function CurrentPlanPanel({
               ? `You've used this month's imports. Upgrade to keep importing, or wait until ${formatUtcDay(usage.resetsOn)}.`
               : `${formatNumber(remaining ?? 0)} left · resets ${formatUtcDay(usage.resetsOn)}`}
         </p>
+        {next && nextKey && tone !== "ok" ? (
+          <div className="df-billing-usage__upsell">
+            {tone === "full" ? (
+              <Button
+                size="md"
+                variant="primary"
+                onClick={() => onSubscribe(nextKey)}
+                loading={upgrading}
+                disabled={busy && !upgrading}
+                iconEnd="arrow-right"
+              >
+                Upgrade to {PLANS[next].name}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="link"
+                onClick={() => onSubscribe(nextKey)}
+                loading={upgrading}
+                disabled={busy && !upgrading}
+                iconEnd="arrow-right"
+              >
+                Get {nextAllowance} with {PLANS[next].name}
+              </Button>
+            )}
+          </div>
+        ) : null}
       </div>
     </GlassCard>
   );
@@ -417,7 +487,7 @@ function CurrentPlanPanel({
 
 interface CardAction {
   label: string;
-  variant: "primary" | "secondary" | "ghost";
+  variant: "primary" | "secondary" | "outline" | "ghost";
   disabled: boolean;
   run?: () => void;
   planKey?: BillingPlanKey;
@@ -447,13 +517,27 @@ function cardAction(
     };
   }
   const up = tierRank(tier) > tierRank(current.tier);
+  // One filled blue CTA per row of cards: the next step up from the current plan.
+  const primary = up && tier === nextPaidTier(current.tier);
   return {
     label: up ? `Upgrade to ${name}` : `Move to ${name}`,
-    variant: up ? "primary" : "secondary",
+    variant: primary ? "primary" : up ? "outline" : "secondary",
     disabled: false,
     run: () => onSubscribe(key),
     planKey: key,
   };
+}
+
+/** The paid tier one step above the given tier, if any. */
+function nextPaidTier(tier: PlanTier): Exclude<PlanTier, "starter"> | null {
+  const next = PLAN_ORDER[tierRank(tier) + 1];
+  return next && next !== "starter" ? next : null;
+}
+
+/** Split "Everything in X" out of the highlights so it can lead the list. */
+function splitHighlights(highlights: string[]): { inherits: string | null; items: string[] } {
+  const inherits = highlights.find((h) => /^everything in /i.test(h)) ?? null;
+  return { inherits, items: highlights.filter((h) => h !== inherits) };
 }
 
 function PlanCard({
@@ -482,6 +566,7 @@ function PlanCard({
     !!action.planKey && pending?.intent === "subscribe" && pending.planKey === action.planKey;
   const perMonth = effectiveMonthlyPrice(tier, cycle);
   const saving = annualSaving(tier);
+  const { inherits, items } = splitHighlights(plan.highlights);
 
   return (
     <GlassCard
@@ -490,16 +575,16 @@ function PlanCard({
       interactive={!reduced}
       className={cx(
         "df-billing-plan",
-        plan.recommended && "df-billing-plan--recommended",
+        plan.recommended && "df-billing-plan--recommended df-card--featured",
         isCurrent && "df-billing-plan--current",
       )}
       aria-label={`${plan.name} plan${isCurrent ? ", current plan" : ""}`}
     >
-      {plan.recommended ? <span className="df-billing-plan__glow" aria-hidden="true" /> : null}
       <header className="df-billing-plan__head">
         <h2 className="df-billing-plan__name">{plan.name}</h2>
         <div className="df-billing-plan__badges">
-          {plan.recommended ? <Badge tone="accent">Recommended</Badge> : null}
+          {/* "Recommended" is our recommendation (PLANS[].recommended), not a popularity claim. */}
+          {plan.recommended && !isCurrent ? <Badge tone="accent">Recommended</Badge> : null}
           {isCurrent ? (
             <Badge tone="success" dot>
               Current
@@ -557,16 +642,19 @@ function PlanCard({
         {action.label}
       </Button>
 
-      <ul className="df-billing-plan__list">
-        {plan.highlights.map((h) => (
-          <li key={h}>
-            <span className="df-billing-plan__check" aria-hidden="true">
-              <Icon name="check" size={12} />
-            </span>
-            {h}
-          </li>
-        ))}
-      </ul>
+      <div className="df-billing-plan__features">
+        <p className="df-billing-plan__inherits">{inherits ? `${inherits}, and:` : "Includes:"}</p>
+        <ul className="df-billing-plan__list">
+          {items.map((h) => (
+            <li key={h}>
+              <span className="df-billing-plan__check" aria-hidden="true">
+                <Icon name="check" size={14} />
+              </span>
+              {h}
+            </li>
+          ))}
+        </ul>
+      </div>
     </GlassCard>
   );
 }
@@ -597,7 +685,9 @@ function ComparisonTable({ current }: { current: PlanTier }) {
         <h2 className="df-billing-compare__title">Compare plans</h2>
         <p className="df-billing-compare__sub">Every plan includes all three suppliers and one-click push to Shopify.</p>
       </div>
-      <div className="df-billing-table__scroll">
+      {/* Focusable so keyboard users can scroll the table sideways on narrow screens. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      <div className="df-billing-table__scroll" tabIndex={0} role="region" aria-label="Plan comparison table">
         <table className="df-billing-table">
           <caption className="df-visually-hidden">Features included in each DropFlow plan</caption>
           <thead>
@@ -650,3 +740,76 @@ function ComparisonTable({ current }: { current: PlanTier }) {
     </GlassCard>
   );
 }
+
+// ---------------------------------------------------------------------------
+// FAQ: honest answers to the questions people ask before paying.
+// Every answer must match how billing actually works (app/lib/billing.ts).
+// ---------------------------------------------------------------------------
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: "Is the Starter plan really free?",
+    a: `Yes. Starter costs nothing and needs no card. It includes ${formatNumber(
+      PLANS.starter.importsPerMonth ?? 0,
+    )} imports a month from AliExpress, Alibaba and Temu, pricing rules and push to Shopify.`,
+  },
+  {
+    q: "How am I billed?",
+    a: "Through Shopify. Charges appear on your Shopify invoice, and Shopify asks you to approve every plan change. DropFlow never sees your card details.",
+  },
+  {
+    q: "What happens when I reach my import limit?",
+    a: "New imports pause until your allowance resets on the first day of the next month (UTC). Products you have already imported are not affected. You can upgrade at any time to keep importing.",
+  },
+  {
+    q: "Can I switch plans or cancel?",
+    a: "Yes, from this page. A switch takes effect right away. If you move back to Starter, Shopify credits the unused part of your current period.",
+  },
+  {
+    q: "What happens to my products if I move to Starter?",
+    a: "Products you have pushed stay in your Shopify store. Pro features such as auto-order and AI copy stop, and imports go back to the Starter allowance.",
+  },
+  {
+    q: "How does annual billing work?",
+    a: `You are charged once a year for ${ANNUAL_MONTHS_CHARGED} months, so you get ${
+      12 - ANNUAL_MONTHS_CHARGED
+    } months free compared with paying monthly.`,
+  },
+];
+
+function BillingFaq() {
+  return (
+    <section className="df-billing-faq" aria-labelledby="df-billing-faq-title">
+      <h2 id="df-billing-faq-title" className="df-billing-faq__title">
+        Questions about plans
+      </h2>
+      <div className="df-billing-faq__list">
+        {FAQ.map((item) => (
+          <details key={item.q} className="df-billing-faq__item">
+            <summary className="df-billing-faq__q">
+              <span>{item.q}</span>
+              <Icon name="chevron-down" size={16} className="df-billing-faq__chev" />
+            </summary>
+            <p className="df-billing-faq__a">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Preview (/preview/Billing): a Starter shop at 80% of its allowance.
+// ---------------------------------------------------------------------------
+
+export const previewProps: BillingViewProps = {
+  data: {
+    current: { tier: "starter", planKey: null, cycle: null, subscription: null },
+    usage: { importsThisMonth: 20, limit: PLANS.starter.importsPerMonth, resetsOn: "2027-01-01T00:00:00.000Z" },
+    testMode: false,
+  },
+  pending: null,
+  error: null,
+  onSubscribe: () => undefined,
+  onCancel: () => undefined,
+};

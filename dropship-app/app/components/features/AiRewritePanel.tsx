@@ -107,6 +107,8 @@ export function AiRewritePanel({
   const result = fetcher.data;
   const suggestion = result && result.ok && result.productId === productId ? result.suggestion : null;
   const error = result && !result.ok ? result.error : null;
+  // 402 from /app/api/ai: the plan doesn't include AI copy. Offer the Plan page, not a retry.
+  const upgradeHref = result && !result.ok && result.code === "plan_required" ? result.upgradeHref ?? "/app/billing" : null;
 
   useEffect(() => {
     if (fetcher.state === "idle" && suggestion) {
@@ -162,7 +164,6 @@ export function AiRewritePanel({
 
   return (
     <GlassCard padding="lg" className={cx("df-ai", className)}>
-      <div className="df-ai__glow" aria-hidden="true" />
 
       <header className="df-ai__head">
         <span className="df-ai__mark" aria-hidden="true">
@@ -288,6 +289,11 @@ export function AiRewritePanel({
           >
             <Icon name="x" />
             <span>{error}</span>
+            {upgradeHref && (
+              <Button variant="outline" size="sm" href={upgradeHref}>
+                See plans
+              </Button>
+            )}
           </motion.div>
         )}
 

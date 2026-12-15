@@ -5,7 +5,12 @@ import { Icon, type IconName } from "./Icon";
 import { cx } from "./cx";
 import { snappySpring } from "./motion";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+/**
+ * primary: the one blue action per view. secondary: neutral pill.
+ * outline: blue-outline secondary CTA for marketing pairs. link: blue text action.
+ * ghost: quiet toolbar action. danger: destructive.
+ */
+export type ButtonVariant = "primary" | "secondary" | "outline" | "link" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 type NativeButtonProps = Omit<

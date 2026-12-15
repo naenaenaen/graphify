@@ -184,7 +184,7 @@ export function SyncActivity({
                   layout={!reduce}
                   className={`df-sync__item df-sync__item--${r.tone}`}
                   initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(2px)" }}
-                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98, transition: { duration: 0.16 } }}
                   transition={{ ...spring, delay: reduce ? 0 : Math.min(i, 8) * 0.04 }}
                 >

@@ -57,7 +57,7 @@ export function Toggle({
         <motion.span
           className="df-toggle__thumb"
           initial={false}
-          animate={{ x: on ? 16 : 0 }}
+          animate={{ x: on ? 18 : 0 }}
           transition={reduced ? { duration: 0 } : snappySpring}
         />
       </span>

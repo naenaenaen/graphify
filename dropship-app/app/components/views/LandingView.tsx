@@ -1,19 +1,17 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
-  type ComponentType,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Form, Link } from "react-router";
 import {
+  AnimatePresence,
   motion,
   useInView,
-  useMotionValueEvent,
   useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
 } from "motion/react";
 import {
   Backdrop,
@@ -24,6 +22,7 @@ import {
   MotionPage,
   ProductThumb,
   SourceBadge,
+  Stat,
   TextField,
   cx,
   formatMoney,
@@ -33,10 +32,22 @@ import {
   type IconName,
   type SupplierSource,
 } from "../ui";
-import styles from "../../routes/_index/styles.module.css";
+import {
+  ANNUAL_FREE_MONTHS,
+  MARKETING_PLANS,
+  PRICING_CURRENCY,
+  PRIMARY_CTA_LABEL,
+  PRIMARY_CTA_SHORT,
+  REASSURANCE,
+  TESTIMONIALS,
+  TRUST_FACTS,
+  type MarketingPlan,
+} from "../../config/marketing";
+import type { BillingCycle } from "../../lib/billing";
+import "../../styles/features/landing.css";
 
 /* ========================================================================== */
-/* Public props                                                               */
+/* Public props (stable contract for _index and auth.login routes)            */
 /* ========================================================================== */
 
 export interface LoginErrors {
@@ -64,7 +75,7 @@ export interface LoginCardProps {
   action?: string;
   autoFocus?: boolean;
   /** Heading element for the card title, so it fits the page outline. */
-  headingLevel?: "h1" | "h2";
+  headingLevel?: "h1" | "h2" | "h3";
   id?: string;
 }
 
@@ -79,111 +90,179 @@ export interface LoginScreenProps {
 /* Content                                                                    */
 /* ========================================================================== */
 
-const SUPPLIERS: { source: SupplierSource; name: string; hue: string }[] = [
-  { source: "aliexpress", name: "AliExpress", hue: "var(--df-src-aliexpress)" },
-  { source: "alibaba", name: "Alibaba", hue: "var(--df-src-alibaba)" },
-  { source: "temu", name: "Temu", hue: "var(--df-src-temu)" },
+const SUPPLIERS: { source: SupplierSource; name: string }[] = [
+  { source: "aliexpress", name: "AliExpress" },
+  { source: "alibaba", name: "Alibaba" },
+  { source: "temu", name: "Temu" },
 ];
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "How it works" },
-  { href: "#login", label: "Log in" },
-];
-
-interface Feature {
-  id: string;
-  title: string;
-  body: string;
-  points: string[];
-  Visual: ComponentType;
-}
-
-const FEATURES: Feature[] = [
-  {
-    id: "import",
-    title: "Import in one paste",
-    body: "Drop a product link from AliExpress, Alibaba or Temu. DropFlow pulls the title, gallery, variants, stock and shipping cost, and cleans the description so it reads like your brand wrote it.",
-    points: [
-      "Every option and variant, mapped automatically",
-      "Images and descriptions sanitised and ready to edit",
-      "A browser extension for one-click imports",
-    ],
-    Visual: ImportVignette,
-  },
-  {
-    id: "pricing",
-    title: "Pricing rules that protect your margin",
-    body: "Set markups by cost band, round to the endings your customers expect, and keep a compare-at price in step. Every variant is priced the moment it lands, so nothing ships below cost.",
-    points: [
-      "Tiered multipliers or fixed markups per cost band",
-      "Shipping folded into cost before the markup applies",
-      "Live profit per variant while you edit",
-    ],
-    Visual: PricingVignette,
-  },
-  {
-    id: "orders",
-    title: "Orders that place themselves",
-    body: "When a customer checks out, DropFlow matches each line to its supplier variant and places the order with the shipping address already filled in. You review exceptions, not every order.",
-    points: [
-      "Line items matched to supplier SKUs",
-      "Address and contact passed through securely",
-      "Clear status for every supplier order",
-    ],
-    Visual: OrdersVignette,
-  },
-  {
-    id: "tracking",
-    title: "Tracking back to Shopify",
-    body: "As soon as the supplier ships, the tracking number flows back into the Shopify order, the fulfilment is created and your customer is notified. No spreadsheets, no copy and paste.",
-    points: [
-      "Fulfilments created with carrier and tracking link",
-      "Shopify sends the shipping confirmation for you",
-      "A full timeline on every order",
-    ],
-    Visual: TrackingVignette,
-  },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 const STEPS: { title: string; body: string; icon: IconName }[] = [
   {
-    title: "Connect your store",
-    body: "Enter your .myshopify.com address and approve DropFlow. Link your AliExpress account in Settings when you are ready to fulfil.",
+    title: "Add DropFlow to Shopify",
+    body: "Enter your .myshopify.com address and approve access in Shopify. The Starter plan is free.",
     icon: "store",
   },
   {
     title: "Paste a supplier link",
-    body: "Products arrive in your import list with variants, images and prices calculated from your rules. Edit anything before it goes live.",
+    body: "The product lands in your import list with variants, images and prices worked out by your rules.",
     icon: "link",
   },
   {
-    title: "Push and fulfil",
-    body: "Publish to Shopify in one click. New orders are placed with the supplier and tracking comes back on its own.",
+    title: "Publish and fulfil",
+    body: "Push to Shopify in one click. When it sells, place the supplier order and send tracking back.",
     icon: "truck",
   },
 ];
 
+interface BentoTile {
+  id: string;
+  title: string;
+  body: string;
+  icon: IconName;
+  plan?: "Pro" | "Scale";
+  wide?: boolean;
+}
+
+const BENTO: BentoTile[] = [
+  {
+    id: "orders",
+    title: "Orders placed for you",
+    body: "When a customer checks out, DropFlow matches each line to its supplier variant and places the AliExpress order with the address filled in.",
+    icon: "cart",
+    plan: "Pro",
+    wide: true,
+  },
+  {
+    id: "tracking",
+    title: "Tracking back to Shopify",
+    body: "Add the supplier's tracking number and the fulfilment is created in Shopify, so your customer gets the shipping email.",
+    icon: "truck",
+  },
+  {
+    id: "ai",
+    title: "AI product copy",
+    body: "Rewrite supplier titles and descriptions in your store's voice, then edit before you publish.",
+    icon: "sparkle",
+    plan: "Pro",
+  },
+  {
+    id: "sync",
+    title: "Price and stock sync",
+    body: "Supplier price and stock changes flow to your listings automatically, with your markup reapplied.",
+    icon: "refresh",
+    plan: "Scale",
+  },
+  {
+    id: "extension",
+    title: "Browser extension",
+    body: "Send a product to your import list straight from the supplier's page.",
+    icon: "import",
+  },
+];
+
+interface Faq {
+  q: string;
+  a: ReactNode;
+}
+
+const FAQS: Faq[] = [
+  {
+    q: "Is DropFlow really free?",
+    a: "Yes. The Starter plan costs nothing and includes 25 imports a month from AliExpress, Alibaba and Temu, pricing rules and publishing to Shopify. You only pay if you choose Pro or Scale.",
+  },
+  {
+    q: "Do I need a credit card?",
+    a: "No. DropFlow is billed through Shopify, so paid plans appear on your regular Shopify invoice. There is nothing to enter to start on Starter.",
+  },
+  {
+    q: "What happens when I reach my import limit?",
+    a: "Your allowance resets on the first of each month. If you need more before then, you can move to Pro (500 a month) or Scale (unlimited) from the Plans page in the app. Products you already imported stay where they are.",
+  },
+  {
+    q: "Which suppliers can I order from automatically?",
+    a: "Auto-ordering works with AliExpress on Pro and Scale once you connect your AliExpress account. Alibaba and Temu products import the same way; you place those supplier orders yourself and add the tracking number in DropFlow.",
+  },
+  {
+    q: "Can I change or cancel my plan?",
+    a: `Yes. Switch plans or cancel from the Plans page in the app at any time; Shopify prorates the charge. Annual billing charges ${12 - ANNUAL_FREE_MONTHS} months for a year, so ${ANNUAL_FREE_MONTHS} months are free.`,
+  },
+  {
+    q: "What happens to my data if I uninstall?",
+    a: "DropFlow's access to your store ends straight away. When Shopify then asks for your store's data to be erased, DropFlow deletes your settings, import list and supplier orders. Products you published stay in your Shopify store, because they are yours.",
+  },
+];
+
 /* ========================================================================== */
-/* Motion helpers                                                             */
+/* Helpers                                                                    */
 /* ========================================================================== */
+
+const SHOP_INPUT = "input[name='shop']";
+
+/**
+ * On phones the hero art is wider than the screen and scrolls sideways. Open
+ * it centred on the "Your listing" column so the first view is one complete
+ * card with suppliers and the store peeking in on either side, instead of a
+ * left-aligned crop that cuts the listing card in half.
+ */
+function centreOnLoad(el: HTMLDivElement | null) {
+  if (!el) return;
+  const centre = () => {
+    const extra = el.scrollWidth - el.clientWidth;
+    if (extra > 0) el.scrollLeft = extra / 2;
+  };
+  centre();
+  const img = el.querySelector("img");
+  if (img && !img.complete) img.addEventListener("load", centre, { once: true });
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+  );
+}
 
 function scrollToId(id: string, focusSelector?: string) {
   if (typeof document === "undefined") return;
   const el = document.getElementById(id);
   if (!el) return;
-  const reduced = window.matchMedia?.(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  const reduced = prefersReducedMotion();
+  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
   if (focusSelector) {
     const target = el.querySelector<HTMLElement>(focusSelector);
     // Focus after the scroll settles so the browser does not jump.
     window.setTimeout(
       () => target?.focus({ preventScroll: true }),
-      reduced ? 0 : 450,
+      reduced ? 0 : 500,
     );
   }
+}
+
+/** Every "start" call to action goes to the shop-domain form and focuses it. */
+function goToSignup(showForm: boolean) {
+  scrollToId("login", showForm ? SHOP_INPUT : undefined);
+}
+
+/** Like useInView, but assumes "visible" until measured so nothing flashes on first paint. */
+function useVisible(ref: RefObject<Element | null>, initial: boolean) {
+  const [visible, setVisible] = useState(initial);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      threshold: 0,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return visible;
 }
 
 interface RevealProps {
@@ -191,17 +270,11 @@ interface RevealProps {
   delay?: number;
   className?: string;
   y?: number;
-  as?: "div" | "li" | "section";
+  as?: "div" | "li" | "article";
 }
 
-/** Scroll-triggered reveal: fade + rise on a gentle spring, once. */
-function Reveal({
-  children,
-  delay = 0,
-  className,
-  y = 28,
-  as = "div",
-}: RevealProps) {
+/** Scroll-triggered reveal: fade + small rise, once. Opacity only under reduced motion. */
+function Reveal({ children, delay = 0, className, y = 20, as = "div" }: RevealProps) {
   const reduced = useReducedMotion() ?? false;
   const Comp = motion[as] as typeof motion.div;
   return (
@@ -209,7 +282,7 @@ function Reveal({
       className={className}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y }}
       whileInView={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{
         ...gentleSpring,
         delay,
@@ -235,7 +308,7 @@ function useTypewriter(text: string, active: boolean, reduced: boolean) {
       i += 2;
       setCount(Math.min(i, text.length));
       if (i >= text.length) window.clearInterval(timer);
-    }, 28);
+    }, 24);
     return () => window.clearInterval(timer);
   }, [active, reduced, text]);
   return text.slice(0, count);
@@ -249,11 +322,48 @@ function Brand({ asLink = true }: { asLink?: boolean }) {
     </span>
   );
   return asLink ? (
-    <Link to="/" className={styles.brandLink} aria-label="DropFlow home">
+    <Link to="/" className="lp-brand" aria-label="DropFlow home">
       {mark}
     </Link>
   ) : (
     mark
+  );
+}
+
+function Reassurance({ className }: { className?: string }) {
+  return (
+    <p className={cx("df-reassure", className)}>
+      {REASSURANCE.map((item) => (
+        <span key={item}>
+          <Icon name="check" size={14} />
+          {item}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function SectionHead({
+  id,
+  eyebrow,
+  title,
+  sub,
+  align = "center",
+}: {
+  id: string;
+  eyebrow?: string;
+  title: ReactNode;
+  sub?: ReactNode;
+  align?: "center" | "start";
+}) {
+  return (
+    <Reveal className={cx("lp-head", align === "start" && "lp-head--start")}>
+      {eyebrow ? <p className="lp-eyebrow">{eyebrow}</p> : null}
+      <h2 id={id} className="lp-title">
+        {title}
+      </h2>
+      {sub ? <p className="df-lead lp-head__sub">{sub}</p> : null}
+    </Reveal>
   );
 }
 
@@ -278,24 +388,18 @@ export function LoginCard({
     <GlassCard
       as="section"
       padding="lg"
-      className={styles.loginCard}
+      className="lp-login"
       id={id}
       aria-labelledby={titleId}
     >
       {showForm ? (
-        <Form
-          method="post"
-          action={action}
-          className={styles.loginForm}
-          noValidate
-        >
-          <div className={styles.loginHeader}>
-            <Heading id={titleId} className={styles.loginTitle}>
-              Log in to DropFlow
+        <Form method="post" action={action} className="lp-login__form" noValidate>
+          <div className="lp-login__head">
+            <Heading id={titleId} className="lp-login__title">
+              Add DropFlow to your store
             </Heading>
-            <p className={styles.loginSub}>
-              Enter your store address to install DropFlow or pick up where you
-              left off.
+            <p className="lp-login__sub">
+              New or returning, enter your store address to continue.
             </p>
           </div>
           <TextField
@@ -326,22 +430,19 @@ export function LoginCard({
           >
             {submitting ? "Connecting" : "Continue with Shopify"}
           </Button>
-          <div className={styles.loginFoot}>
+          <p className="lp-login__foot">
             <Icon name="key" size={14} />
-            <span>
-              You will approve access in Shopify. DropFlow never sees your
-              password.
-            </span>
-          </div>
+            <span>You approve access in Shopify. DropFlow never sees your password.</span>
+          </p>
         </Form>
       ) : (
-        <div className={styles.loginUnavailable}>
-          <Heading id={titleId} className={styles.loginTitle}>
+        <div className="lp-login__form">
+          <Heading id={titleId} className="lp-login__title">
             Open DropFlow from Shopify
           </Heading>
-          <p className={styles.loginSub}>
-            DropFlow is installed from the Shopify admin. Open Apps in your
-            admin and choose DropFlow to continue.
+          <p className="lp-login__sub">
+            DropFlow is installed from the Shopify admin. Open Apps in your admin and
+            choose DropFlow to continue.
           </p>
         </div>
       )}
@@ -354,34 +455,38 @@ export function LoginCard({
 /* ========================================================================== */
 
 function LandingNav({ showForm }: { showForm: boolean }) {
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 8));
-
   return (
-    <header className={cx(styles.nav, scrolled && styles.navScrolled)}>
-      <div className={cx(styles.container, styles.navInner)}>
+    <header className="lp-nav df-bar">
+      <div className="lp-container lp-nav__inner">
         <Brand />
-        <nav aria-label="Primary">
-          <ul className={styles.navLinks}>
+        <nav aria-label="Primary" className="lp-nav__links">
+          <ul>
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a className={styles.navLink} href={link.href}>
+                <a className="lp-nav__link" href={link.href}>
                   {link.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <Button
-          variant={scrolled ? "primary" : "secondary"}
-          size="sm"
-          onClick={() =>
-            scrollToId("login", showForm ? "input[name='shop']" : undefined)
-          }
-        >
-          {showForm ? "Get started" : "Learn more"}
-        </Button>
+        <div className="lp-nav__actions">
+          {showForm ? (
+            <a
+              className="lp-nav__link lp-nav__login"
+              href="#login"
+              onClick={(e) => {
+                e.preventDefault();
+                goToSignup(showForm);
+              }}
+            >
+              Log in
+            </a>
+          ) : null}
+          <Button variant="primary" size="sm" onClick={() => goToSignup(showForm)}>
+            {PRIMARY_CTA_SHORT}
+          </Button>
+        </div>
       </div>
     </header>
   );
@@ -391,253 +496,210 @@ function LandingNav({ showForm }: { showForm: boolean }) {
 /* Hero                                                                       */
 /* ========================================================================== */
 
-function Hero({ showForm }: { showForm: boolean }) {
+function Hero({
+  showForm,
+  ctaRef,
+}: {
+  showForm: boolean;
+  ctaRef: RefObject<HTMLDivElement>;
+}) {
   const reduced = useReducedMotion() ?? false;
-  const artRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: artRef,
-    offset: ["start end", "end start"],
-  });
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    mass: 0.6,
-  });
-  const tilt = useTransform(smooth, [0, 0.45], [14, 0]);
-  const artY = useTransform(smooth, [0, 1], [40, -60]);
-  const artScale = useTransform(smooth, [0, 0.45], [0.94, 1]);
-  const chipLeftY = useTransform(smooth, [0, 1], [60, -90]);
-  const chipRightY = useTransform(smooth, [0, 1], [20, -140]);
-
-  const float = (distance: number, duration: number) =>
-    reduced
-      ? {}
-      : {
-          animate: { y: [0, -distance, 0] },
-          transition: {
-            duration,
-            repeat: Infinity,
-            ease: "easeInOut" as const,
-          },
-        };
-
   const rise = (delay: number) => ({
-    initial: reduced
-      ? { opacity: 0 }
-      : { opacity: 0, y: 16, filter: "blur(6px)" },
-    animate: reduced
-      ? { opacity: 1 }
-      : { opacity: 1, y: 0, filter: "blur(0px)" },
-    transition: {
-      ...gentleSpring,
-      delay,
-      opacity: { duration: 0.6, delay },
-      filter: { duration: 0.6, delay },
-    },
+    initial: reduced ? { opacity: 0 } : { opacity: 0, y: 12 },
+    animate: reduced ? { opacity: 1 } : { opacity: 1, y: 0 },
+    transition: { ...gentleSpring, delay, opacity: { duration: 0.6, delay } },
   });
 
   return (
-    <section className={styles.hero} aria-labelledby="landing-title">
-      <div className={styles.container}>
-        <div className={styles.heroCopy}>
-          <motion.span className={styles.heroPill} {...rise(0)}>
-            <span className={styles.heroPillDot} aria-hidden="true">
-              <Icon name="sparkle" size={11} />
-            </span>
-            Now importing from Temu, alongside AliExpress and Alibaba
-          </motion.span>
-          <motion.h1
-            id="landing-title"
-            className={styles.heroTitle}
-            {...rise(0.06)}
+    <section className="lp-hero" aria-labelledby="landing-title">
+      <div className="lp-container lp-hero__copy">
+        <motion.p className="lp-eyebrow" {...rise(0)}>
+          Dropshipping for Shopify
+        </motion.p>
+        <motion.h1 id="landing-title" className="df-hero-title lp-hero__title" {...rise(0.05)}>
+          Paste a supplier link. Start{" "}
+          <span className="df-text-brand">selling.</span>
+        </motion.h1>
+        <motion.p className="df-lead lp-hero__sub" {...rise(0.1)}>
+          DropFlow imports, prices and fulfils AliExpress, Alibaba and Temu
+          products in your Shopify store.
+        </motion.p>
+        <motion.div ref={ctaRef} className="lp-hero__actions" {...rise(0.15)}>
+          <Button variant="primary" size="lg" onClick={() => goToSignup(showForm)}>
+            {PRIMARY_CTA_LABEL}
+          </Button>
+          <Button
+            variant="link"
+            size="lg"
+            iconEnd="chevron-right"
+            onClick={() => scrollToId("how-it-works")}
           >
-            Your supplier catalog,{" "}
-            <span className={styles.heroAccent}>one paste away.</span>
-          </motion.h1>
-          <motion.p className={styles.heroSub} {...rise(0.12)}>
-            DropFlow turns a product link into a priced, polished Shopify
-            listing, then places the order and brings tracking home when a
-            customer buys.
-          </motion.p>
-          <motion.div className={styles.heroActions} {...rise(0.18)}>
-            <Button
-              variant="primary"
-              size="lg"
-              iconEnd="arrow-right"
-              onClick={() =>
-                scrollToId("login", showForm ? "input[name='shop']" : undefined)
-              }
-            >
-              {showForm ? "Connect your store" : "Get DropFlow"}
-            </Button>
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={() => scrollToId("how-it-works")}
-            >
-              See how it works
-            </Button>
-          </motion.div>
-          <motion.span className={styles.heroMeta} {...rise(0.24)}>
-            Free while you build your catalog. No card required.
-          </motion.span>
-        </div>
-
-        <div className={styles.heroArtWrap} ref={artRef}>
-          <div className={styles.heroArtGlow} aria-hidden="true" />
-          <motion.div
-            className={styles.heroArtFrame}
-            style={
-              reduced ? undefined : { rotateX: tilt, y: artY, scale: artScale }
-            }
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 40 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            transition={{
-              ...gentleSpring,
-              delay: 0.2,
-              opacity: { duration: 0.7, delay: 0.2 },
-            }}
-          >
-            <img
-              className={styles.heroArt}
-              src="/art/hero.svg"
-              alt="Products flowing from AliExpress, Alibaba and Temu into a Shopify storefront"
-              width={1200}
-              height={720}
-              decoding="async"
-              loading="eager"
-            />
-          </motion.div>
-
-          <motion.div
-            className={cx(styles.floatChip, styles.floatChipLeft)}
-            style={reduced ? undefined : { y: chipLeftY }}
-            aria-hidden="true"
-          >
-            <motion.div
-              style={{ display: "flex", alignItems: "center", gap: 10 }}
-              {...float(6, 5.5)}
-            >
-              <span className={styles.floatChipIcon}>
-                <Icon name="import" size={16} />
-              </span>
-              <span>
-                <span className={styles.floatChipLabel}>Imported in 3.2 s</span>
-                <span className={styles.floatChipValue}>
-                  Linen overshirt, 12 variants
-                </span>
-              </span>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            className={cx(styles.floatChip, styles.floatChipRight)}
-            style={reduced ? undefined : { y: chipRightY }}
-            aria-hidden="true"
-          >
-            <motion.div
-              style={{ display: "flex", alignItems: "center", gap: 10 }}
-              {...float(8, 6.5)}
-            >
-              <span
-                className={cx(
-                  styles.floatChipIcon,
-                  styles.floatChipIconSuccess,
-                )}
-              >
-                <Icon name="check" size={16} />
-              </span>
-              <span>
-                <span className={styles.floatChipLabel}>Margin protected</span>
-                <span className={styles.floatChipValue}>
-                  {formatMoney(24.99)} · {formatPercent(0.58)} margin
-                </span>
-              </span>
-            </motion.div>
-          </motion.div>
-        </div>
+            See how it works
+          </Button>
+        </motion.div>
+        <motion.div {...rise(0.2)}>
+          <Reassurance />
+        </motion.div>
       </div>
+
+      <motion.div
+        className="lp-container lp-hero__art"
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...gentleSpring, delay: 0.25, opacity: { duration: 0.7, delay: 0.25 } }}
+      >
+        <div
+          ref={centreOnLoad}
+          className="lp-hero__frame"
+          // Scrolls sideways on phones so the art's labels stay readable; a
+          // scrollable region must be keyboard-focusable (WCAG 2.1.1).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="How DropFlow works, illustrated"
+        >
+          <div className="df-glow lp-hero__glow" aria-hidden="true" />
+          <img
+            className="lp-hero__img"
+            src="/art/hero.svg"
+            alt="Products from AliExpress, Alibaba and Temu become a priced listing, then appear in your Shopify store"
+            width={1200}
+            height={612}
+            decoding="async"
+            loading="eager"
+          />
+        </div>
+        <p className="lp-suppliers">
+          <span className="lp-suppliers__label">Import from</span>
+          {SUPPLIERS.map((s) => (
+            <span key={s.source} className="lp-suppliers__item">
+              <span
+                className="lp-dot"
+                style={{ background: `var(--df-src-${s.source})` }}
+                aria-hidden="true"
+              />
+              {s.name}
+            </span>
+          ))}
+        </p>
+      </motion.div>
     </section>
   );
 }
 
 /* ========================================================================== */
-/* Supplier word-marks                                                        */
+/* Trust strip (honest product facts)                                         */
 /* ========================================================================== */
 
-function SupplierStrip() {
+function TrustStrip() {
+  return (
+    <section className="lp-trust" aria-label="Why DropFlow is safe to install">
+      <ul className="lp-container lp-trust__grid">
+        {TRUST_FACTS.map((fact, i) => (
+          <Reveal as="li" key={fact.title} delay={i * 0.05} className="lp-trust__item">
+            <span className="lp-trust__icon" aria-hidden="true">
+              <Icon name={fact.icon} size={20} />
+            </span>
+            <span className="lp-trust__title">{fact.title}</span>
+            <span className="lp-trust__body">{fact.body}</span>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ========================================================================== */
+/* Dark showcase: the one bold, full-bleed moment                             */
+/* ========================================================================== */
+
+const SHOWCASE_ROWS: {
+  name: string;
+  source: SupplierSource;
+  image: string;
+  price: number;
+  status: string;
+}[] = [
+  { name: "Ceramic desk lamp", source: "aliexpress", image: "/mock/lamp.svg", price: 42.99, status: "Live" },
+  { name: "Insulated steel bottle", source: "alibaba", image: "/mock/bottle.svg", price: 24.99, status: "Live" },
+  { name: "Minimal analogue watch", source: "temu", image: "/mock/watch.svg", price: 59.0, status: "Ready" },
+  { name: "Self-watering planter", source: "aliexpress", image: "/mock/planter.svg", price: 19.99, status: "Ready" },
+];
+
+const SHOWCASE_BARS = [38, 52, 44, 61, 57, 70, 66, 74, 69, 82, 78, 90, 86, 96];
+
+function Showcase() {
   const reduced = useReducedMotion() ?? false;
   return (
-    <section className={styles.suppliers} aria-labelledby="suppliers-label">
-      <div className={styles.container}>
-        <Reveal>
-          <p id="suppliers-label" className={styles.suppliersLabel}>
-            Import from the marketplaces you already source from
-          </p>
-        </Reveal>
-        <div className={styles.flow}>
-          <motion.ul
-            className={styles.wordmarks}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.6 }}
-            variants={{
-              hidden: {},
-              show: { transition: { staggerChildren: 0.09 } },
-            }}
-          >
-            {SUPPLIERS.map((s) => (
-              <motion.li
-                key={s.source}
-                className={styles.wordmark}
-                variants={{
-                  hidden: reduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 14, filter: "blur(4px)" },
-                  show: {
-                    opacity: 1,
-                    ...(reduced ? {} : { y: 0, filter: "blur(0px)" }),
-                    transition: {
-                      ...spring,
-                      opacity: { duration: 0.4 },
-                      filter: { duration: 0.4 },
-                    },
-                  },
-                }}
-                whileHover={reduced ? undefined : { y: -2 }}
-              >
-                <span
-                  className={styles.wordmarkDot}
-                  style={{ background: s.hue }}
-                  aria-hidden="true"
-                />
-                {s.name}
-              </motion.li>
-            ))}
-          </motion.ul>
-
-          <div className={styles.flowTrack} aria-hidden="true">
-            {reduced ? null : (
-              <motion.span
-                className={styles.flowPulse}
-                animate={{ left: ["0%", "100%"], opacity: [0, 1, 1, 0] }}
-                transition={{
-                  duration: 2.4,
-                  repeat: Infinity,
-                  ease: [0.45, 0, 0.2, 1],
-                  repeatDelay: 0.4,
-                }}
-              />
-            )}
+    <section className="df-section df-section--dark lp-showcase" aria-labelledby="showcase-title">
+      <div className="df-section__inner">
+        <SectionHead
+          id="showcase-title"
+          eyebrow="The DropFlow app"
+          title="Your whole store’s supply chain, on one calm screen."
+          sub="Imports, prices, orders and tracking live together inside Shopify admin."
+        />
+        <Reveal y={32} className="lp-window" delay={0.05}>
+          <div className="lp-window__bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span className="lp-window__title">DropFlow · Dashboard</span>
           </div>
-
-          <Reveal delay={0.3}>
-            <span className={styles.flowTarget}>
-              <Icon name="store" size={16} />
-              Your Shopify store
-            </span>
-          </Reveal>
-        </div>
+          <div className="lp-window__body" aria-hidden="true">
+            <div className="lp-window__stats">
+              <Stat label="Products live" value={128} delta={0.12} />
+              <Stat label="Orders this month" value={342} delta={0.08} />
+              <Stat label="Revenue this month" value={18420} format="currency" delta={0.15} />
+              <Stat label="Average margin" value={0.54} format="percent" />
+            </div>
+            <div className="lp-window__grid">
+              <div className="lp-panel">
+                <div className="lp-panel__head">
+                  <span>Recent imports</span>
+                  <span className="lp-panel__meta">4 products</span>
+                </div>
+                <ul className="lp-rows">
+                  {SHOWCASE_ROWS.map((row) => (
+                    <li key={row.name} className="lp-row">
+                      <ProductThumb src={row.image} alt="" size={44} radius={10} />
+                      <span className="lp-row__main">
+                        <span className="lp-row__name">{row.name}</span>
+                        <SourceBadge source={row.source} />
+                      </span>
+                      <span className="lp-row__end">
+                        <span className="lp-num">{formatMoney(row.price)}</span>
+                        <Badge tone={row.status === "Live" ? "success" : "neutral"} dot={row.status === "Live"}>
+                          {row.status}
+                        </Badge>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="lp-panel">
+                <div className="lp-panel__head">
+                  <span>Orders, last 14 days</span>
+                  <span className="lp-panel__meta">Daily</span>
+                </div>
+                <div className="lp-chart">
+                  {SHOWCASE_BARS.map((h, i) => (
+                    <motion.span
+                      key={i}
+                      className={cx("lp-chart__bar", i === SHOWCASE_BARS.length - 1 && "lp-chart__bar--now")}
+                      style={{ height: `${h}%`, transformOrigin: "bottom" }}
+                      initial={reduced ? false : { scaleY: 0 }}
+                      whileInView={reduced ? undefined : { scaleY: 1 }}
+                      viewport={{ once: true, amount: 0.6 }}
+                      transition={{ ...spring, delay: 0.03 * i }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+        <p className="lp-showcase__note">Example store data shown for illustration.</p>
       </div>
     </section>
   );
@@ -657,30 +719,9 @@ const IMPORT_ROWS: {
   price: number;
   variants: number;
 }[] = [
-  {
-    name: "Stoneware pour-over mug",
-    source: "aliexpress",
-    image: "/art/mock/mug.svg",
-    cost: 4.82,
-    price: 16.99,
-    variants: 4,
-  },
-  {
-    name: "Recycled canvas daypack",
-    source: "alibaba",
-    image: "/art/mock/backpack.svg",
-    cost: 11.4,
-    price: 34.99,
-    variants: 6,
-  },
-  {
-    name: "Wireless earbuds, noise cancelling",
-    source: "temu",
-    image: "/art/mock/earbuds.svg",
-    cost: 9.15,
-    price: 29.99,
-    variants: 3,
-  },
+  { name: "Stoneware pour-over mug", source: "aliexpress", image: "/mock/mug.svg", cost: 4.82, price: 16.99, variants: 4 },
+  { name: "Recycled canvas daypack", source: "alibaba", image: "/mock/backpack-sage.svg", cost: 11.4, price: 34.99, variants: 6 },
+  { name: "Wireless earbuds", source: "temu", image: "/mock/earbuds.svg", cost: 9.15, price: 29.99, variants: 3 },
 ];
 
 function ImportVignette() {
@@ -691,75 +732,52 @@ function ImportVignette() {
   const done = typed.length === IMPORT_URL.length;
 
   return (
-    <GlassCard padding="md" aria-hidden="true">
-      <div className={styles.vignette}>
-        <div ref={ref} className={styles.vignetteBar}>
-          <span className={styles.vignetteTitle}>Import list</span>
-          <Badge tone="accent">{IMPORT_ROWS.length} ready</Badge>
-        </div>
-        <div className={styles.pasteField}>
-          <Icon name="link" size={16} />
-          <span className={styles.pasteUrl}>
-            {typed}
-            {done ? null : (
-              <motion.span
-                className={styles.caret}
-                animate={reduced ? undefined : { opacity: [1, 0, 1] }}
-                transition={{ duration: 1, repeat: Infinity }}
-              />
-            )}
-          </span>
-          <span className="df-btn df-btn--primary df-btn--sm">
-            <span className="df-btn__label">Import</span>
-          </span>
-        </div>
-        <motion.div
-          style={{ display: "flex", flexDirection: "column", gap: 8 }}
-          initial="hidden"
-          animate={done ? "show" : "hidden"}
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
-          }}
-        >
-          {IMPORT_ROWS.map((row) => (
-            <motion.div
-              key={row.name}
-              className={styles.importRow}
-              variants={{
-                hidden: reduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 10, scale: 0.98 },
-                show: {
-                  opacity: 1,
-                  ...(reduced ? {} : { y: 0, scale: 1 }),
-                  transition: spring,
-                },
-              }}
-            >
-              <ProductThumb src={row.image} alt="" size={44} radius={10} />
-              <div style={{ minWidth: 0 }}>
-                <div className={styles.importName}>{row.name}</div>
-                <div className={styles.importMeta}>
-                  <SourceBadge source={row.source} />
-                  <span>{row.variants} variants</span>
-                </div>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <div className={cx(styles.importName, styles.num)}>
-                  {formatMoney(row.price)}
-                </div>
-                <div
-                  className={cx(styles.importMeta, styles.num)}
-                  style={{ justifyContent: "flex-end" }}
-                >
-                  cost {formatMoney(row.cost)}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+    <GlassCard padding="md" className="lp-vignette" aria-hidden="true">
+      <div ref={ref} className="lp-vignette__bar">
+        <span className="lp-vignette__title">Import list</span>
+        <Badge>{IMPORT_ROWS.length} ready</Badge>
       </div>
+      <div className="lp-paste">
+        <Icon name="link" size={16} />
+        <span className="lp-paste__url">
+          {typed}
+          {done ? null : <span className="lp-caret" />}
+        </span>
+        <span className="lp-paste__btn">Import</span>
+      </div>
+      <motion.div
+        className="lp-import-rows"
+        initial="hidden"
+        animate={done ? "show" : "hidden"}
+        variants={{
+          hidden: {},
+          show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+        }}
+      >
+        {IMPORT_ROWS.map((row) => (
+          <motion.div
+            key={row.name}
+            className="lp-row lp-row--card"
+            variants={{
+              hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 8 },
+              show: { opacity: 1, y: 0, transition: spring },
+            }}
+          >
+            <ProductThumb src={row.image} alt="" size={48} radius={10} />
+            <span className="lp-row__main">
+              <span className="lp-row__name">{row.name}</span>
+              <span className="lp-row__meta">
+                <SourceBadge source={row.source} />
+                <span className="lp-row__variants">{row.variants} variants</span>
+              </span>
+            </span>
+            <span className="lp-row__end">
+              <span className="lp-num lp-row__name">{formatMoney(row.price)}</span>
+              <span className="lp-num lp-row__meta">cost {formatMoney(row.cost)}</span>
+            </span>
+          </motion.div>
+        ))}
+      </motion.div>
     </GlassCard>
   );
 }
@@ -778,293 +796,183 @@ function PricingVignette() {
   const margin = (price - cost - shipping) / price;
 
   return (
-    <GlassCard padding="md" aria-hidden="true">
-      <div className={styles.vignette}>
-        <div className={styles.vignetteBar}>
-          <span className={styles.vignetteTitle}>Pricing rules</span>
-          <Badge tone="success" dot>
-            Active
-          </Badge>
+    <GlassCard padding="md" className="lp-vignette" aria-hidden="true">
+      <div className="lp-vignette__bar">
+        <span className="lp-vignette__title">Pricing rules</span>
+        <Badge tone="success" dot>
+          Active
+        </Badge>
+      </div>
+      <div className="lp-rules">
+        <div className="lp-rules__row lp-rules__head">
+          <span>Cost band</span>
+          <span>Markup</span>
+          <span className="lp-right">Ending</span>
         </div>
-        <div className={styles.ruleTable}>
-          <div className={cx(styles.ruleRow, styles.ruleHead)}>
-            <span>Cost band</span>
-            <span>Markup</span>
-            <span className={styles.ruleRight}>Ending</span>
+        {RULES.map((rule) => (
+          <div key={rule.band} className="lp-rules__row">
+            <span>{rule.band}</span>
+            <span>{rule.markup}</span>
+            <span className="lp-right">{rule.ending}</span>
           </div>
-          {RULES.map((rule, i) => (
-            <motion.div
-              key={rule.band}
-              className={styles.ruleRow}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, x: -8 }}
-              whileInView={reduced ? { opacity: 1 } : { opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.8 }}
-              transition={{ ...spring, delay: 0.08 * i }}
-            >
-              <span>{rule.band}</span>
-              <span>{rule.markup}</span>
-              <span className={styles.ruleRight}>{rule.ending}</span>
-            </motion.div>
-          ))}
+        ))}
+      </div>
+      <div className="lp-margin">
+        <div className="lp-vignette__bar">
+          <span className="lp-num lp-margin__calc">
+            {formatMoney(cost)} + {formatMoney(shipping)} shipping →{" "}
+            <strong>{formatMoney(price)}</strong>
+          </span>
+          <span className="lp-num lp-margin__value">{formatPercent(margin)} margin</span>
         </div>
-        <div className={styles.marginBar}>
-          <div className={styles.vignetteBar}>
-            <span className={cx("df-small", styles.num)}>
-              Cost {formatMoney(cost)} + shipping {formatMoney(shipping)} →{" "}
-              <strong>{formatMoney(price)}</strong>
-            </span>
-            <span
-              className={cx("df-small", styles.num)}
-              style={{ color: "var(--df-success)", fontWeight: 600 }}
-            >
-              {formatPercent(margin)} margin
-            </span>
-          </div>
-          <div className={styles.marginTrack}>
-            <motion.div
-              className={styles.marginFill}
-              initial={{ scaleX: reduced ? margin : 0 }}
-              whileInView={{ scaleX: margin }}
-              viewport={{ once: true, amount: 0.8 }}
-              transition={{
-                type: "spring",
-                stiffness: 90,
-                damping: 20,
-                delay: 0.3,
-              }}
-            />
-          </div>
+        <div className="lp-margin__track">
+          <motion.div
+            className="lp-margin__fill"
+            initial={{ scaleX: reduced ? margin : 0 }}
+            whileInView={{ scaleX: margin }}
+            viewport={{ once: true, amount: 0.8 }}
+            transition={{ type: "spring", stiffness: 90, damping: 20, delay: 0.2 }}
+          />
         </div>
       </div>
     </GlassCard>
   );
 }
 
-type StepState = "done" | "active" | "pending";
-
-interface TimelineEntry {
-  title: string;
-  sub: ReactNode;
-  time: string;
-  state: StepState;
-  icon: IconName;
-}
-
-function Timeline({ entries }: { entries: TimelineEntry[] }) {
-  const reduced = useReducedMotion() ?? false;
+function OrdersMini() {
+  const steps = [
+    { label: "Paid in Shopify", done: true },
+    { label: "Matched to supplier", done: true },
+    { label: "Placed with AliExpress", done: true },
+    { label: "Tracking sent", done: false },
+  ];
   return (
-    <motion.ol
-      className={styles.timeline}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.5 }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}
-    >
-      {entries.map((entry) => (
-        <motion.li
-          key={entry.title}
-          className={styles.timelineItem}
-          variants={{
-            hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 8 },
-            show: {
-              opacity: 1,
-              ...(reduced ? {} : { y: 0 }),
-              transition: spring,
-            },
-          }}
-        >
-          <span
-            className={cx(
-              styles.timelineDot,
-              entry.state === "done" && styles.timelineDotDone,
-              entry.state === "active" && styles.timelineDotActive,
-            )}
-          >
-            <Icon
-              name={entry.state === "done" ? "check" : entry.icon}
-              size={14}
-            />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <div className={styles.timelineTitle}>{entry.title}</div>
-            <div className={styles.timelineSub}>{entry.sub}</div>
-          </div>
-          <span className={styles.timelineTime}>{entry.time}</span>
-        </motion.li>
+    <ol className="lp-orders" aria-hidden="true">
+      {steps.map((s) => (
+        <li key={s.label} className={cx("lp-orders__step", s.done && "lp-orders__step--done")}>
+          <span className="lp-orders__dot">{s.done ? <Icon name="check" size={12} /> : null}</span>
+          {s.label}
+        </li>
       ))}
-    </motion.ol>
-  );
-}
-
-function OrdersVignette() {
-  return (
-    <GlassCard padding="md" aria-hidden="true">
-      <div className={styles.vignette}>
-        <div className={styles.vignetteBar}>
-          <span className={styles.vignetteTitle}>
-            Order #1042 · Maya Lindqvist
-          </span>
-          <Badge tone="accent">Placed</Badge>
-        </div>
-        <Timeline
-          entries={[
-            {
-              title: "Paid in Shopify",
-              sub: `2 items · ${formatMoney(51.98)}`,
-              time: "09:14",
-              state: "done",
-              icon: "cart",
-            },
-            {
-              title: "Matched to supplier variants",
-              sub: "Sage / M and Sand / L",
-              time: "09:14",
-              state: "done",
-              icon: "link",
-            },
-            {
-              title: "Placed with AliExpress",
-              sub: "Supplier order 8173 0492 5561",
-              time: "09:15",
-              state: "active",
-              icon: "box",
-            },
-            {
-              title: "Awaiting shipment",
-              sub: "Usually 1 to 3 days",
-              time: "—",
-              state: "pending",
-              icon: "clock",
-            },
-          ]}
-        />
-      </div>
-    </GlassCard>
-  );
-}
-
-function TrackingVignette() {
-  return (
-    <GlassCard padding="md" aria-hidden="true">
-      <div className={styles.vignette}>
-        <div className={styles.vignetteBar}>
-          <span className={styles.vignetteTitle}>Fulfilment · Order #1042</span>
-          <Badge tone="success" dot>
-            Fulfilled
-          </Badge>
-        </div>
-        <Timeline
-          entries={[
-            {
-              title: "Shipped by supplier",
-              sub: (
-                <>
-                  Cainiao ·{" "}
-                  <span className={styles.trackingCode}>LP00498215673CN</span>
-                </>
-              ),
-              time: "Dec 11",
-              state: "done",
-              icon: "truck",
-            },
-            {
-              title: "Fulfilment created in Shopify",
-              sub: "Tracking link added to the order",
-              time: "Dec 11",
-              state: "done",
-              icon: "refresh",
-            },
-            {
-              title: "Customer notified",
-              sub: "Shipping confirmation sent by Shopify",
-              time: "Dec 11",
-              state: "done",
-              icon: "check",
-            },
-            {
-              title: "In transit",
-              sub: "Arrived at destination country",
-              time: "Dec 14",
-              state: "active",
-              icon: "globe",
-            },
-          ]}
-        />
-      </div>
-    </GlassCard>
+    </ol>
   );
 }
 
 /* ========================================================================== */
-/* Sections                                                                   */
+/* Features: two big rows, then a bento                                       */
 /* ========================================================================== */
+
+function FeatureRow({
+  id,
+  eyebrow,
+  title,
+  body,
+  points,
+  visual,
+  flip = false,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  points: string[];
+  visual: ReactNode;
+  flip?: boolean;
+}) {
+  return (
+    <article className={cx("lp-feature", flip && "lp-feature--flip")} aria-labelledby={`${id}-title`}>
+      <Reveal className="lp-feature__copy">
+        <p className="lp-eyebrow">{eyebrow}</p>
+        <h3 id={`${id}-title`} className="lp-feature__title">
+          {title}
+        </h3>
+        <p className="df-body-lg lp-feature__body">{body}</p>
+        <ul className="lp-checks">
+          {points.map((p) => (
+            <li key={p}>
+              <Icon name="check" size={16} />
+              {p}
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+      <Reveal className="lp-feature__visual" delay={0.06} y={28}>
+        {visual}
+      </Reveal>
+    </article>
+  );
+}
 
 function Features() {
   return (
-    <section
-      id="features"
-      className={styles.section}
-      aria-labelledby="features-title"
-    >
-      <div className={styles.container}>
-        <Reveal className={styles.sectionHead}>
-          <span className="df-eyebrow">
-            Everything between the link and the doorstep
-          </span>
-          <h2 id="features-title" className={styles.sectionTitle}>
-            Built for the parts of dropshipping that eat your week.
-          </h2>
-          <p className={styles.sectionSub}>
-            Four quiet systems that do the repetitive work, so you can spend
-            your time on products and customers.
-          </p>
-        </Reveal>
-
-        <div className={styles.features}>
-          {FEATURES.map((feature, i) => {
-            const Visual = feature.Visual;
-            return (
-              <article
-                key={feature.id}
-                id={`feature-${feature.id}`}
-                className={cx(
-                  styles.feature,
-                  i % 2 === 1 && styles.featureFlip,
-                )}
-                aria-labelledby={`feature-${feature.id}-title`}
-              >
-                <Reveal className={styles.featureCopy}>
-                  <span className={styles.featureIndex}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3
-                    id={`feature-${feature.id}-title`}
-                    className={styles.featureTitle}
-                  >
-                    {feature.title}
-                  </h3>
-                  <p className={styles.featureBody}>{feature.body}</p>
-                  <ul className={styles.featurePoints}>
-                    {feature.points.map((point) => (
-                      <li key={point} className={styles.featurePoint}>
-                        <span
-                          className={styles.featurePointIcon}
-                          aria-hidden="true"
-                        >
-                          <Icon name="check" size={12} />
-                        </span>
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
-                <Reveal className={styles.featureVisual} delay={0.08} y={40}>
-                  <Visual />
-                </Reveal>
-              </article>
-            );
-          })}
+    <section id="features" className="df-section" aria-labelledby="features-title">
+      <div className="df-section__inner">
+        <SectionHead
+          id="features-title"
+          title="Everything between the link and the doorstep."
+          sub="The repetitive parts of dropshipping, handled. You choose the products."
+        />
+        <div className="lp-features">
+          <FeatureRow
+            id="feature-import"
+            eyebrow="Import"
+            title="One paste. A finished listing."
+            body="Drop a product link from AliExpress, Alibaba or Temu. DropFlow pulls the title, gallery, variants, stock and shipping cost, and cleans up the description."
+            points={[
+              "Every option and variant mapped",
+              "Images and descriptions ready to edit",
+              "Push to Shopify in one click",
+            ]}
+            visual={<ImportVignette />}
+          />
+          <FeatureRow
+            id="feature-pricing"
+            eyebrow="Pricing"
+            title="Rules that protect your margin."
+            body="Set markups by cost band, round to the endings your customers expect, and keep compare-at prices in step. Every variant is priced the moment it lands."
+            points={[
+              "Tiered multipliers or fixed markups",
+              "Shipping counted before the markup",
+              "Live profit per variant while you edit",
+            ]}
+            visual={<PricingVignette />}
+            flip
+          />
         </div>
+      </div>
+    </section>
+  );
+}
+
+function Bento() {
+  return (
+    <section className="df-section df-section--alt" aria-labelledby="bento-title">
+      <div className="df-section__inner">
+        <SectionHead
+          id="bento-title"
+          title="And the work after the sale."
+          sub="Orders, tracking and upkeep, so your store runs while you find the next product."
+        />
+        <ul className="lp-bento">
+          {BENTO.map((tile, i) => (
+            <Reveal
+              as="li"
+              key={tile.id}
+              delay={(i % 3) * 0.05}
+              className={cx("lp-tile", tile.wide && "lp-tile--wide")}
+            >
+              <div className="lp-tile__top">
+                <span className="lp-tile__icon" aria-hidden="true">
+                  <Icon name={tile.icon} size={22} />
+                </span>
+                {tile.plan ? <Badge tone="accent">{tile.plan}</Badge> : null}
+              </div>
+              <h3 className="lp-tile__title">{tile.title}</h3>
+              <p className="lp-tile__body">{tile.body}</p>
+              {tile.id === "orders" ? <OrdersMini /> : null}
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -1072,37 +980,17 @@ function Features() {
 
 function HowItWorks() {
   return (
-    <section
-      id="how-it-works"
-      className={styles.section}
-      aria-labelledby="how-title"
-    >
-      <div className={styles.container}>
-        <Reveal className={styles.sectionHead}>
-          <span className="df-eyebrow">How it works</span>
-          <h2 id="how-title" className={styles.sectionTitle}>
-            Three steps from link to live.
-          </h2>
-          <p className={styles.sectionSub}>
-            Most stores publish their first product within ten minutes of
-            installing.
-          </p>
-        </Reveal>
-        <ol className={styles.steps}>
+    <section id="how-it-works" className="df-section" aria-labelledby="how-title">
+      <div className="df-section__inner">
+        <SectionHead id="how-title" eyebrow="How it works" title="Three steps from link to live." />
+        <ol className="lp-steps">
           {STEPS.map((step, i) => (
-            <Reveal as="li" key={step.title} delay={i * 0.08}>
-              <GlassCard padding="lg" interactive className={styles.stepCard}>
-                <div className={styles.step}>
-                  <div className="df-row df-row--between df-row--nowrap">
-                    <span className={styles.stepNumber}>{i + 1}</span>
-                    <span className="df-subtle">
-                      <Icon name={step.icon} size={20} />
-                    </span>
-                  </div>
-                  <h3 className={styles.stepTitle}>{step.title}</h3>
-                  <p className={styles.stepBody}>{step.body}</p>
-                </div>
-              </GlassCard>
+            <Reveal as="li" key={step.title} delay={i * 0.06} className="lp-step">
+              <span className="lp-step__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 className="lp-step__title">{step.title}</h3>
+              <p className="lp-step__body">{step.body}</p>
             </Reveal>
           ))}
         </ol>
@@ -1111,23 +999,281 @@ function HowItWorks() {
   );
 }
 
-function LoginSection(props: LandingViewProps) {
+/** Renders nothing until real quotes are added in app/config/marketing.ts. */
+function Testimonials() {
+  if (TESTIMONIALS.length === 0) return null;
   return (
-    <section className={styles.loginSection} aria-labelledby="login-title">
-      <div className={cx(styles.container, styles.loginGrid)}>
-        <Reveal className={cx(styles.sectionHead, styles.loginCopy)}>
-          <span className="df-eyebrow">Get started</span>
-          <h2 className={styles.sectionTitle}>
-            Bring your first product over today.
-          </h2>
-          <p className={styles.sectionSub}>
-            Connect your Shopify store and paste a link. Your import list,
-            pricing rules and order flow are ready the moment you sign in.
-          </p>
+    <section className="df-section" aria-labelledby="quotes-title">
+      <div className="df-section__inner">
+        <SectionHead id="quotes-title" title="From merchants using DropFlow." />
+        <ul className="lp-quotes">
+          {TESTIMONIALS.map((t) => (
+            <Reveal as="li" key={t.name} className="lp-quote">
+              <blockquote>
+                <p>{t.quote}</p>
+              </blockquote>
+              <p className="lp-quote__who">
+                <strong>{t.name}</strong>
+                <span>
+                  {t.storeUrl ? (
+                    <a className="df-link" href={t.storeUrl} rel="noopener noreferrer" target="_blank">
+                      {t.role}
+                    </a>
+                  ) : (
+                    t.role
+                  )}
+                </span>
+              </p>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ========================================================================== */
+/* Pricing                                                                    */
+/* ========================================================================== */
+
+function CycleSwitch({
+  value,
+  onChange,
+}: {
+  value: BillingCycle;
+  onChange: (c: BillingCycle) => void;
+}) {
+  const options: { id: BillingCycle; label: string }[] = [
+    { id: "monthly", label: "Monthly" },
+    { id: "annual", label: "Annual" },
+  ];
+  return (
+    <div className="lp-cycle">
+      <div className="lp-cycle__track" role="group" aria-label="Billing period">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className={cx("lp-cycle__opt", value === o.id && "lp-cycle__opt--on")}
+            aria-pressed={value === o.id}
+            onClick={() => onChange(o.id)}
+          >
+            {value === o.id ? (
+              <motion.span layoutId="lp-cycle-pill" className="lp-cycle__pill" transition={spring} />
+            ) : null}
+            <span className="lp-cycle__label">{o.label}</span>
+          </button>
+        ))}
+      </div>
+      <span className="lp-cycle__save">{ANNUAL_FREE_MONTHS} months free with annual</span>
+    </div>
+  );
+}
+
+function PlanCard({
+  plan,
+  cycle,
+  showForm,
+}: {
+  plan: MarketingPlan;
+  cycle: BillingCycle;
+  showForm: boolean;
+}) {
+  const perMonth = plan.perMonth(cycle);
+  const charge = plan.charge(cycle);
+  const titleId = `plan-${plan.tier}-title`;
+  return (
+    <GlassCard
+      as="article"
+      padding="lg"
+      className={cx("lp-plan", plan.recommended && "lp-plan--featured df-card--featured")}
+      aria-labelledby={titleId}
+    >
+      <div className="lp-plan__head">
+        <h3 id={titleId} className="lp-plan__name">
+          {plan.name}
+        </h3>
+        {plan.recommended ? <Badge tone="accent">Recommended</Badge> : null}
+      </div>
+      <p className="lp-plan__tagline">{plan.tagline}</p>
+      <p className="lp-plan__price">
+        {plan.free ? (
+          <span className="lp-plan__amount">Free</span>
+        ) : (
+          <>
+            <span className="lp-plan__amount lp-num">
+              {formatMoney(perMonth, PRICING_CURRENCY)}
+            </span>
+            <span className="lp-plan__per">/ month</span>
+          </>
+        )}
+      </p>
+      <p className="lp-plan__billing">
+        {plan.free
+          ? "Free forever. No card needed."
+          : cycle === "annual"
+            ? `Billed ${formatMoney(charge, PRICING_CURRENCY)} yearly. Save ${formatMoney(plan.annualSaving, PRICING_CURRENCY)}.`
+            : "Billed monthly through Shopify"}
+      </p>
+      <Button
+        variant={plan.recommended ? "primary" : "outline"}
+        size="lg"
+        block
+        onClick={() => goToSignup(showForm)}
+      >
+        Start free
+      </Button>
+      <p className="lp-plan__note">
+        {plan.free ? "Start importing as soon as you install." : `Install free, then choose ${plan.name} in the app.`}
+      </p>
+      <ul className="lp-plan__list">
+        {plan.highlights.map((h) => (
+          <li key={h}>
+            <Icon name="check" size={16} />
+            {h}
+          </li>
+        ))}
+      </ul>
+      {/* Highlights already list what a plan includes, so the second list only
+          names what it leaves out. Repeating every included feature made the
+          cards twice as long and hard to compare. */}
+      {plan.features.some((f) => !f.included) ? (
+        <div className="lp-plan__missing">
+          <p className="lp-plan__missing-label">Not included</p>
+          <ul className="lp-plan__features" aria-label={`Not included in ${plan.name}`}>
+            {plan.features
+              .filter((f) => !f.included)
+              .map((f) => (
+                <li key={f.feature} className="lp-plan__off">
+                  <Icon name="x" size={14} />
+                  <span>{f.label}</span>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ) : null}
+    </GlassCard>
+  );
+}
+
+function Pricing({ showForm }: { showForm: boolean }) {
+  const [cycle, setCycle] = useState<BillingCycle>("annual");
+  return (
+    <section id="pricing" className="df-section df-section--alt" aria-labelledby="pricing-title">
+      <div className="df-section__inner">
+        <SectionHead
+          id="pricing-title"
+          eyebrow="Pricing"
+          title="Start free. Upgrade when you sell."
+          sub="Every plan is billed through Shopify in USD. Change or cancel any time."
+        />
+        <Reveal className="lp-pricing__switch">
+          <CycleSwitch value={cycle} onChange={setCycle} />
         </Reveal>
-        <Reveal delay={0.1}>
+        <div className="lp-plans">
+          {MARKETING_PLANS.map((plan, i) => (
+            <Reveal key={plan.tier} delay={i * 0.05} className="lp-plans__cell">
+              <PlanCard plan={plan} cycle={cycle} showForm={showForm} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ========================================================================== */
+/* FAQ                                                                        */
+/* ========================================================================== */
+
+function FaqItem({ faq }: { faq: Faq }) {
+  const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion() ?? false;
+  const uid = useId();
+  const panelId = `${uid}-panel`;
+  const buttonId = `${uid}-button`;
+  return (
+    <li className={cx("lp-faq__item", open && "lp-faq__item--open")}>
+      <h3 className="lp-faq__q">
+        <button
+          id={buttonId}
+          type="button"
+          className="lp-faq__btn"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span>{faq.q}</span>
+          <span className="lp-faq__icon" aria-hidden="true">
+            <Icon name="plus" size={18} />
+          </span>
+        </button>
+      </h3>
+      <AnimatePresence initial={false}>
+        {open ? (
+          <motion.div
+            key="faq-panel"
+            id={panelId}
+            role="region"
+            aria-labelledby={buttonId}
+            className="lp-faq__panel"
+            initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <p className="lp-faq__a">{faq.a}</p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </li>
+  );
+}
+
+function FaqSection() {
+  return (
+    <section id="faq" className="df-section" aria-labelledby="faq-title">
+      <div className="df-section__inner lp-faq">
+        <SectionHead id="faq-title" title="Questions, answered." />
+        <ul className="lp-faq__list">
+          {FAQS.map((faq) => (
+            <FaqItem key={faq.q} faq={faq} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ========================================================================== */
+/* Final call to action with the login form                                   */
+/* ========================================================================== */
+
+function FinalCta({
+  bandRef,
+  ...props
+}: LandingViewProps & { bandRef: RefObject<HTMLElement> }) {
+  return (
+    <section
+      ref={bandRef}
+      className="df-section df-section--alt lp-final"
+      aria-labelledby="final-title"
+    >
+      <div className="df-section__inner lp-final__grid">
+        <Reveal className="lp-final__copy">
+          <h2 id="final-title" className="lp-title">
+            Your next product is one paste away.
+          </h2>
+          <p className="df-lead">
+            Add DropFlow to your store, paste a supplier link and see it priced
+            and ready to publish.
+          </p>
+          <Reassurance className="lp-final__reassure" />
+        </Reveal>
+        <Reveal delay={0.08} className="lp-final__card">
           <LoginCard
             id="login"
+            headingLevel="h3"
             showForm={props.showForm}
             errors={props.errors}
             submitting={props.submitting}
@@ -1141,18 +1287,17 @@ function LoginSection(props: LandingViewProps) {
 }
 
 function Footer() {
-  const year = 2026;
   return (
-    <footer className={styles.footer}>
-      <div className={cx(styles.container, styles.footerInner)}>
-        <div className="df-row" style={{ ["--df-gap" as string]: "12px" }}>
+    <footer className="lp-footer">
+      <div className="lp-container lp-footer__inner">
+        <div className="lp-footer__brand">
           <Brand asLink={false} />
-          <span>© {year} DropFlow. Dropshipping for Shopify, done calmly.</span>
+          <span>© 2026 DropFlow. Dropshipping for Shopify.</span>
         </div>
-        <ul className={styles.footerLinks}>
+        <ul className="lp-footer__links">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <a className={styles.footerLink} href={link.href}>
+              <a className="lp-footer__link" href={link.href}>
                 {link.label}
               </a>
             </li>
@@ -1160,6 +1305,29 @@ function Footer() {
         </ul>
       </div>
     </footer>
+  );
+}
+
+/** Mobile-only bottom bar: appears once the hero CTA leaves view, hides at the final band. */
+function MobileCtaBar({ show, showForm }: { show: boolean; showForm: boolean }) {
+  const reduced = useReducedMotion() ?? false;
+  return (
+    <AnimatePresence>
+      {show ? (
+        <motion.div
+          key="mobile-bar"
+          className="lp-mbar df-bar"
+          initial={reduced ? { opacity: 0 } : { y: "110%" }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? { opacity: 0 } : { y: "110%" }}
+          transition={spring}
+        >
+          <Button variant="primary" size="lg" block onClick={() => goToSignup(showForm)}>
+            {PRIMARY_CTA_LABEL}
+          </Button>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }
 
@@ -1178,19 +1346,30 @@ export function LandingView({
   // If the server returned a login error, bring the form into view.
   const hasError = Boolean(errors?.shop);
   useEffect(() => {
-    if (hasError) scrollToId("login", "input[name='shop']");
+    if (hasError) scrollToId("login", SHOP_INPUT);
   }, [hasError]);
 
+  const heroCtaRef = useRef<HTMLDivElement>(null);
+  const finalRef = useRef<HTMLElement>(null);
+  const heroCtaVisible = useVisible(heroCtaRef, true);
+  const finalVisible = useVisible(finalRef, false);
+
   return (
-    <div className={styles.page}>
+    <div className="lp-page">
       <Backdrop variant="hero" />
       <LandingNav showForm={showForm} />
-      <main style={{ position: "relative", zIndex: 1 }}>
-        <Hero showForm={showForm} />
-        <SupplierStrip />
+      <main className="lp-main">
+        <Hero showForm={showForm} ctaRef={heroCtaRef} />
+        <TrustStrip />
+        <Showcase />
         <Features />
+        <Bento />
         <HowItWorks />
-        <LoginSection
+        <Testimonials />
+        <Pricing showForm={showForm} />
+        <FaqSection />
+        <FinalCta
+          bandRef={finalRef}
           showForm={showForm}
           errors={errors}
           submitting={submitting}
@@ -1199,11 +1378,12 @@ export function LandingView({
         />
       </main>
       <Footer />
+      <MobileCtaBar show={!heroCtaVisible && !finalVisible} showForm={showForm} />
     </div>
   );
 }
 
-/** Standalone /auth/login screen: same backdrop and glass card as the landing page. */
+/** Standalone /auth/login screen: same nav, light field and card as the landing page. */
 export function LoginScreen({
   showForm = true,
   errors,
@@ -1211,15 +1391,15 @@ export function LoginScreen({
   defaultShop,
 }: LoginScreenProps) {
   return (
-    <div className={cx(styles.page, styles.authPage)}>
+    <div className="lp-page lp-auth">
       <Backdrop variant="hero" />
-      <header className={styles.nav}>
-        <div className={cx(styles.container, styles.navInner)}>
+      <header className="lp-nav df-bar">
+        <div className="lp-container lp-nav__inner">
           <Brand />
         </div>
       </header>
-      <main className={styles.authMain}>
-        <MotionPage className={styles.authStack}>
+      <main className="lp-auth__main">
+        <MotionPage className="lp-auth__stack">
           <LoginCard
             id="login"
             headingLevel="h1"
@@ -1231,16 +1411,17 @@ export function LoginScreen({
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
           />
-          <Link to="/" className={styles.authBack}>
+          <Reassurance />
+          <Link to="/" className="df-link lp-auth__back">
             <Icon name="chevron-left" size={14} />
             What is DropFlow?
           </Link>
         </MotionPage>
       </main>
-      <footer className={styles.footer}>
-        <div className={cx(styles.container, styles.footerInner)}>
+      <footer className="lp-footer">
+        <div className="lp-container lp-footer__inner">
           <span>© 2026 DropFlow</span>
-          <span>Secured by Shopify OAuth</span>
+          <span>Secured by Shopify sign-in</span>
         </div>
       </footer>
     </div>

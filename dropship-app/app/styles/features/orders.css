@@ -52,7 +52,7 @@
   --dfo-rail: linear-gradient(180deg, var(--df-warning), transparent 92%);
 }
 .dfo-card--placed {
-  --dfo-rail: linear-gradient(180deg, var(--df-accent), transparent 92%);
+  --dfo-rail: linear-gradient(180deg, var(--df-ink-4), transparent 92%);
 }
 .dfo-card--shipped {
   --dfo-rail: linear-gradient(180deg, var(--df-success), transparent 92%);
@@ -68,9 +68,6 @@
   flex-wrap: wrap;
   gap: var(--df-space-4) var(--df-space-8);
   padding: var(--df-space-5) var(--df-space-6) var(--df-space-4);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0)),
-    radial-gradient(420px 120px at 100% 0%, var(--df-accent-soft), transparent 70%);
 }
 .dfo-card__ident {
   min-width: 0;
@@ -159,7 +156,7 @@
   padding: 4px 10px;
   border: 1px solid var(--df-hairline);
   border-radius: var(--df-radius-pill);
-  background: var(--df-glass-strong);
+  background: var(--df-canvas-raised);
   color: var(--df-ink);
   font: inherit;
   font-size: var(--df-text-12);
@@ -183,7 +180,7 @@
 }
 .dfo-chip svg {
   flex: none;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 
 /* Lines -------------------------------------------------------------------- */
@@ -252,7 +249,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   transition:
     background var(--df-dur-fast) var(--df-ease),
     color var(--df-dur-fast) var(--df-ease);
@@ -280,7 +277,7 @@ a.dfo-line__link:focus-visible {
 }
 .dfo-totals dt {
   font-size: var(--df-text-12);
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 .dfo-totals dd {
   margin: 0;
@@ -363,7 +360,7 @@ a.dfo-line__link:focus-visible {
 
 /* Stepper ------------------------------------------------------------------ */
 .dfo-stepper {
-  --dfo-step-color: var(--df-accent);
+  --dfo-step-color: var(--df-ink);
   position: relative;
   flex: 0 1 300px;
   min-width: 240px;
@@ -386,11 +383,11 @@ a.dfo-line__link:focus-visible {
   position: absolute;
   inset: 0;
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--df-accent-top), var(--dfo-step-color));
+  background: var(--dfo-step-color);
   border-radius: inherit;
 }
 .dfo-card--shipped .dfo-stepper__fill {
-  background: linear-gradient(90deg, var(--df-accent), var(--df-success));
+  background: var(--df-success);
 }
 .dfo-stepper__steps {
   position: relative;
@@ -421,7 +418,7 @@ a.dfo-line__link:focus-visible {
   border-radius: 50%;
   background: var(--df-canvas-raised);
   border: 1.5px solid var(--df-hairline-strong);
-  color: #fff;
+  color: var(--df-canvas-raised);
   transition:
     background var(--df-dur) var(--df-ease),
     border-color var(--df-dur) var(--df-ease),
@@ -436,7 +433,7 @@ a.dfo-line__link:focus-visible {
   border-color: var(--df-success);
 }
 .dfo-step--current .dfo-step__dot {
-  box-shadow: 0 0 0 4px var(--df-accent-soft);
+  box-shadow: 0 0 0 4px var(--df-fill-active);
 }
 .dfo-card--shipped .dfo-step--current .dfo-step__dot {
   box-shadow: 0 0 0 4px var(--df-success-soft);
@@ -448,7 +445,7 @@ a.dfo-line__link:focus-visible {
 }
 .dfo-step__label {
   font-size: var(--df-text-12);
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   white-space: nowrap;
 }
 .dfo-step--done .dfo-step__label,
@@ -462,8 +459,8 @@ a.dfo-line__link:focus-visible {
 .dfo-stepper__caption {
   margin: var(--df-space-2) 0 0;
   text-align: center;
-  font-size: var(--df-text-12);
-  color: var(--df-accent-ink);
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
 }
 .dfo-stepper--halted .dfo-stepper__caption {
   color: var(--df-critical);
@@ -477,8 +474,6 @@ a.dfo-line__link:focus-visible {
   gap: var(--df-space-2);
   text-align: center;
   padding-block: var(--df-space-12) !important;
-  background-image:
-    radial-gradient(360px 160px at 50% 0%, var(--df-accent-soft), transparent 70%);
 }
 .dfo-tab-empty h3,
 .dfo-tab-empty p {
@@ -492,9 +487,8 @@ a.dfo-line__link:focus-visible {
   height: 44px;
   margin-bottom: var(--df-space-2);
   border-radius: 14px;
-  background: var(--df-glass-strong);
-  box-shadow: var(--df-shadow-1), var(--df-glass-highlight);
-  color: var(--df-accent-ink);
+  background: var(--df-fill-hover);
+  color: var(--df-ink-2);
 }
 
 /* Drawer ------------------------------------------------------------------- */
@@ -508,9 +502,7 @@ a.dfo-line__link:focus-visible {
 .dfo-scrim {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(800px 600px at 100% 40%, rgba(217, 119, 87, 0.1), transparent 70%),
-    rgba(31, 30, 27, 0.28);
+  background: rgba(0, 0, 0, 0.32);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
@@ -522,21 +514,11 @@ a.dfo-line__link:focus-visible {
   height: calc(100% - 24px);
   margin: 12px;
   border-radius: var(--df-radius-hero);
-  background: var(--df-glass-strong);
-  backdrop-filter: var(--df-glass-blur);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  border: 1px solid var(--df-glass-border);
-  box-shadow: var(--df-shadow-3), var(--df-glass-highlight);
+  background: var(--df-canvas-raised);
+  border: 1px solid var(--df-hairline);
+  box-shadow: var(--df-shadow-3);
   overflow: hidden;
   outline: none;
-}
-.dfo-drawer::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 160px;
-  background: radial-gradient(380px 160px at 85% -20%, var(--df-accent-soft-2), transparent 70%);
-  pointer-events: none;
 }
 .dfo-drawer__head {
   position: relative;
@@ -608,7 +590,7 @@ a.dfo-line__link:focus-visible {
   gap: var(--df-space-3);
   padding: var(--df-space-3) var(--df-space-4);
   border-radius: var(--df-radius-control);
-  background: var(--df-glass);
+  background: var(--df-canvas-sunken);
   border: 1px solid var(--df-hairline);
 }
 .dfo-manual__main {
@@ -688,18 +670,8 @@ a.dfo-line__link:focus-visible {
 }
 
 @media (prefers-color-scheme: dark) {
-  .dfo-card__head {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
-      radial-gradient(420px 120px at 100% 0%, var(--df-accent-soft), transparent 70%);
-  }
   .dfo-scrim {
-    background:
-      radial-gradient(800px 600px at 100% 40%, rgba(224, 133, 102, 0.08), transparent 70%),
-      rgba(0, 0, 0, 0.5);
-  }
-  .dfo-step__dot {
-    color: #1f1e1b;
+    background: rgba(0, 0, 0, 0.55);
   }
 }
 
@@ -709,4 +681,52 @@ a.dfo-line__link:focus-visible {
   .dfo-line__link {
     transition: none;
   }
+}
+
+/* Pro auto-order hint (rendered only when autoOrderLocked) ----------------- */
+.dfo-prohint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--df-space-3) var(--df-space-4);
+  padding: var(--df-space-4) var(--df-space-5);
+  border-radius: var(--df-radius-card);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+}
+.dfo-prohint__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--df-fill-hover);
+  color: var(--df-ink);
+}
+.dfo-prohint__text {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dfo-prohint__title {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  color: var(--df-ink);
+}
+.dfo-prohint__body {
+  margin: 0;
+  font-size: var(--df-text-13);
+  line-height: 1.45;
+  color: var(--df-ink-2);
+}
+.dfo-prohint__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
 }

@@ -89,6 +89,14 @@ export interface OrdersViewProps {
   settingsHref?: string;
   productsHref?: string;
   initialTab?: OrderStatus;
+  /**
+   * Auto-order on AliExpress is not on the merchant's plan (Starter). When true,
+   * pending AliExpress orders show a quiet, dismissible "Unlock with Pro" hint.
+   * Omit or pass false on Pro and Scale: nothing renders.
+   */
+  autoOrderLocked?: boolean;
+  /** Where the Pro hint links to. */
+  billingHref?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -706,7 +714,7 @@ function Drawer({
             aria-label={title}
             tabIndex={-1}
             initial={reduced ? { opacity: 0 } : { x: "104%", opacity: 0.6 }}
-            animate={reduced ? { opacity: 1 } : { x: 0, opacity: 1 }}
+            animate={{ x: 0, opacity: 1 }}
             exit={reduced ? { opacity: 0 } : { x: "104%", opacity: 0.6 }}
             transition={reduced ? { duration: 0.15 } : gentleSpring}
           >
@@ -940,6 +948,8 @@ export function OrdersView({
   settingsHref = "/app/settings",
   productsHref = "/app/products",
   initialTab,
+  autoOrderLocked = false,
+  billingHref = "/app/billing",
 }: OrdersViewProps) {
   const now = useNow(initialNow);
   const list = orders ?? [];
@@ -996,6 +1006,11 @@ export function OrdersView({
       awaitingTracking: list.filter((o) => o.status === "placed" && !hasTracking(o)).length,
     };
   }, [list, counts, shopCurrency]);
+
+  const pendingAliExpress = useMemo(
+    () => list.filter((o) => o.status === "pending" && o.lines.some((l) => l.source === "aliexpress")).length,
+    [list],
+  );
 
   const openTracking = useCallback((id: string) => setDrawer({ mode: "tracking", id }), []);
   const openManual = useCallback((id: string) => setDrawer({ mode: "manual", id }), []);
@@ -1124,6 +1139,10 @@ export function OrdersView({
         />
       </div>
 
+      {autoOrderLocked && tab === "pending" && pendingAliExpress > 0 ? (
+        <AutoOrderHint count={pendingAliExpress} billingHref={billingHref} />
+      ) : null}
+
       <AnimatePresence mode="wait" initial={false}>
         {visible.length ? (
           <Stagger key={`list-${tab}`} className="dfo-list" as="section" aria-label={`${TAB_LABEL[tab]} orders`}>
@@ -1206,6 +1225,83 @@ export function OrdersView({
 }
 
 export default OrdersView;
+
+// ---------------------------------------------------------------------------
+// Pro hint: auto-order is locked on Starter. Shown at the moment of need (pending
+// AliExpress orders), dismissible for 7 days, never blocks placing by hand.
+// ---------------------------------------------------------------------------
+
+const HINT_KEY = "df:nudge:auto-order";
+const HINT_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function LockGlyph({ size = 16 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 20 20" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4.5" y="9" width="11" height="8" rx="2" />
+      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+    </svg>
+  );
+}
+
+function AutoOrderHint({ count, billingHref }: { count: number; billingHref: string }) {
+  const reduced = useReducedMotion() ?? false;
+  const [hidden, setHidden] = useState(true);
+
+  useEffect(() => {
+    try {
+      const until = Number(window.localStorage.getItem(HINT_KEY) ?? 0);
+      setHidden(Number.isFinite(until) && until > Date.now());
+    } catch {
+      setHidden(false);
+    }
+  }, []);
+
+  const dismiss = () => {
+    setHidden(true);
+    try {
+      window.localStorage.setItem(HINT_KEY, String(Date.now() + HINT_SNOOZE_MS));
+    } catch {
+      /* storage unavailable: hide for this visit only */
+    }
+  };
+
+  return (
+    <AnimatePresence initial={false}>
+      {hidden ? null : (
+        <motion.aside
+          key="hint"
+          className="dfo-prohint"
+          aria-label="Auto-order is a Pro feature"
+          initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, height: 0, marginTop: 0 }}
+          transition={spring}
+        >
+          <span className="dfo-prohint__icon">
+            <LockGlyph size={18} />
+          </span>
+          <div className="dfo-prohint__text">
+            <span className="dfo-prohint__title">
+              Auto-order on AliExpress <Badge tone="accent">Pro</Badge>
+            </span>
+            <p className="dfo-prohint__body">
+              With Pro, new AliExpress orders are placed as soon as a customer pays, so they never wait for you.
+              Right now {count === 1 ? "1 order is" : `${formatNumber(count)} orders are`} waiting to be placed by hand.
+            </p>
+          </div>
+          <div className="dfo-prohint__actions">
+            <Button variant="ghost" size="sm" onClick={dismiss}>
+              Not now
+            </Button>
+            <Button variant="outline" size="sm" href={billingHref} iconEnd="arrow-right">
+              Unlock with Pro
+            </Button>
+          </div>
+        </motion.aside>
+      )}
+    </AnimatePresence>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Preview

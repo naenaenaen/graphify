@@ -14,6 +14,7 @@ import { getSettings, rulesFrom } from "../lib/settings.server";
 import { aliexpressConfigured } from "../lib/sources/aliexpress.server";
 import { detectSource } from "../lib/sources/detect";
 import { fetchFromUrl, saveToImportList } from "../lib/importer.server";
+import { canImport, getPlan } from "../lib/plan.server";
 import {
   OnboardingView,
   ONBOARDING_LIMITS,
@@ -84,7 +85,7 @@ function readNumber(form: FormData, key: string): number | null {
 }
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { session, redirect } = await authenticate.admin(request);
+  const { session, redirect, billing } = await authenticate.admin(request);
   const shop = session.shop;
   const form = await request.formData();
   const intent = form.get("intent");
@@ -152,6 +153,15 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         intent: "import",
         ok: false,
         error: e instanceof Error ? e.message : "That doesn't look like a product link.",
+      } satisfies ActionResult;
+    }
+
+    const allowance = await canImport(shop, await getPlan(billing));
+    if (!allowance.ok) {
+      return {
+        intent: "import",
+        ok: false,
+        error: allowance.message ?? "You've reached this month's import limit.",
       } satisfies ActionResult;
     }
 

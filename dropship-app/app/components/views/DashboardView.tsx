@@ -26,6 +26,7 @@ import {
 } from "../ui";
 import type { ActivityItem, ActivityKind, DashboardData, SetupStep, SourceName } from "./types";
 import { mockDashboard, mockDashboardEmpty } from "./mocks";
+import { PLANS, type PlanDefinition } from "../../lib/billing";
 import "../../styles/features/dashboard.css";
 
 // ---------------------------------------------------------------------------
@@ -53,10 +54,30 @@ export interface QuickImportState {
   lastUrl?: string;
 }
 
+/** The shop's plan and this month's import usage, for the plan-usage card. */
+export interface DashboardPlan {
+  /** Plan name as shown to the merchant, e.g. "Starter" or "Pro". */
+  name: string;
+  /** Imports used this calendar month. */
+  importsUsed: number;
+  /** Monthly import allowance; null means unlimited. */
+  importsLimit: number | null;
+  /** Where "Upgrade" goes (usually /app/billing). */
+  upgradeHref: string;
+  /**
+   * A paid feature the merchant just reached for (e.g. "Auto-order on
+   * AliExpress"). When set, the card shows it locked with an upgrade link,
+   * whatever the usage.
+   */
+  lockedFeature?: string;
+}
+
 export interface DashboardViewProps {
   data: DashboardViewData;
   quickImport?: QuickImportState;
   onQuickImport?: (url: string) => void;
+  /** Optional: renders the plan-usage card. Nothing is shown when absent. */
+  plan?: DashboardPlan;
 }
 
 // ---------------------------------------------------------------------------
@@ -227,7 +248,7 @@ function QuickImportForm({
                   key={detected}
                   className="dfd-quick__detected"
                   initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                  animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                  animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={spring}
                 >
@@ -297,23 +318,30 @@ function Hero({
 }) {
   const reduced = useReducedMotion() ?? false;
   const greeting = useGreeting();
+  // The shop's own latest product images; no art when there are none yet.
+  const showcase = data.recentImports.filter((p) => p.image).slice(0, 3);
 
   return (
     <motion.section
-      className="dfd-hero"
+      className={showcase.length > 0 ? "dfd-hero" : "dfd-hero dfd-hero--plain"}
       variants={staggerItemVariants(reduced)}
       aria-labelledby="dfd-hero-title"
     >
-      <div className="dfd-hero__art" aria-hidden="true">
-        <motion.img
-          src="/art/hero.svg"
-          alt=""
-          draggable={false}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.04, x: 16 }}
-          animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, x: 0 }}
-          transition={{ ...gentleSpring, opacity: { duration: 0.6 } }}
-        />
-      </div>
+      {showcase.length > 0 && (
+        <div className={`dfd-hero__art dfd-hero__art--${showcase.length}`} aria-hidden="true">
+          {showcase.map((p, i) => (
+            <motion.span
+              key={p.id}
+              className="dfd-hero__tile"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...gentleSpring, delay: 0.08 * i, opacity: { duration: 0.5, delay: 0.08 * i } }}
+            >
+              <img src={p.image ?? undefined} alt="" draggable={false} loading="lazy" />
+            </motion.span>
+          ))}
+        </div>
+      )}
       <div className="dfd-hero__veil" aria-hidden="true" />
       <div className="dfd-hero__content">
         <span className="df-eyebrow">{data.shopName}</span>
@@ -341,13 +369,11 @@ function Hero({
 
 function StatCard({
   icon,
-  tone,
   href,
   linkLabel,
   children,
 }: {
   icon: IconName;
-  tone: "accent" | "indigo" | "success" | "sand";
   href: string;
   linkLabel: string;
   children: ReactNode;
@@ -356,7 +382,7 @@ function StatCard({
     <StaggerItem>
       <GlassCard className="dfd-stat" padding="md">
         <div className="dfd-stat__top">
-          <span className={cx("dfd-stat__icon", `dfd-stat__icon--${tone}`)} aria-hidden="true">
+          <span className="dfd-stat__icon" aria-hidden="true">
             <Icon name={icon} size={16} />
           </span>
           <Link to={href} className="dfd-stat__link" prefetch="intent" aria-label={linkLabel}>
@@ -377,14 +403,14 @@ function StatRow({ data }: { data: DashboardViewData }) {
 
   return (
     <Stagger className="df-grid df-grid--4 dfd-stats" aria-label="Store at a glance">
-      <StatCard icon="import" tone="accent" href="/app/import" linkLabel="Open the import list">
+      <StatCard icon="import" href="/app/import" linkLabel="Open the import list">
         <Stat
           label="In import list"
           value={stats.importedCount}
           hint={stats.importedCount === 0 ? "Nothing waiting for review" : "Ready to review and push"}
         />
       </StatCard>
-      <StatCard icon="store" tone="success" href="/app/products" linkLabel="Open products">
+      <StatCard icon="store" href="/app/products" linkLabel="Open products">
         <Stat
           label="Live in your store"
           value={stats.pushedCount}
@@ -392,7 +418,7 @@ function StatRow({ data }: { data: DashboardViewData }) {
           hint={stats.pushedCount === 0 ? "Push a product to go live" : "Pushed to Shopify"}
         />
       </StatCard>
-      <StatCard icon="cart" tone="indigo" href="/app/orders" linkLabel="Open orders">
+      <StatCard icon="cart" href="/app/orders" linkLabel="Open orders">
         <Stat
           label="Open orders"
           value={open}
@@ -403,7 +429,7 @@ function StatRow({ data }: { data: DashboardViewData }) {
           }
         />
       </StatCard>
-      <StatCard icon="sparkle" tone="sand" href="/app/orders" linkLabel="See orders behind this estimate">
+      <StatCard icon="sparkle" href="/app/orders" linkLabel="See orders behind this estimate">
         {hasOpenProfit ? (
           <Stat
             label="Estimated profit"
@@ -519,7 +545,7 @@ function SetupCard({ steps }: { steps: SetupStep[] }) {
                 {isNext ? <span className="dfd-step__body">{step.body}</span> : null}
               </div>
               {isNext ? (
-                <Button href={step.href} size="sm" variant="primary" className="dfd-step__cta">
+                <Button href={step.href} size="sm" variant="outline" className="dfd-step__cta">
                   {step.cta}
                 </Button>
               ) : !step.done ? (
@@ -531,6 +557,123 @@ function SetupCard({ steps }: { steps: SetupStep[] }) {
           );
         })}
       </Stagger>
+      {!complete ? (
+        <div className="dfd-setup__finish">
+          <Button href="/app/onboarding" variant="link" size="sm" iconEnd="arrow-right">
+            Finish setup
+          </Button>
+        </div>
+      ) : null}
+    </GlassCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Plan usage
+// ---------------------------------------------------------------------------
+
+/** Usage at which the card starts offering an upgrade. */
+const UPSELL_AT = 0.6;
+/** Usage at which the meter turns amber. */
+const WARN_AT = 0.8;
+
+function planTierFor(name: string): PlanDefinition | null {
+  const n = name.trim().toLowerCase();
+  return Object.values(PLANS).find((p) => n === p.name.toLowerCase() || n.startsWith(`${p.name.toLowerCase()} `)) ?? null;
+}
+
+/** The next plan up with more imports, from the real plan table. */
+function nextPlanFor(name: string): PlanDefinition | null {
+  const current = planTierFor(name);
+  const order: PlanDefinition[] = [PLANS.starter, PLANS.pro, PLANS.scale];
+  const idx = current ? order.indexOf(current) : 0;
+  return order[idx + 1] ?? null;
+}
+
+function importAllowance(p: PlanDefinition): string {
+  return p.importsPerMonth === null ? "unlimited imports" : `${formatNumber(p.importsPerMonth)} imports a month`;
+}
+
+function PlanCard({ plan }: { plan: DashboardPlan }) {
+  const reduced = useReducedMotion() ?? false;
+  const limit = plan.importsLimit;
+  const used = Math.max(0, plan.importsUsed);
+  const ratio = limit && limit > 0 ? Math.min(1, used / limit) : 0;
+  const full = limit !== null && used >= limit;
+  const tone = full ? "critical" : ratio >= WARN_AT ? "warning" : null;
+  const next = nextPlanFor(plan.name);
+  const showUpsell = Boolean(next) && (ratio >= UPSELL_AT || Boolean(plan.lockedFeature));
+  const left = limit === null ? null : Math.max(0, limit - used);
+
+  let note: string;
+  if (limit === null) note = "Unlimited imports on your plan.";
+  else if (full) note = "You've used every import this month. Your import list and store keep working, and imports reset on the 1st.";
+  else if (ratio >= WARN_AT) note = `${plural(left ?? 0, "import", "imports")} left this month.`;
+  else note = `${plural(left ?? 0, "import", "imports")} left this month. Resets on the 1st.`;
+
+  return (
+    <GlassCard as="section" padding="lg" className="dfd-plan" aria-labelledby="dfd-plan-title">
+      <div className="dfd-plan__head">
+        <div className="df-stack" style={{ ["--df-gap" as string]: "2px" }}>
+          <h2 id="dfd-plan-title" className="df-card__title">
+            Your plan
+          </h2>
+          <span className="df-small df-muted">Billed through Shopify</span>
+        </div>
+        <Badge>{plan.name}</Badge>
+      </div>
+
+      {limit !== null ? (
+        <>
+          <div className="dfd-plan__usage">
+            <span>Imports this month</span>
+            <span>
+              <span className="dfd-plan__used df-num">{formatNumber(used)}</span>
+              <span className="dfd-plan__of df-num">of {formatNumber(limit)}</span>
+            </span>
+          </div>
+          <div
+            className={cx("df-progress dfd-plan__meter", tone && `df-progress--${tone}`)}
+            role="meter"
+            aria-label="Imports used this month"
+            aria-valuemin={0}
+            aria-valuemax={limit}
+            aria-valuenow={Math.min(used, limit)}
+          >
+            <motion.span
+              className="df-progress__bar"
+              initial={{ width: reduced ? `${ratio * 100}%` : "0%" }}
+              animate={{ width: `${ratio * 100}%` }}
+              transition={reduced ? { duration: 0 } : { ...gentleSpring, delay: 0.1 }}
+            />
+          </div>
+        </>
+      ) : null}
+
+      <p className={cx("dfd-plan__note", tone && !full && "dfd-plan__note--warning")}>{note}</p>
+
+      {plan.lockedFeature && next ? (
+        <div className="dfd-plan__locked">
+          <Icon name="key" size={14} />
+          <span>
+            <strong>{plan.lockedFeature}</strong> is included with {next.name}.
+          </span>
+        </div>
+      ) : null}
+
+      {showUpsell && next ? (
+        <div className="dfd-plan__cta">
+          {full ? (
+            <Button href={plan.upgradeHref} variant="primary" size="md">
+              Upgrade to {next.name}
+            </Button>
+          ) : (
+            <Button href={plan.upgradeHref} variant="link" size="sm" iconEnd="arrow-right">
+              {plan.lockedFeature ? `Unlock with ${next.name}` : `Get ${importAllowance(next)} with ${next.name}`}
+            </Button>
+          )}
+        </div>
+      ) : null}
     </GlassCard>
   );
 }
@@ -665,7 +808,7 @@ function SupplierMixCard({ mix }: { mix: SupplierMixItem[] }) {
                 </span>
                 <svg className="dfd-mix__svg" viewBox="0 0 100 10" preserveAspectRatio="none">
                   <rect className="dfd-mix__track" x="0" y="0" width="100" height="10" rx="5" />
-                  <rect className={cx("dfd-mix__bar", `dfd-mix__bar--${g.source}`)} x="0" y="0" width={g.w} height="10" rx="5" opacity="0.22" />
+                  <rect className={cx("dfd-mix__bar", `dfd-mix__bar--${g.source}`)} x="0" y="0" width={g.w} height="10" rx="5" />
                 </svg>
               </div>
             ))}
@@ -760,7 +903,7 @@ function WaitingCard({ data }: { data: DashboardViewData }) {
           return (
             <StaggerItem as="li" key={p.id}>
               <Link to={`/app/import/${encodeURIComponent(p.id)}`} className="dfd-waiting__item" prefetch="intent">
-                <ProductThumb src={p.image} alt={p.title} size={52} radius={12} />
+                <ProductThumb src={p.image} alt={p.title} size={56} radius={12} className="dfd-waiting__thumb" />
                 <span className="dfd-waiting__text">
                   <span className="dfd-waiting__title df-truncate">{p.title}</span>
                   <span className="dfd-waiting__meta">
@@ -790,7 +933,7 @@ function WaitingCard({ data }: { data: DashboardViewData }) {
 
 const IDLE: QuickImportState = { submitting: false, error: null };
 
-export function DashboardView({ data, quickImport = IDLE, onQuickImport }: DashboardViewProps) {
+export function DashboardView({ data, quickImport = IDLE, onQuickImport, plan }: DashboardViewProps) {
   const mix = deriveMix(data);
   const setupDone = data.setup.length > 0 && data.setup.every((s) => s.done);
 
@@ -803,15 +946,17 @@ export function DashboardView({ data, quickImport = IDLE, onQuickImport }: Dashb
           <ActivityCard items={data.recentActivity} />
           <WaitingCard data={data} />
         </div>
-        <aside className="df-stack" style={{ ["--df-gap" as string]: "var(--df-space-4)" }} aria-label="Setup and suppliers">
+        <aside className="df-stack" style={{ ["--df-gap" as string]: "var(--df-space-4)" }} aria-label="Setup, plan and suppliers">
           {setupDone ? (
             <>
+              {plan ? <PlanCard plan={plan} /> : null}
               <SupplierMixCard mix={mix} />
               <SetupCard steps={data.setup} />
             </>
           ) : (
             <>
               <SetupCard steps={data.setup} />
+              {plan ? <PlanCard plan={plan} /> : null}
               <SupplierMixCard mix={mix} />
             </>
           )}
@@ -886,9 +1031,12 @@ export const previewProps: DashboardViewProps = {
       { source: "other", pushed: 0, drafts: 1 },
     ],
   },
+  // Example usage for the preview only.
+  plan: { name: "Starter", importsUsed: 21, importsLimit: 25, upgradeHref: "/app/billing" },
 };
 
 /** A brand-new install, for reviewing the empty states. */
 export const previewPropsEmpty: DashboardViewProps = {
   data: { ...mockDashboardEmpty, openProfit: 0, supplierMix: [] },
+  plan: { name: "Starter", importsUsed: 0, importsLimit: 25, upgradeHref: "/app/billing" },
 };

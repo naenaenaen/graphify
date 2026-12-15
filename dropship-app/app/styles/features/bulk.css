@@ -16,26 +16,6 @@
   display: grid;
   gap: var(--df-space-6, 24px);
 }
-.df-bulk-hero::before {
-  content: "";
-  position: absolute;
-  inset: -45% -12% auto auto;
-  width: 460px;
-  height: 460px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--df-accent-soft-2), transparent 70%);
-  pointer-events: none;
-}
-.df-bulk-hero::after {
-  content: "";
-  position: absolute;
-  inset: auto auto -60% -10%;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--df-indigo-soft), transparent 70%);
-  pointer-events: none;
-}
 .df-bulk-hero > * {
   position: relative;
   z-index: 1;
@@ -78,18 +58,18 @@
   padding: var(--df-space-6, 24px);
   text-align: center;
   cursor: pointer;
-  border-radius: var(--df-radius-card, 16px);
+  border-radius: var(--df-radius-card, 18px);
   border: 1.5px dashed var(--df-hairline-strong);
-  background:
-    radial-gradient(120% 90% at 50% 0%, var(--df-accent-soft), transparent 60%),
-    var(--df-canvas-raised, #fbf9f5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  background: var(--df-canvas-sunken);
+  box-shadow: none;
   transition:
     border-color var(--df-dur, 220ms) var(--df-ease-out),
     background-color var(--df-dur, 220ms) var(--df-ease-out),
     box-shadow var(--df-dur, 220ms) var(--df-ease-out);
 }
-.df-bulk-drop:hover,
+.df-bulk-drop:hover {
+  border-color: var(--df-ink-4);
+}
 .df-bulk-drop:focus-within {
   border-color: var(--df-accent);
 }
@@ -99,10 +79,8 @@
 .df-bulk-drop--active {
   border-color: var(--df-accent);
   border-style: solid;
-  background:
-    radial-gradient(120% 100% at 50% 0%, var(--df-accent-soft-2), transparent 65%),
-    var(--df-canvas-raised, #fbf9f5);
-  box-shadow: var(--df-shadow-2), 0 0 0 4px var(--df-accent-soft);
+  background: var(--df-canvas-raised);
+  box-shadow: 0 0 0 4px var(--df-focus-halo);
 }
 .df-bulk-drop__orb {
   display: inline-grid;
@@ -111,9 +89,9 @@
   height: 52px;
   margin-bottom: var(--df-space-1, 4px);
   border-radius: 50%;
-  color: var(--df-ink-inverse);
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent));
-  box-shadow: var(--df-shadow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--df-ink);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
 }
 .df-bulk-drop__title {
   font-size: var(--df-text-17, 17px);
@@ -132,14 +110,14 @@
   padding: 1px 5px;
   border-radius: 6px;
   font-family: var(--df-font-mono);
-  font-size: 12px;
-  background: var(--df-fill);
+  font-size: var(--df-text-12, 12px);
+  background: var(--df-fill-active);
 }
 .df-bulk-drop__link {
-  color: var(--df-accent-ink);
+  color: var(--df-link);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: var(--df-accent-soft-2);
+  text-decoration-color: currentColor;
   text-underline-offset: 3px;
 }
 .df-bulk-drop__error {
@@ -161,7 +139,7 @@
   min-height: 150px;
   resize: vertical;
   font-family: var(--df-font-mono);
-  font-size: 12.5px;
+  font-size: var(--df-text-13, 13px);
   line-height: 1.6;
 }
 .df-bulk-paste__actions {
@@ -229,26 +207,26 @@
   color: var(--df-warning-ink);
 }
 
-/* Progress bar: clay fill, a moving sheen while live, failures in red on the right. */
+/* Progress bar: ink fill on the neutral track (not interactive, so not blue),
+   a moving sheen while live, failures in red on the right. */
 .df-bulk-progress {
   position: relative;
   height: 8px;
   overflow: hidden;
   border-radius: var(--df-radius-pill, 999px);
-  background: var(--df-fill-active);
-  box-shadow: inset 0 1px 1px rgba(31, 30, 27, 0.06);
+  background: var(--df-fill-quaternary);
 }
 .df-bulk-progress__bar {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--df-peach), var(--df-accent) 60%, var(--df-accent-hover));
+  background: var(--df-ink);
 }
 .df-bulk-progress__bar--live::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
   background-size: 60% 100%;
   background-repeat: no-repeat;
   animation: df-bulk-sheen 1.4s var(--df-ease) infinite;
@@ -298,7 +276,7 @@
   overflow: auto;
   border-radius: var(--df-radius-control, 10px);
   border: 1px solid var(--df-hairline);
-  background: var(--df-glass-strong);
+  background: var(--df-canvas-raised);
 }
 .df-bulk-table {
   width: 100%;
@@ -307,7 +285,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--df-canvas-raised, #fbf9f5);
+  background: var(--df-canvas-raised);
 }
 .df-bulk-col-line {
   width: 56px;
@@ -325,15 +303,19 @@
   background-image: linear-gradient(
     90deg,
     transparent 0%,
-    var(--df-accent-soft) 50%,
+    var(--df-fill-active) 50%,
     transparent 100%
   );
+  background-color: var(--df-fill);
   background-size: 200% 100%;
+  /* One continuous sweep across the whole row, not one per cell. */
+  background-attachment: fixed;
   animation: df-bulk-shimmer 1.6s linear infinite;
 }
-.df-bulk-row--invalid td,
-.df-bulk-row--duplicate td {
-  opacity: 0.72;
+/* Rows that won't be sent: quieter text, never faded below 4.5:1. */
+.df-bulk-row--invalid .df-bulk-product__title,
+.df-bulk-row--duplicate .df-bulk-product__title {
+  color: var(--df-ink-2);
 }
 @keyframes df-bulk-shimmer {
   from {
@@ -375,7 +357,7 @@
   max-width: 52ch;
 }
 .df-bulk-product__url:hover {
-  color: var(--df-accent-ink);
+  color: var(--df-link);
   text-decoration: underline;
 }
 .df-bulk-product__message {
@@ -405,16 +387,16 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--df-accent);
-  box-shadow: 0 0 0 0 var(--df-accent-soft-2);
+  background: var(--df-ink-2);
   animation: df-bulk-pulse 1.2s var(--df-ease-out) infinite;
 }
 @keyframes df-bulk-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.45);
-  }
+  0%,
   100% {
-    box-shadow: 0 0 0 7px rgba(217, 119, 87, 0);
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
   }
 }
 
@@ -440,13 +422,12 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: var(--df-ink);
+  background: var(--df-fill-active);
 }
+/* Legacy modifier kept for markup compatibility; icon tiles are all neutral now. */
 .df-bulk-tool__icon--indigo {
-  color: var(--df-indigo);
-  background: var(--df-indigo-soft);
+  color: var(--df-ink);
 }
 .df-bulk-tool__title {
   margin: 0;
@@ -505,17 +486,10 @@
 
 /* Dark mode ----------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
-  .df-bulk-drop {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .df-bulk-table-wrap {
-    background: var(--df-glass);
-  }
-  .df-bulk-table thead th {
-    background: var(--df-canvas-raised);
-  }
-  .df-bulk-tool__icon {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  .df-bulk-progress__bar--live::after {
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.25), transparent);
+    background-size: 60% 100%;
+    background-repeat: no-repeat;
   }
 }
 
@@ -527,6 +501,55 @@
     animation: none;
   }
   .df-bulk-row--importing td {
-    background: var(--df-accent-soft);
+    background: var(--df-fill-active);
+  }
+}
+
+/* Phones: drop the line number and price columns so product and status fit. */
+@media (max-width: 640px) {
+  .df-bulk-table .df-bulk-col-line,
+  .df-bulk-table .df-bulk-col-price {
+    display: none;
+  }
+  .df-bulk-product {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .df-bulk-product__text {
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* Each row becomes a small stacked card: product, then status. */
+  .df-bulk-table thead {
+    display: none;
+  }
+  .df-bulk-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--df-hairline);
+  }
+  .df-bulk-table tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .df-bulk-table tbody td:nth-child(2) {
+    flex: 1 1 100%;
+    margin-bottom: 8px;
+  }
+  .df-bulk-table tbody .df-bulk-col-actions {
+    width: auto;
+    margin-left: auto;
+  }
+  .df-bulk-product__url {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

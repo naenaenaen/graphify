@@ -35,6 +35,9 @@
 //     -H "Authorization: Bearer <CRON_SECRET>"
 // (or use supercronic inside the app image with the same curl line).
 //
+// Only shops whose plan includes automatic sync (Scale) are synced; the rest
+// are counted in totals.shopsNotOnPlan.
+//
 // Response: JSON { ok, startedAt, durationMs, shops: [...per-shop summary], totals }.
 // The HTTP status is 200 even when individual products fail; inspect
 // totals.failed / shops[].errors. 409 means a run is already in progress on
@@ -44,6 +47,7 @@ import crypto from "node:crypto";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import db from "../db.server";
 import { syncShop, type SyncShopResult } from "../lib/sync.server";
+import { getPlanForShop } from "../lib/plan.server";
 
 const DEFAULT_BUDGET_S = 50;
 const MIN_SHOP_BUDGET_MS = 10_000;
@@ -122,7 +126,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       where: { shop: { in: allShops }, status: "pushed", shopifyProductId: { not: null } },
       _min: { lastSyncedAt: true },
     });
-    const shops = stalest
+    const candidates = stalest
       .sort((a, b) => {
         const ta = a._min.lastSyncedAt?.getTime() ?? 0;
         const tb = b._min.lastSyncedAt?.getTime() ?? 0;
@@ -130,12 +134,27 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       })
       .map((g) => g.shop);
 
+    // Automatic sync is a plan feature (Scale). Shops without it are skipped;
+    // they can still sync products by hand in the app.
+    const shops: string[] = [];
+    let notOnPlan = 0;
+    let notChecked = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      if (Date.now() > deadline - MIN_SHOP_BUDGET_MS) {
+        notChecked = candidates.length - i;
+        break;
+      }
+      const plan = await getPlanForShop(candidates[i]);
+      if (plan.features.autoSync) shops.push(candidates[i]);
+      else notOnPlan += 1;
+    }
+
     const results: (SyncShopResult | { shop: string; error: string })[] = [];
-    let skipped = 0;
+    let skipped = notChecked;
     for (let i = 0; i < shops.length; i++) {
       const left = deadline - Date.now();
       if (left < MIN_SHOP_BUDGET_MS) {
-        skipped = shops.length - i;
+        skipped += shops.length - i;
         break;
       }
       // Share what is left fairly between the remaining shops, but give each
@@ -154,6 +173,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const totals = {
       shops: shops.length,
       shopsSkipped: skipped,
+      shopsNotOnPlan: notOnPlan,
       shopsFailed: results.length - ok.length,
       synced: ok.reduce((n, r) => n + r.synced, 0),
       failed: ok.reduce((n, r) => n + r.failed, 0),

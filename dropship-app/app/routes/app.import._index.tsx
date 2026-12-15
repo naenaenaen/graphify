@@ -8,6 +8,7 @@ import db from "../db.server";
 import { authenticate } from "../shopify.server";
 import { getSettings } from "../lib/settings.server";
 import { fetchFromUrl, parseImported, saveToImportList } from "../lib/importer.server";
+import { UPGRADE_HREF, canImport, getPlan, importLimitMessage } from "../lib/plan.server";
 import { pushToShopify } from "../lib/shopify-push.server";
 import { detectSource } from "../lib/sources/detect";
 import type { SourceName } from "../lib/types";
@@ -66,11 +67,12 @@ function safeListItem(row: ImportedProduct): ImportListItem | null {
 }
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
   const shop = session.shop;
   const settings = await getSettings(shop);
+  const plan = await getPlan(billing);
 
-  const [rows, grouped] = await Promise.all([
+  const [rows, grouped, allowance] = await Promise.all([
     db.importedProduct.findMany({
       where: { shop, status: "draft" },
       orderBy: { createdAt: "desc" },
@@ -81,6 +83,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       where: { shop, status: "draft" },
       _count: { _all: true },
     }),
+    canImport(shop, plan),
   ]);
 
   const counts: Record<SourceName, number> = { aliexpress: 0, alibaba: 0, temu: 0, other: 0 };
@@ -95,6 +98,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     currency: settings.targetCurrency,
     defaultProductStatus: (settings.defaultProductStatus === "ACTIVE" ? "ACTIVE" : "DRAFT") as ProductStatusDefault,
     aliexpressConnected: Boolean(settings.aliexpressAccessToken),
+    importLimitReached: !allowance.ok,
+    importLimit: plan.importsPerMonth,
+    planName: plan.name,
+    upgradeHref: UPGRADE_HREF,
   };
 };
 
@@ -144,7 +151,7 @@ function idsFrom(form: FormData, max: number): string[] {
 }
 
 export const action = async ({ request }: ActionFunctionArgs): Promise<ImportActionData> => {
-  const { admin, session } = await authenticate.admin(request);
+  const { admin, session, billing } = await authenticate.admin(request);
   const shop = session.shop;
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
@@ -156,6 +163,10 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<ImportAct
         url = validateUrl(form.get("url"));
       } catch (e) {
         return { intent: "import", ok: false, error: friendly(e, "That doesn't look like a product link.") };
+      }
+      const allowance = await canImport(shop, await getPlan(billing));
+      if (!allowance.ok) {
+        return { intent: "import", ok: false, error: allowance.message ?? "You've reached this month's import limit." };
       }
       try {
         const settings = await getSettings(shop);
@@ -186,15 +197,34 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<ImportAct
       }
       const batch = lines.slice(0, MAX_LINKS);
       const skipped = lines.length - batch.length;
+      const plan = await getPlan(billing);
+      const allowance = await canImport(shop, plan, batch.length);
+      if (allowance.remaining === 0) {
+        return {
+          intent: "importMany",
+          ok: false,
+          results: [],
+          skipped,
+          error: allowance.message ?? "You've reached this month's import limit.",
+        };
+      }
+      // Import as many as the plan still allows; the rest are reported, not dropped silently.
+      let left = allowance.remaining;
+      const limitNote = importLimitMessage(plan, 0);
       const settings = await getSettings(shop);
       const results: ImportUrlResult[] = [];
       // Sequential on purpose: suppliers rate-limit bursts from one IP.
       for (const line of batch) {
         let url = line;
+        if (left !== null && left <= 0) {
+          results.push({ url: line.slice(0, MAX_URL_LENGTH), ok: false, error: limitNote });
+          continue;
+        }
         try {
           url = validateUrl(line);
           const product = await fetchFromUrl(url, settings);
           const saved = await saveToImportList(shop, product, settings);
+          if (left !== null) left -= 1;
           results.push({
             url,
             ok: true,
@@ -446,6 +476,10 @@ export default function ImportPage() {
       currency={data.currency}
       defaultProductStatus={data.defaultProductStatus}
       aliexpressConnected={data.aliexpressConnected}
+      importLimitReached={data.importLimitReached}
+      importLimit={data.importLimit}
+      planName={data.planName}
+      upgradeHref={data.upgradeHref}
       importing={pendingSingle + pendingMany}
       importError={importError}
       importResults={results}

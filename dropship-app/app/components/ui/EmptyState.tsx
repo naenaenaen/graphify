@@ -26,7 +26,7 @@ export function EmptyState({ title, body, action, art = "products", className }:
         height={220}
         draggable={false}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
-        animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={gentleSpring}
       />
       <h2 className="df-empty__title">{title}</h2>

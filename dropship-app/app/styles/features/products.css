@@ -49,9 +49,6 @@
   gap: var(--df-space-3) var(--df-space-4);
   padding: var(--df-space-4) var(--df-space-5);
   border-bottom: 1px solid var(--df-hairline);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0)),
-    radial-gradient(420px 120px at 100% 0%, var(--df-accent-soft), transparent 70%);
 }
 .dfp-search {
   flex: 0 1 300px;
@@ -64,8 +61,8 @@
   gap: var(--df-space-4);
   padding: 10px var(--df-space-5);
   font-size: var(--df-text-12);
-  font-weight: 560;
-  color: var(--df-ink-3);
+  font-weight: 500;
+  color: var(--df-ink-2);
   border-bottom: 1px solid var(--df-hairline);
   letter-spacing: 0.01em;
 }
@@ -87,9 +84,12 @@
 .dfp-row-wrap:hover {
   background: var(--df-fill);
 }
-.dfp-row-wrap--removed .dfp-thumb,
-.dfp-row-wrap--removed .dfp-title {
+.dfp-row-wrap--removed .dfp-thumb {
   opacity: 0.55;
+}
+/* faded by colour, not opacity, so the title stays >= 4.5:1 (opacity 0.55 gave 3.8:1) */
+.dfp-row-wrap--removed .dfp-title {
+  color: var(--df-ink-2);
 }
 
 .dfp-row {
@@ -113,7 +113,7 @@
 .dfp-title {
   margin: 0;
   font-size: var(--df-text-15);
-  font-weight: 560;
+  font-weight: 500;
   letter-spacing: var(--df-tracking-tight);
   color: var(--df-ink);
 }
@@ -141,7 +141,7 @@
 }
 .dfp-price {
   font-size: var(--df-text-13);
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-ink);
   white-space: nowrap;
 }
@@ -173,7 +173,7 @@
   background: var(--df-critical-soft);
 }
 .dfp-margin--none {
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 
 .dfp-synced {
@@ -195,20 +195,18 @@
 }
 .dfp-confirm {
   /* The confirm step is wider than the action column: it grows to the left
-     over the row as a small frosted bar instead of pushing the grid. */
+     over the row as a small raised bar instead of pushing the grid. */
   position: relative;
   z-index: 1;
   padding: 4px 4px 4px 12px;
   border-radius: var(--df-radius-pill);
-  background: var(--df-glass-strong);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
-  box-shadow: var(--df-glass-highlight), 0 0 0 1px var(--df-hairline), var(--df-shadow-1);
+  background: var(--df-canvas-raised);
+  box-shadow: 0 0 0 1px var(--df-hairline), var(--df-shadow-2);
   white-space: nowrap;
 }
 .dfp-confirm__text {
   font-size: var(--df-text-13);
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-critical);
   margin-right: 4px;
   white-space: nowrap;
@@ -239,29 +237,11 @@
   margin: 0 var(--df-space-5) var(--df-space-4) calc(var(--df-space-5) + 48px + var(--df-space-4));
   padding: var(--df-space-4);
   border-radius: 14px;
-  background: var(--df-glass-strong);
-  box-shadow:
-    0 0 0 0.5px var(--df-hairline-strong),
-    var(--df-shadow-1),
-    var(--df-glass-highlight);
+  background: var(--df-canvas-sunken);
+  border: 1px solid var(--df-hairline);
   overflow: hidden;
 }
-.dfp-diff::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.9;
-}
-.dfp-diff--changes::before {
-  background: radial-gradient(360px 140px at 0% 0%, var(--df-accent-soft), transparent 70%);
-}
-.dfp-diff--clean::before {
-  background: radial-gradient(360px 140px at 0% 0%, var(--df-success-soft), transparent 70%);
-}
-.dfp-diff--error::before {
-  background: radial-gradient(360px 140px at 0% 0%, var(--df-critical-soft), transparent 70%);
-}
+/* Neutral panel; status colour lives on the icon only. */
 .dfp-diff > * {
   position: relative;
 }
@@ -280,8 +260,8 @@
   border-radius: 9px;
 }
 .dfp-diff__icon--changes {
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft-2);
+  color: var(--df-warning-ink);
+  background: var(--df-warning-soft);
 }
 .dfp-diff__icon--clean {
   color: var(--df-success);
@@ -334,18 +314,18 @@
   padding-bottom: 0;
 }
 .dfp-diff__variant {
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-ink);
 }
 .dfp-diff__change {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   white-space: nowrap;
 }
 .dfp-diff__old {
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   text-decoration: line-through;
   text-decoration-color: var(--df-hairline-strong);
 }
@@ -395,7 +375,7 @@
   gap: 6px;
   padding: var(--df-space-12) var(--df-space-6);
   text-align: center;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 .dfp-nomatch p {
   margin: 0;
@@ -404,15 +384,6 @@
   font-size: var(--df-text-15);
   font-weight: 600;
   color: var(--df-ink);
-}
-
-/* Dark mode ------------------------------------------------------------------ */
-@media (prefers-color-scheme: dark) {
-  .dfp-toolbar {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
-      radial-gradient(420px 120px at 100% 0%, var(--df-accent-soft), transparent 70%);
-  }
 }
 
 /* Responsive ----------------------------------------------------------------- */
@@ -459,7 +430,17 @@
   .dfp-row > .dfp-actions {
     grid-area: actions;
     justify-content: flex-start;
-    margin-left: -8px;
+  }
+  /* Error notices: text gets the full width, actions move under it. */
+  .dfp-diff__head {
+    flex-wrap: wrap;
+  }
+  .dfp-diff__head:has(.dfp-diff__tools--wide) .dfp-diff__titles {
+    flex: 1 1 calc(100% - 52px);
+  }
+  .dfp-diff__tools--wide {
+    order: 3;
+    margin-left: 44px;
   }
   .dfp-row--skeleton > :nth-child(n + 3) {
     display: none;

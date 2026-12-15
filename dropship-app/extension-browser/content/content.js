@@ -35,6 +35,7 @@
     network: "Couldn't reach DropFlow",
     timeout: "DropFlow is taking too long",
     rate_limited: "Too many imports at once",
+    plan_limit: "Monthly import limit reached",
     not_dropflow: "Check your app URL",
     extract: "No product found here",
     restricted: "This page can't be read",
@@ -247,7 +248,7 @@
         </div>
         <div class="actions">
           <button class="btn secondary" type="button" data-action="dismiss">Done</button>
-          <a class="btn primary" data-action="edit" target="_blank" rel="noopener noreferrer" hidden>Edit in DropFlow ${icon("arrow", 14)}</a>
+          <a class="btn primary" data-action="edit" target="_blank" rel="noopener noreferrer" hidden><span data-label>Edit in DropFlow</span> ${icon("arrow", 14)}</a>
           <button class="btn primary" type="button" data-action="settings" hidden>Connect store</button>
           <button class="btn primary" type="button" data-action="retry" hidden>Try again</button>
         </div>
@@ -278,6 +279,7 @@
   const cardTitle = $(".title");
   const cardMeta = $(".meta");
   const editLink = $('[data-action="edit"]');
+  const editLabel = editLink.querySelector("[data-label]");
   const settingsBtn = $('[data-action="settings"]');
   const retryBtn = $('[data-action="retry"]');
   const dismissBtn = $('[data-action="dismiss"]');
@@ -346,14 +348,18 @@
       thumb.hidden = true;
     }
 
-    const editUrl = String(detail.editUrl || "");
-    const canEdit = kind === "done" && /^https:\/\//i.test(editUrl);
+    // Done: link to the product in DropFlow. Plan limit: link to the Plan page instead.
+    const upgradeUrl = kind === "error" && detail.code === "plan_limit" ? String(detail.upgradeUrl || "") : "";
+    const linkUrl = kind === "done" ? String(detail.editUrl || "") : upgradeUrl;
+    const canEdit = /^https:\/\//i.test(linkUrl);
     editLink.hidden = !canEdit;
-    if (canEdit) editLink.href = editUrl;
+    if (canEdit) editLink.href = linkUrl;
     else editLink.removeAttribute("href");
+    editLabel.textContent = kind === "done" ? "Edit in DropFlow" : "See plans";
     const needsSettings = kind === "error" && (detail.code === "not_configured" || detail.code === "auth");
     settingsBtn.hidden = !needsSettings;
-    retryBtn.hidden = kind !== "error" || needsSettings || detail.code === "busy";
+    retryBtn.hidden =
+      kind !== "error" || needsSettings || detail.code === "busy" || detail.code === "plan_limit";
 
     card.hidden = false;
     requestAnimationFrame(() => {

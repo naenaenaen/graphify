@@ -25,6 +25,7 @@ import {
   formatMoney,
   formatPercent,
 } from "../features/charts/chartUtils";
+import "../../styles/features/analytics.css";
 
 // ---------------------------------------------------------------------------
 // Data contract (plain, serialisable: produced by routes/app.analytics.tsx)
@@ -246,7 +247,7 @@ function InlineEmpty({ title, body }: { title: string; body: string }) {
     <div className="df-analytics-inline-empty">
       <svg width="56" height="40" viewBox="0 0 56 40" aria-hidden>
         <path d="M4 34C12 34 14 22 22 22S32 28 38 18 48 8 52 8" fill="none" stroke="var(--df-hairline-strong)" strokeWidth="2" strokeLinecap="round" strokeDasharray="3 5" />
-        <circle cx="52" cy="8" r="4" fill="var(--df-accent-soft-2)" />
+        <circle cx="52" cy="8" r="4" fill="var(--df-fill-quaternary)" />
         <line x1="4" x2="52" y1="36" y2="36" stroke="var(--df-hairline)" />
       </svg>
       <div>
@@ -335,7 +336,7 @@ export function AnalyticsView({
 
       {coverage.pricedLines < coverage.lines ? (
         <div className="df-analytics-note" role="note">
-          <Icon name="sparkle" />
+          <Icon name="info" />
           <span>
             {unpriced > 0
               ? `${formatCount(unpriced)} of ${formatCount(coverage.lines)} order lines have no matching variant in your import list, so their revenue and cost are left out. `
@@ -566,3 +567,52 @@ export function AnalyticsView({
     </MotionPage>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Preview data for /preview/Analytics (dev only). Illustrative numbers.
+// ---------------------------------------------------------------------------
+
+const previewDaily: DailyPoint[] = Array.from({ length: 30 }, (_, i) => {
+  const orders = 6 + Math.round(4 * Math.sin(i / 3) + i / 4);
+  const revenue = Math.round(orders * 38.5 * 100) / 100;
+  const profit = Math.round(revenue * 0.41 * 100) / 100;
+  const d = new Date(Date.UTC(2026, 10, 15 + i));
+  return { date: d.toISOString().slice(0, 10), orders, revenue, profit };
+});
+const sum = (k: "orders" | "revenue" | "profit") => previewDaily.reduce((a, p) => a + p[k], 0);
+
+export const previewProps: AnalyticsViewProps = {
+  data: {
+    range: 30,
+    currency: "USD",
+    timezone: "America/New_York",
+    hasAnyOrders: true,
+    totals: {
+      revenue: { current: sum("revenue"), previous: sum("revenue") * 0.86 },
+      cost: { current: sum("revenue") - sum("profit"), previous: (sum("revenue") - sum("profit")) * 0.88 },
+      profit: { current: sum("profit"), previous: sum("profit") * 0.81 },
+      margin: { current: 41, previous: 39.2 },
+      orders: { current: sum("orders"), previous: Math.round(sum("orders") * 0.9) },
+      avgShipHours: { current: 31, previous: 36 },
+      shippedCount: 214,
+    },
+    daily: previewDaily,
+    suppliers: [
+      { source: "aliexpress", orders: 168, units: 231, revenue: 6480, cost: 3790, profit: 2690 },
+      { source: "alibaba", orders: 41, units: 96, revenue: 2210, cost: 1360, profit: 850 },
+      { source: "temu", orders: 27, units: 33, revenue: 890, cost: 560, profit: 330 },
+    ],
+    topProducts: [
+      { key: "p1", productId: null, title: "Rolltop Laptop Backpack 20L", image: "/mock/backpack-sage.svg", source: "aliexpress", units: 62, revenue: 4278, profit: 1830, trend: [120, 180, 210, 260, 300, 340] },
+      { key: "p2", productId: null, title: "Ceramic Pour-Over Mug, 350 ml", image: "/mock/mug.svg", source: "aliexpress", units: 88, revenue: 1932, profit: 820, trend: [90, 110, 100, 140, 150, 170] },
+      { key: "p3", productId: null, title: "Minimal Arc Desk Lamp", image: "/mock/lamp.svg", source: "alibaba", units: 31, revenue: 1519, profit: 610, trend: [60, 70, 110, 90, 120, 130] },
+      { key: "p4", productId: null, title: "Insulated Steel Bottle, 750 ml", image: "/mock/bottle.svg", source: "temu", units: 40, revenue: 880, profit: 310, trend: [40, 60, 50, 70, 50, 80] },
+    ],
+    trendBucketDays: 5,
+    funnel: { received: 236, placed: 228, shipped: 214, failed: 3 },
+    coverage: { lines: 360, pricedLines: 352, otherCurrencyLines: 0, otherCurrencies: [] },
+  },
+  onRangeChange: () => {},
+  importHref: "/app/import",
+  ordersHref: "/app/orders",
+};

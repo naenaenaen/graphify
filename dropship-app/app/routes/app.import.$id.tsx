@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { ActionFunctionArgs, HeadersFunction, LoaderFunctionArgs } from "react-router";
+import type { ActionFunctionArgs, HeadersFunction, LinksFunction, LoaderFunctionArgs } from "react-router";
 import { isRouteErrorResponse, useFetcher, useLoaderData, useRouteError } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
@@ -11,10 +11,15 @@ import { parseImported } from "../lib/importer.server";
 import { priceVariants } from "../lib/pricing";
 import { pushToShopify } from "../lib/shopify-push.server";
 import { sanitizeHtml } from "../lib/sources/page.server";
+import { UPGRADE_HREF, getPlan } from "../lib/plan.server";
 import type { ImportVariant, ProductOption, SourceName } from "../lib/types";
 import { AppShell, Button, EmptyState, GlassCard, MotionPage, PageHeader } from "../components/ui";
 import { EditorView, type EditorBusy, type EditorDraft } from "../components/views/EditorView";
 import type { EditableProduct, PricingRulesView, ProductStatusDefault } from "../components/views/types";
+import { aiRewritePanelLinks } from "../components/features/AiRewritePanel";
+import { shippingEstimateLinks } from "../components/features/ShippingEstimate";
+
+export const links: LinksFunction = () => [...aiRewritePanelLinks(), ...shippingEstimateLinks()];
 
 // ---------------------------------------------------------------------------
 // Limits
@@ -252,9 +257,10 @@ function buildUpdate(form: FormData, row: ImportedProduct) {
 // ---------------------------------------------------------------------------
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
   const shop = session.shop;
-  const [row, settings] = await Promise.all([findOwned(shop, params.id), getSettings(shop)]);
+  // Plan read the same way as every other route (lib/plan.server.ts); failures fall back to Starter.
+  const [row, settings, plan] = await Promise.all([findOwned(shop, params.id), getSettings(shop), getPlan(billing)]);
   if (!row) notFound();
 
   let product: EditableProduct;
@@ -267,7 +273,15 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 
   const rules: PricingRulesView = rulesFrom(settings);
   const defaultStatus: ProductStatusDefault = settings.defaultProductStatus === "ACTIVE" ? "ACTIVE" : "DRAFT";
-  return { product, rules, defaultStatus, adminUrl: adminUrlFor(row.shopifyProductId) };
+  return {
+    product,
+    rules,
+    defaultStatus,
+    adminUrl: adminUrlFor(row.shopifyProductId),
+    aiLocked: !plan.features.aiCopy,
+    upgradeHref: UPGRADE_HREF,
+    shipToCountry: settings.shipToCountry || "US",
+  };
 };
 
 // ---------------------------------------------------------------------------
@@ -385,7 +399,7 @@ function draftForm(intent: Intent, draft?: EditorDraft, status?: ProductStatusDe
 }
 
 export default function ProductEditorRoute() {
-  const { product, rules, defaultStatus, adminUrl } = useLoaderData<typeof loader>();
+  const { product, rules, defaultStatus, adminUrl, aiLocked, upgradeHref, shipToCountry } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<EditorActionData>({ key: `editor-${product.id}` });
   const shopify = useAppBridge();
 
@@ -419,6 +433,9 @@ export default function ProductEditorRoute() {
       fieldErrors={fieldErrors}
       adminUrl={pushedUrl}
       backHref="/app/import"
+      aiLocked={aiLocked}
+      upgradeHref={upgradeHref}
+      shipToCountry={shipToCountry}
       onSave={(draft) => fetcher.submit(draftForm("save", draft), { method: "post" })}
       onReprice={(draft) => fetcher.submit(draftForm("reprice", draft), { method: "post" })}
       onPush={(draft, status) => fetcher.submit(draftForm("push", draft, status), { method: "post" })}

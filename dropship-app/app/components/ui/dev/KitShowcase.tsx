@@ -24,9 +24,9 @@ import {
 } from "..";
 
 const ITEMS = [
-  { id: "a", title: "Minimalist Ceramic Pour-Over Mug", src: "/art/mock/mug.svg", source: "aliexpress" },
-  { id: "b", title: "Adjustable LED Desk Lamp", src: "/art/mock/lamp.svg", source: "alibaba" },
-  { id: "c", title: "Wireless Earbuds, 32h Playtime", src: "/art/mock/earbuds.svg", source: "temu" },
+  { id: "a", title: "Minimalist Ceramic Pour-Over Mug", src: "/mock/mug.svg", source: "aliexpress" },
+  { id: "b", title: "Adjustable LED Desk Lamp", src: "/mock/lamp.svg", source: "alibaba" },
+  { id: "c", title: "Wireless Earbuds, 32h Playtime", src: "/mock/earbuds.svg", source: "temu" },
   { id: "d", title: "Cloud Knit Everyday Sneaker", src: "https://invalid.example/missing.jpg", source: "other" },
 ];
 

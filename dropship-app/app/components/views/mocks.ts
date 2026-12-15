@@ -24,7 +24,8 @@ function ago(minutes: number): string {
 const HOUR = 60;
 const DAY = 24 * HOUR;
 
-const img = (name: string) => `/art/mock/${name}.svg`;
+// Studio-style product renders live in public/mock (800x800 SVG, neutral backdrop).
+const img = (name: string) => `/mock/${name}.svg`;
 
 export const mockShop = "northwind-goods.myshopify.com";
 
@@ -103,7 +104,7 @@ export const mockImportList: ImportListItem[] = [
     sourceId: "1005005519203846",
     sourceUrl: "https://www.aliexpress.com/item/1005005519203846.html",
     title: "Water-Resistant Rolltop Laptop Backpack 20L, Recycled Canvas",
-    image: img("backpack"),
+    image: img("backpack-sage"),
     imageCount: 11,
     variantCount: 4,
     currency: "USD",
@@ -199,9 +200,9 @@ export const mockImportList: ImportListItem[] = [
 // ---------------------------------------------------------------------------
 
 const colors = [
-  { name: "Sage", skuAttr: "14:1052#Sage", image: img("backpack") },
-  { name: "Clay", skuAttr: "14:771#Clay", image: img("sneaker") },
-  { name: "Charcoal", skuAttr: "14:193#Charcoal", image: img("watch") },
+  { name: "Sage", skuAttr: "14:1052#Sage", image: img("backpack-sage") },
+  { name: "Sand", skuAttr: "14:771#Sand", image: img("backpack-sand") },
+  { name: "Charcoal", skuAttr: "14:193#Charcoal", image: img("backpack-charcoal") },
 ];
 const sizes = [
   { name: "15\"", skuAttr: "200000639:200003528", extra: 0 },
@@ -223,10 +224,10 @@ function editorVariants(): ImportVariant[] {
         cost,
         price,
         compareAtPrice: Math.floor(price * mockPricingRules.compareAtMultiplier) + 0.99,
-        stock: c.name === "Clay" && s.name === "17\"" ? 0 : 140 + n * 37,
+        stock: c.name === "Sand" && s.name === "17\"" ? 0 : 140 + n * 37,
         image: c.image,
         sku: `NW-RTB-${c.name.slice(0, 3).toUpperCase()}-${s.name.replace(/\D/g, "")}`,
-        enabled: !(c.name === "Clay" && s.name === "17\""),
+        enabled: !(c.name === "Sand" && s.name === "17\""),
       });
     }
   }
@@ -247,7 +248,7 @@ export const mockEditorProduct: EditableProduct = {
   productType: "Backpacks",
   tags: ["travel", "commuter", "recycled"],
   currency: "USD",
-  images: [img("backpack"), img("sneaker"), img("watch"), img("bottle"), img("phonecase")],
+  images: [img("backpack-sage"), img("backpack-sage-side"), img("backpack-sand"), img("backpack-charcoal")],
   options: [
     { name: "Color", values: colors.map((c) => c.name) },
     { name: "Size", values: sizes.map((s) => s.name) },
@@ -309,7 +310,7 @@ export const mockPushedProducts: PushedProduct[] = [
     id: "clx8k2a1f0012df7qh6w2v9jj",
     source: "temu",
     sourceUrl: "https://www.temu.com/magsafe-phone-case-g-601099412207731.html",
-    title: "Soft-Touch MagSafe Phone Case, Terracotta",
+    title: "Soft-Touch MagSafe Phone Case, Sage",
     image: img("phonecase"),
     variantCount: 9,
     currency: "USD",
@@ -342,6 +343,44 @@ export const mockPushedProducts: PushedProduct[] = [
     lastSyncedAt: null,
     costChanged: false,
     updatedAt: ago(12 * DAY),
+  },
+  {
+    id: "clx8k2a1f0015df7qh3n8w5oo",
+    source: "alibaba",
+    sourceUrl: "https://www.alibaba.com/product-detail/Washed-Linen-Overshirt_1601284417052.html",
+    title: "Washed Linen Overshirt, Oat",
+    image: img("overshirt"),
+    variantCount: 5,
+    currency: "USD",
+    costMin: 14.8,
+    priceMin: 38.99,
+    priceMax: 38.99,
+    shopifyProductId: "gid://shopify/Product/8841204121661",
+    shopifyAdminUrl: `${adminBase}/8841204121661`,
+    shopifyStatus: "ACTIVE",
+    totalStock: 260,
+    lastSyncedAt: ago(4 * HOUR),
+    costChanged: false,
+    updatedAt: ago(4 * HOUR),
+  },
+  {
+    id: "clx8k2a1f0016df7qb7r2y1pp",
+    source: "aliexpress",
+    sourceUrl: "https://www.aliexpress.com/item/1005006655210938.html",
+    title: "Matte Stoneware Dinner Set, 12 Pieces, Slate",
+    image: img("stoneware"),
+    variantCount: 2,
+    currency: "USD",
+    costMin: 27.5,
+    priceMin: 69.99,
+    priceMax: 74.99,
+    shopifyProductId: "gid://shopify/Product/8841204154429",
+    shopifyAdminUrl: `${adminBase}/8841204154429`,
+    shopifyStatus: "ACTIVE",
+    totalStock: 84,
+    lastSyncedAt: ago(2 * DAY),
+    costChanged: false,
+    updatedAt: ago(2 * DAY),
   },
   {
     id: "clx8k2a1f0014df7qs9k4m2gg",
@@ -440,7 +479,7 @@ export const mockOrders: SupplierOrderView[] = [
       {
         shopifyLineItemId: "gid://shopify/LineItem/15234081376317",
         title: "Soft-Touch MagSafe Phone Case",
-        variantTitle: "Terracotta / iPhone 16 Pro",
+        variantTitle: "Sage / iPhone 16 Pro",
         quantity: 1,
         source: "temu",
         sourceUrl: "https://www.temu.com/magsafe-phone-case-g-601099412207731.html",
@@ -628,7 +667,7 @@ export const mockSettings: SettingsData = {
     connected: true,
     account: "northwind.sourcing@outlook.com",
     expiresAt: new Date(MOCK_NOW.getTime() + 21 * DAY * 60_000).toISOString(),
-    connectUrl: "/auth/aliexpress",
+    connectUrl: "/app/aliexpress/connect",
   },
   extensionToken: "dfx_7Qm4rT9vKp2LxW8sNc3hYb6E",
   extensionEndpoint: "https://dropflow.app/api/extension/import",
@@ -637,7 +676,7 @@ export const mockSettings: SettingsData = {
 
 export const mockSettingsDisconnected: SettingsData = {
   ...mockSettings,
-  aliexpress: { connected: false, account: null, expiresAt: null, connectUrl: "/auth/aliexpress" },
+  aliexpress: { connected: false, account: null, expiresAt: null, connectUrl: "/app/aliexpress/connect" },
 };
 
 // ---------------------------------------------------------------------------

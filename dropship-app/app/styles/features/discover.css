@@ -9,26 +9,6 @@
   overflow: hidden;
   margin-bottom: var(--df-space-5, 20px);
 }
-.df-discover-hero::before {
-  content: "";
-  position: absolute;
-  inset: -40% -10% auto auto;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--df-accent-soft-2), transparent 70%);
-  pointer-events: none;
-}
-.df-discover-hero::after {
-  content: "";
-  position: absolute;
-  inset: auto auto -55% -8%;
-  width: 380px;
-  height: 380px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--df-indigo-soft), transparent 70%);
-  pointer-events: none;
-}
 .df-discover-hero > * {
   position: relative;
   z-index: 1;
@@ -40,16 +20,18 @@
   gap: var(--df-space-3, 12px);
   padding: 6px 6px 6px 16px;
   border-radius: var(--df-radius-pill, 999px);
-  background: var(--df-canvas-raised, #fbf9f5);
-  border: 1px solid var(--df-hairline-strong);
-  box-shadow: var(--df-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: var(--df-canvas-sunken);
+  /* the grey well alone is 1.1:1 against the white card; the ink-4 edge gives the field a 3:1 boundary */
+  border: 1px solid var(--df-ink-4);
+  box-shadow: none;
   transition:
     border-color var(--df-dur-fast, 0.15s) var(--df-ease-out, ease-out),
     box-shadow var(--df-dur-fast, 0.15s) var(--df-ease-out, ease-out);
 }
 .df-discover-search:focus-within {
   border-color: var(--df-accent);
-  box-shadow: var(--df-shadow-2), 0 0 0 4px var(--df-accent-soft);
+  background: var(--df-canvas-raised);
+  box-shadow: 0 0 0 4px var(--df-focus-halo);
 }
 .df-discover-search__icon {
   display: inline-flex;
@@ -90,10 +72,10 @@
   align-items: center;
   height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--df-hairline);
-  border-radius: var(--df-radius-pill, 999px);
-  background: var(--df-glass, rgba(255, 255, 255, 0.62));
-  color: var(--df-ink-2);
+  border: 0;
+  border-radius: var(--df-radius-pill, 980px);
+  background: var(--df-fill-active);
+  color: var(--df-ink-strong-2);
   font: inherit;
   font-size: var(--df-text-13, 13px);
   font-weight: 500;
@@ -106,11 +88,11 @@
 }
 .df-discover-chip:hover {
   color: var(--df-ink);
-  background: var(--df-fill-hover);
+  background: var(--df-fill-quaternary);
 }
 .df-discover-chip:focus-visible {
   outline: none;
-  box-shadow: var(--df-focus-ring, 0 0 0 3px var(--df-accent-soft-2));
+  box-shadow: var(--df-focus-ring);
 }
 .df-discover-chip--active,
 .df-discover-chip--active:hover {
@@ -123,8 +105,7 @@
   inset: -1px;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent));
-  box-shadow: var(--df-shadow-accent, 0 6px 16px -6px rgba(217, 119, 87, 0.6));
+  background: var(--df-ink); /* selected filter: ink pill, not blue (blue is for actions) */
 }
 .df-discover-chip__label {
   display: inline-flex;
@@ -150,11 +131,9 @@
   display: inline-flex;
   padding: 3px;
   gap: 2px;
-  border-radius: var(--df-radius-pill, 999px);
-  background: var(--df-glass, rgba(255, 255, 255, 0.62));
-  border: 1px solid var(--df-hairline);
-  backdrop-filter: saturate(180%) blur(var(--df-glass-blur, 24px));
-  -webkit-backdrop-filter: saturate(180%) blur(var(--df-glass-blur, 24px));
+  border-radius: var(--df-radius-pill, 980px);
+  background: var(--df-fill-active);
+  border: 0;
 }
 .df-discover-sort__opt {
   position: relative;
@@ -176,7 +155,7 @@
 }
 .df-discover-sort__opt:focus-visible {
   outline: none;
-  box-shadow: var(--df-focus-ring, 0 0 0 3px var(--df-accent-soft-2));
+  box-shadow: var(--df-focus-ring);
 }
 .df-discover-sort__opt--active {
   color: var(--df-ink);
@@ -186,8 +165,8 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--df-canvas-raised, #fff);
-  box-shadow: var(--df-shadow-1);
+  background: var(--df-canvas-raised);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .df-discover-price {
@@ -202,13 +181,13 @@
   height: 34px;
   padding: 0 10px;
   border-radius: var(--df-radius-control, 10px);
-  border: 1px solid var(--df-hairline-strong);
-  background: var(--df-canvas-raised, #fbf9f5);
+  border: 1px solid var(--df-ink-4); /* field boundary 3:1 (WCAG 1.4.11) */
+  background: var(--df-canvas-raised);
   transition: border-color var(--df-dur-fast, 0.15s), box-shadow var(--df-dur-fast, 0.15s);
 }
 .df-discover-price__field:focus-within {
   border-color: var(--df-accent);
-  box-shadow: 0 0 0 3px var(--df-accent-soft);
+  box-shadow: 0 0 0 3px var(--df-focus-halo);
 }
 .df-discover-price__prefix {
   font-size: var(--df-text-12, 12px);
@@ -269,19 +248,17 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: var(--df-radius-card, 16px);
-  background: var(--df-glass-strong, rgba(255, 255, 255, 0.78));
-  border: 1px solid var(--df-glass-border, var(--df-hairline));
-  box-shadow: var(--df-shadow-1), inset 0 1px 0 var(--df-glass-highlight, rgba(255, 255, 255, 0.7));
-  backdrop-filter: saturate(180%) blur(var(--df-glass-blur, 24px));
-  -webkit-backdrop-filter: saturate(180%) blur(var(--df-glass-blur, 24px));
+  border-radius: var(--df-radius-card, 18px);
+  background: var(--df-canvas-raised);
+  border: 1px solid transparent;
+  box-shadow: var(--df-shadow-2);
   overflow: hidden;
   transition:
     box-shadow var(--df-dur, 0.25s) var(--df-ease-out, ease-out),
     border-color var(--df-dur, 0.25s) var(--df-ease-out, ease-out);
 }
 .df-discover-card:hover {
-  box-shadow: var(--df-shadow-3), inset 0 1px 0 var(--df-glass-highlight, rgba(255, 255, 255, 0.7));
+  box-shadow: var(--df-shadow-3);
 }
 .df-discover-card--added {
   border-color: color-mix(in srgb, var(--df-success) 35%, transparent);
@@ -301,8 +278,7 @@
   margin: 8px 8px 0;
   border-radius: 12px;
   overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 30% 20%, var(--df-canvas-raised), var(--df-canvas-sunken));
+  background: var(--df-canvas-sunken);
 }
 .df-discover-card__media img {
   width: 100%;
@@ -314,7 +290,7 @@
 }
 .df-discover-card:hover .df-discover-card__media img,
 .df-discover-card__media:focus-visible img {
-  transform: scale(1.08);
+  transform: scale(1.04);
 }
 .df-discover-card__media:focus-visible {
   outline: none;
@@ -337,11 +313,10 @@
   left: 10px;
   padding: 3px 8px;
   border-radius: var(--df-radius-pill, 999px);
-  background: var(--df-accent);
-  color: #fff;
+  background: var(--df-ink);
+  color: var(--df-ink-inverse);
   font-size: var(--df-text-12, 12px);
   font-weight: 600;
-  box-shadow: 0 4px 12px -4px rgba(217, 119, 87, 0.7);
 }
 .df-discover-card__open {
   position: absolute;
@@ -353,7 +328,7 @@
   place-items: center;
   border-radius: 50%;
   color: var(--df-ink);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--df-bar);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--df-shadow-1);
@@ -470,7 +445,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   overflow: hidden;
-  color: #e2a13b;
+  color: var(--df-ink-strong-2); /* neutral stars, App Store style */
 }
 .df-discover-stars__value {
   font-weight: 600;
@@ -485,10 +460,10 @@
   height: 36px;
   width: 100%;
   border: 1px solid transparent;
-  border-radius: var(--df-radius-control, 10px);
+  border-radius: var(--df-radius-pill, 980px);
   font: inherit;
   font-size: var(--df-text-13, 13px);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   overflow: hidden;
   transition:
@@ -499,19 +474,20 @@
 }
 .df-discover-add:focus-visible {
   outline: none;
-  box-shadow: var(--df-focus-ring, 0 0 0 3px var(--df-accent-soft-2));
+  box-shadow: var(--df-focus-ring);
 }
+/* Per-card action is a neutral pill: a grid of filled blue buttons would break
+   the one-primary-per-view rule (the search button is this view's primary). */
 .df-discover-add--idle {
-  color: #fff;
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 14px -8px rgba(217, 119, 87, 0.9);
+  color: var(--df-ink);
+  background: var(--df-fill-active);
 }
 .df-discover-add--idle:hover {
-  background: linear-gradient(180deg, var(--df-accent), var(--df-accent-hover));
+  background: var(--df-fill-quaternary);
 }
 .df-discover-add--adding {
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
+  color: var(--df-ink-strong-2); /* grey text on a fill: ink-2 drops to ~4.3:1 on #F5F5F7 */
+  background: var(--df-fill);
   cursor: progress;
 }
 .df-discover-add--added {
@@ -542,7 +518,7 @@
   height: 18px;
   border-radius: 50%;
   background: var(--df-success);
-  color: #fff;
+  color: var(--df-on-success);
 }
 .df-discover-add__check .df-icon {
   width: 11px;
@@ -614,16 +590,15 @@
   align-items: center;
   gap: var(--df-space-8, 32px);
   overflow: hidden;
-  border-radius: var(--df-radius-hero, 24px);
+  border-radius: var(--df-radius-hero, 28px);
 }
-.df-discover-locked::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(60% 80% at 15% 30%, var(--df-accent-soft-2), transparent 70%),
-    radial-gradient(50% 70% at 90% 100%, var(--df-indigo-soft), transparent 70%);
-  pointer-events: none;
+.df-discover-locked__art {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: var(--df-space-6, 24px);
+  border-radius: var(--df-radius-card, 18px);
+  background: var(--df-canvas-sunken);
 }
 .df-discover-locked > * {
   position: relative;
@@ -648,7 +623,7 @@
   margin: var(--df-space-5, 20px) 0;
   display: grid;
   gap: 10px;
-  font-size: var(--df-text-13, 13px);
+  font-size: var(--df-text-15, 15px);
   color: var(--df-ink);
 }
 .df-discover-locked__points li {
@@ -659,7 +634,7 @@
 .df-discover-locked__points .df-icon {
   width: 16px;
   height: 16px;
-  color: var(--df-accent);
+  color: var(--df-ink-2);
   flex: none;
 }
 .df-discover-locked__actions {
@@ -671,7 +646,7 @@
 /* Responsive -------------------------------------------------------------------- */
 @media (max-width: 720px) {
   .df-discover-locked {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--df-space-4, 16px);
   }
   .df-discover-locked__art .df-discover-art {
@@ -682,11 +657,21 @@
     align-items: stretch;
   }
   .df-discover-sort {
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 18px;
+  }
+  .df-discover-sort__opt {
+    padding: 0 8px;
+    border-radius: 15px;
   }
   .df-discover-price {
     flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
   }
   .df-discover-price__error {
     text-align: left;
@@ -708,14 +693,8 @@
 
 /* Dark mode ----------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
-  .df-discover-card__open {
-    background: rgba(38, 36, 33, 0.72);
-  }
-  .df-discover-search {
-    box-shadow: var(--df-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .df-discover-art rect[stroke] {
-    stroke: rgba(255, 255, 255, 0.08);
+  .df-discover-card {
+    border-color: var(--df-hairline);
   }
 }
 

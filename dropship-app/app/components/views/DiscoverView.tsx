@@ -10,6 +10,7 @@ import {
   Skeleton,
 } from "../ui";
 import { sellingPrice, type PricingRules } from "../../lib/pricing";
+import "../../styles/features/discover.css";
 
 // Plain shapes so the view stays pure (mirrors aliexpress-discover.server.ts).
 export interface DiscoverItem {
@@ -289,6 +290,7 @@ function DiscoverBody({
       <AnimatePresence>
         {priceError && (
           <motion.p
+            key="price-error"
             className="df-discover-price__error"
             role="alert"
             initial={{ opacity: 0, y: -4 }}
@@ -481,7 +483,7 @@ function ProductCard({
       layout={!reduce}
       className={`df-discover-card${status === "added" ? " df-discover-card--added" : ""}`}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: "blur(4px)" }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       exit={{ opacity: 0 }}
       transition={{ ...GENTLE, delay: reduce ? 0 : index * 0.04 }}
       whileHover={reduce ? undefined : { y: -2 }}
@@ -585,7 +587,7 @@ function AddButton({ status, onClick }: { status: AddStatus; onClick: () => void
           key={status}
           className="df-discover-add__inner"
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.9 }}
-          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.9 }}
           transition={SPRING}
         >
@@ -780,16 +782,18 @@ function LockedState({ reason }: { reason: "app-not-configured" | "not-connected
   );
 }
 
-/** Small composed illustration: product tiles orbiting a lens. */
+/**
+ * Small composed illustration: product tiles around a lens (or a lock).
+ * Neutral-first per DESIGN.md: white tiles, grey fills, ink glyph. Static, no
+ * floating loops; it reads correctly in light and dark through the tokens.
+ */
 function DiscoverArt({ variant }: { variant: "locked" | "empty" }) {
-  const reduce = useReducedMotion();
-  const float = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          animate: { y: [0, -6, 0] },
-          transition: { duration: 6, delay, repeat: Infinity, ease: "easeInOut" as const },
-        };
+  const tiles = [
+    { x: 28, y: 52, c: "var(--df-fill-quaternary)" },
+    { x: 176, y: 40, c: "var(--df-hairline-strong)" },
+    { x: 182, y: 112, c: "var(--df-fill-quaternary)" },
+    { x: 40, y: 120, c: "var(--df-hairline-strong)" },
+  ];
   return (
     <svg
       className={`df-discover-art df-discover-art--${variant}`}
@@ -797,66 +801,41 @@ function DiscoverArt({ variant }: { variant: "locked" | "empty" }) {
       role="presentation"
       aria-hidden
     >
-      <defs>
-        <radialGradient id={`dfd-glow-${variant}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="var(--df-accent, #D97757)" stopOpacity=".35" />
-          <stop offset="1" stopColor="var(--df-accent, #D97757)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`dfd-tile-${variant}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".95" />
-          <stop offset="1" stopColor="#fff" stopOpacity=".6" />
-        </linearGradient>
-      </defs>
-      <circle cx="120" cy="92" r="84" fill={`url(#dfd-glow-${variant})`} />
       <ellipse
         cx="120"
         cy="92"
         rx="96"
         ry="38"
         fill="none"
-        stroke="var(--df-indigo, #3B3F8F)"
-        strokeOpacity=".18"
+        stroke="var(--df-hairline-strong)"
         strokeDasharray="2 5"
       />
-      <ellipse
-        cx="120"
-        cy="92"
-        rx="62"
-        ry="24"
-        fill="none"
-        stroke="var(--df-accent, #D97757)"
-        strokeOpacity=".3"
-      />
-      {[
-        { x: 28, y: 52, c: "var(--df-peach, #F4C7A8)", d: 0 },
-        { x: 176, y: 40, c: "var(--df-sand, #E9DCC4)", d: 1.2 },
-        { x: 182, y: 112, c: "var(--df-indigo-soft, #C9CBEA)", d: 2.4 },
-        { x: 40, y: 120, c: "var(--df-accent-soft, #F6D9CC)", d: 3.1 },
-      ].map((t, i) => (
-        <motion.g key={i} {...float(t.d)}>
+      <ellipse cx="120" cy="92" rx="62" ry="24" fill="none" stroke="var(--df-hairline-strong)" />
+      {tiles.map((t, i) => (
+        <g key={i}>
           <rect
             x={t.x}
             y={t.y}
             width="34"
             height="34"
             rx="9"
-            fill={`url(#dfd-tile-${variant})`}
-            stroke="rgba(31,30,27,.08)"
+            fill="var(--df-canvas-raised)"
+            stroke="var(--df-hairline)"
           />
           <rect x={t.x + 7} y={t.y + 7} width="20" height="14" rx="4" fill={t.c} />
-          <rect x={t.x + 7} y={t.y + 25} width="12" height="3" rx="1.5" fill="rgba(31,30,27,.18)" />
-        </motion.g>
+          <rect x={t.x + 7} y={t.y + 25} width="12" height="3" rx="1.5" fill="var(--df-ink-4)" fillOpacity=".5" />
+        </g>
       ))}
       <g transform="translate(96 66)">
-        <circle cx="22" cy="22" r="22" fill="#fff" fillOpacity=".9" stroke="rgba(31,30,27,.1)" />
+        <circle cx="22" cy="22" r="22" fill="var(--df-canvas-raised)" stroke="var(--df-hairline-strong)" />
         {variant === "locked" ? (
-          <g fill="none" stroke="var(--df-accent, #D97757)" strokeWidth="2" strokeLinecap="round">
+          <g fill="none" stroke="var(--df-ink)" strokeWidth="2" strokeLinecap="round">
             <rect x="13" y="20" width="18" height="14" rx="3.5" />
             <path d="M16.5 20v-3.5a5.5 5.5 0 0 1 11 0V20" />
-            <circle cx="22" cy="27" r="1.4" fill="var(--df-accent, #D97757)" stroke="none" />
+            <circle cx="22" cy="27" r="1.4" fill="var(--df-ink)" stroke="none" />
           </g>
         ) : (
-          <g fill="none" stroke="var(--df-accent, #D97757)" strokeWidth="2" strokeLinecap="round">
+          <g fill="none" stroke="var(--df-ink)" strokeWidth="2" strokeLinecap="round">
             <circle cx="20" cy="20" r="8" />
             <path d="M26 26l6 6" />
           </g>
@@ -867,3 +846,57 @@ function DiscoverArt({ variant }: { variant: "locked" | "empty" }) {
 }
 
 export default DiscoverView;
+
+// ---------------------------------------------------------------------------
+// Preview data for /preview/Discover (dev only). Illustrative catalogue rows.
+// ---------------------------------------------------------------------------
+
+const noop = () => {};
+const previewItem = (
+  productId: string,
+  title: string,
+  image: string,
+  price: number,
+  originalPrice: number | null,
+  orders: number,
+  rating: number | null,
+): DiscoverItem => ({
+  productId,
+  title,
+  image: `/mock/${image}.svg`,
+  price,
+  originalPrice,
+  currency: "USD",
+  orders,
+  rating,
+  url: `https://www.aliexpress.com/item/${productId}.html`,
+});
+
+export const previewProps: DiscoverViewProps = {
+  locked: null,
+  rules: { priceMultiplier: 2.4, priceFixedAdd: 1.5, compareAtMultiplier: 1.35, roundToCents: 99 },
+  currency: "USD",
+  shipToCountry: "US",
+  query: { q: "Home decor", sort: "orders,desc", minPrice: null, maxPrice: null, page: 1 },
+  items: [
+    previewItem("1005006100000001", "Ceramic Pour-Over Mug, 350 ml", "mug", 6.4, 9.1, 4210, 4.8),
+    previewItem("1005006100000002", "Minimal Arc Desk Lamp, Warm LED", "lamp", 18.9, null, 2380, 4.7),
+    previewItem("1005006100000003", "Self-Watering Planter, Matte", "planter", 7.2, 10.5, 1960, 4.6),
+    previewItem("1005006100000004", "Insulated Steel Bottle, 750 ml", "bottle", 5.8, null, 5120, 4.9),
+    previewItem("1005006100000005", "Matte Stoneware Dinner Set, 12 Pieces", "stoneware", 32.5, 41.0, 640, 4.7),
+    previewItem("1005006100000006", "Washed Linen Overshirt", "overshirt", 14.6, null, 1180, 4.5),
+    previewItem("1005006100000007", "Wireless Earbuds with Case", "earbuds", 11.3, 16.9, 8740, 4.6),
+    previewItem("1005006100000008", "Rolltop Laptop Backpack 20L", "backpack-sage", 21.4, null, 2210, 4.8),
+    previewItem("1005006100000009", "Knit Everyday Sneaker", "sneaker", 16.2, 22.0, 3050, 4.5),
+    previewItem("1005006100000010", "Smart Fitness Watch, 42 mm", "watch", 19.8, null, 6420, 4.6),
+  ],
+  total: 1240,
+  hasMore: true,
+  error: null,
+  loading: null,
+  addStatus: { "1005006100000004": "added" },
+  onSearch: noop,
+  onLoadMore: noop,
+  onRetry: noop,
+  onAdd: noop,
+};

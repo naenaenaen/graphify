@@ -473,7 +473,7 @@ export function SettingsView({
             key={notice.title}
             className="df-settings__notice-wrap"
             initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -6 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto", y: 0 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -6 }}
             transition={gentleSpring}
           >
@@ -715,7 +715,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={`settings-${id}`} className="df-settings__section" aria-labelledby={`settings-${id}-title`}>
+    <section id={id} className="df-settings__section" aria-labelledby={`settings-${id}-title`}>
       <div className="df-settings__section-intro">
         <h2 id={`settings-${id}-title`} className="df-h4">
           {title}
@@ -795,9 +795,10 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
     <AnimatePresence initial={false}>
       {open ? (
         <motion.div
+          key="reveal"
           className="df-settings__reveal"
           initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-          animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+          animate={{ opacity: 1, height: "auto" }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
           transition={spring}
         >
@@ -835,7 +836,7 @@ function PricingPreview({
         <span className="df-eyebrow">Live preview</span>
         <AnimatePresence initial={false}>
           {!draftValid ? (
-            <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.span key="saved-rules" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <Badge tone="warning">Using saved rules</Badge>
             </motion.span>
           ) : null}
@@ -1141,7 +1142,7 @@ function ExtensionCard({
                   key={`${revealed}-${token}`}
                   className="df-truncate"
                   initial={reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
-                  animate={reduced ? { opacity: 1 } : { opacity: 1, filter: "blur(0px)" }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
                   transition={{ duration: 0.18 }}
                 >
@@ -1215,9 +1216,10 @@ function ExtensionCard({
             <li>
               <span className="df-settings__step-n">3</span>
               <div>
-                <strong>Send products from any supplier page</strong>
+                <strong>Click Import to DropFlow on a product page</strong>
                 <span className="df-muted">
-                  On an AliExpress, Alibaba or Temu product, click Import to DropFlow. It appears in Import within seconds.
+                  On any AliExpress, Alibaba or Temu product, click the <b>Import to DropFlow</b> button. The product
+                  lands in your Import list, ready to edit and push to Shopify.
                 </span>
               </div>
             </li>
@@ -1292,7 +1294,7 @@ function Confirm({
     <motion.div
       className="df-settings__confirm-wrap"
       initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-      animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+      animate={{ opacity: 1, height: "auto" }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
       transition={spring}
     >
@@ -1351,11 +1353,12 @@ function SaveBar({
     <AnimatePresence>
       {visible ? (
         <motion.div
+          key="savebar"
           className="df-settings__savebar"
           role="region"
           aria-label="Unsaved changes"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.96 }}
-          animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.96 }}
           transition={gentleSpring}
         >

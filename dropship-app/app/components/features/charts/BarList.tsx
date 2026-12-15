@@ -101,7 +101,7 @@ export function BarList({ items, formatValue, ariaLabel, negativeWord = "loss" }
                   className={neg ? "df-bar-list__bar is-negative" : "df-bar-list__bar"}
                   style={{ transformOrigin: `${zero}px ${yTop + BAR / 2}px`, transformBox: "view-box" }}
                   initial={reduce ? { opacity: 0 } : { scaleX: 0, opacity: 1 }}
-                  animate={reduce ? { opacity: 1 } : { scaleX: 1, opacity: 1 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
                   transition={
                     reduce ? { duration: 0.2 } : { type: "spring", stiffness: 220, damping: 28, delay: i * 0.05 }
                   }

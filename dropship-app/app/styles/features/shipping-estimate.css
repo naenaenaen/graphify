@@ -8,20 +8,9 @@
   isolation: isolate;
 }
 
-/* Soft indigo + peach bloom, low in the corner, so the panel reads as its own surface. */
+/* Decorative bloom retired (DESIGN.md: no decorative glows in the app). */
 .df-ship__glow {
-  position: absolute;
-  inset: auto -18% -45% auto;
-  width: 380px;
-  height: 380px;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, var(--df-indigo-soft), transparent 72%),
-    radial-gradient(closest-side at 70% 30%, var(--df-accent-soft), transparent 75%);
-  filter: blur(28px);
-  opacity: 0.85;
-  pointer-events: none;
-  z-index: -1;
+  display: none;
 }
 
 .df-ship__head {
@@ -38,9 +27,8 @@
   width: 36px;
   height: 36px;
   border-radius: var(--df-radius-control);
-  color: var(--df-accent);
-  background: var(--df-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--df-hairline);
+  color: var(--df-ink-strong-2);
+  background: var(--df-fill-active);
 }
 
 .df-ship__titles {
@@ -161,7 +149,7 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px var(--df-hairline-strong);
+  box-shadow: inset 0 0 0 1.5px var(--df-ink-4); /* unselected radio ring at 3:1 */
   transition: box-shadow var(--df-dur-fast) var(--df-ease);
 }
 
@@ -256,7 +244,7 @@
 }
 
 .df-ship__notice--quiet {
-  color: var(--df-ink-2);
+  color: var(--df-ink-strong-2); /* grey text on a fill: ink-2 drops to ~4.3:1 on #F5F5F7 */
   background: var(--df-fill);
   box-shadow: inset 0 0 0 1px var(--df-hairline);
 }
@@ -322,15 +310,15 @@
 }
 
 .df-ship__bar-seg--cost {
-  background: var(--df-ink-3);
+  background: var(--df-hairline-strong);
 }
 
 .df-ship__bar-seg--ship {
-  background: var(--df-indigo);
+  background: var(--df-ink-4);
 }
 
 .df-ship__bar-seg--profit {
-  background: var(--df-accent);
+  background: var(--df-ink);
 }
 
 .df-ship__legend {
@@ -355,9 +343,9 @@
   border-radius: 999px;
 }
 
-.df-ship__swatch--cost { background: var(--df-ink-3); }
-.df-ship__swatch--ship { background: var(--df-indigo); }
-.df-ship__swatch--profit { background: var(--df-accent); }
+.df-ship__swatch--cost { background: var(--df-hairline-strong); }
+.df-ship__swatch--ship { background: var(--df-ink-4); }
+.df-ship__swatch--profit { background: var(--df-ink); }
 
 .df-ship__figures {
   display: grid;

@@ -27,6 +27,7 @@ import {
 import { detectSource, SOURCE_LABEL } from "../../lib/sources/detect";
 import type { ImportListItem, ProductStatusDefault, SourceName } from "./types";
 import { mockImportList } from "./mocks";
+import { PLANS, type PlanDefinition } from "../../lib/billing";
 import "../../styles/features/import.css";
 
 // ---------------------------------------------------------------------------
@@ -78,6 +79,18 @@ export interface ImportViewProps {
   editHref?: (id: string) => string;
   /** Where the "Get the extension" call to action goes. */
   extensionHref?: string;
+  /**
+   * The shop has used every import its plan allows this month. Shows an
+   * upgrade card above the composer and pauses the Import button, so an
+   * import never fails silently. Editing and pushing keep working.
+   */
+  importLimitReached?: boolean;
+  /** The plan's monthly import allowance, for the limit card copy. */
+  importLimit?: number | null;
+  /** Current plan name (e.g. "Starter"), used to suggest the next plan. */
+  planName?: string;
+  /** Where "Upgrade" goes. Defaults to /app/billing. */
+  upgradeHref?: string;
 }
 
 export const MAX_LINKS = 20;
@@ -174,6 +187,10 @@ export function ImportView({
   onDismissResults,
   editHref = (id) => `/app/import/${encodeURIComponent(id)}`,
   extensionHref = "/app/settings#extension",
+  importLimitReached = false,
+  importLimit = null,
+  planName = PLANS.starter.name,
+  upgradeHref = "/app/billing",
 }: ImportViewProps) {
   const reduced = useReducedMotion() ?? false;
   const [filter, setFilter] = useState<ImportFilter>("all");
@@ -268,7 +285,22 @@ export function ImportView({
           }
         />
 
+        <AnimatePresence initial={false}>
+          {importLimitReached ? (
+            <motion.div
+              key="limit"
+              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={spring}
+            >
+              <LimitCard planName={planName} limit={importLimit} upgradeHref={upgradeHref} />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
         <Composer
+          limitReached={importLimitReached}
           busy={pendingCount > 0}
           error={importError}
           results={importResults}
@@ -297,7 +329,7 @@ export function ImportView({
                   <Button href={extensionHref} variant="primary" icon="sparkle">
                     Get the extension
                   </Button>
-                  <Button href="/app/discover" variant="ghost" iconEnd="arrow-right">
+                  <Button href="/app/discover" variant="link" iconEnd="arrow-right">
                     Browse best sellers
                   </Button>
                 </div>
@@ -394,10 +426,78 @@ export function ImportView({
 export default ImportView;
 
 // ---------------------------------------------------------------------------
+// Import limit card
+// ---------------------------------------------------------------------------
+
+function nextPlanFor(name: string): PlanDefinition | null {
+  const n = name.trim().toLowerCase();
+  const order: PlanDefinition[] = [PLANS.starter, PLANS.pro, PLANS.scale];
+  const idx = order.findIndex((p) => n === p.name.toLowerCase() || n.startsWith(`${p.name.toLowerCase()} `));
+  return order[(idx < 0 ? 0 : idx) + 1] ?? null;
+}
+
+function LimitCard({
+  planName,
+  limit,
+  upgradeHref,
+}: {
+  planName: string;
+  limit: number | null;
+  upgradeHref: string;
+}) {
+  const next = nextPlanFor(planName);
+  const allowance =
+    next && next.importsPerMonth === null
+      ? "unlimited imports"
+      : next
+        ? `${formatNumber(next.importsPerMonth ?? 0)} imports a month`
+        : null;
+
+  return (
+    <section className="df-import-limit" aria-labelledby="df-import-limit-title" role="status">
+      <span className="df-import-limit__icon" aria-hidden="true">
+        <Icon name="import" size={18} />
+      </span>
+      <div className="df-import-limit__text">
+        <h2 id="df-import-limit-title" className="df-import-limit__title">
+          {limit ? `You've used all ${formatNumber(limit)} imports this month` : "You've reached this month's import limit"}
+        </h2>
+        <p className="df-import-limit__body">
+          {allowance && next ? `${next.name} gives you ${allowance}. ` : ""}
+          Everything already in your import list can still be edited and pushed, and your allowance resets on the 1st.
+        </p>
+        {limit ? (
+          <div
+            className="df-progress df-progress--critical df-import-limit__meter"
+            role="meter"
+            aria-label="Imports used this month"
+            aria-valuemin={0}
+            aria-valuemax={limit}
+            aria-valuenow={limit}
+          >
+            <span className="df-progress__bar" style={{ width: "100%" }} />
+          </div>
+        ) : null}
+      </div>
+      {next ? (
+        <div className="df-import-limit__actions">
+          <Button href={upgradeHref} variant="primary" size="md">
+            Upgrade to {next.name}
+          </Button>
+          <span className="df-import-limit__reassure">Billed through Shopify.</span>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Composer
 // ---------------------------------------------------------------------------
 
 interface ComposerProps {
+  /** Monthly import limit reached: the Import buttons pause. */
+  limitReached?: boolean;
   busy: boolean;
   error: string | null;
   results: ImportUrlResult[] | null;
@@ -410,6 +510,7 @@ interface ComposerProps {
 }
 
 function Composer({
+  limitReached = false,
   busy,
   error,
   results,
@@ -455,13 +556,13 @@ function Composer({
   const submitSingle = (e?: FormEvent) => {
     e?.preventDefault();
     setTouched(true);
-    if (detection.kind !== "ok" || busy) return;
+    if (detection.kind !== "ok" || busy || limitReached) return;
     onImport(detection.url);
   };
 
   const submitMany = (e?: FormEvent) => {
     e?.preventDefault();
-    if (!onImportMany || bulkValid.length === 0 || overLimit || busy) return;
+    if (!onImportMany || bulkValid.length === 0 || overLimit || busy || limitReached) return;
     onImportMany(bulkValid.map((d) => d.url));
   };
 
@@ -470,7 +571,9 @@ function Composer({
   };
 
   let status: { tone: "idle" | "ok" | "warn" | "error"; text: string };
-  if (many) {
+  if (limitReached) {
+    status = { tone: "idle", text: "Imports are paused until your allowance resets or you upgrade." };
+  } else if (many) {
     if (links.length === 0) status = { tone: "idle", text: `Paste up to ${MAX_LINKS} links, one per line.` };
     else if (overLimit)
       status = { tone: "error", text: `${bulkValid.length} links. Import up to ${MAX_LINKS} at a time.` };
@@ -499,7 +602,6 @@ function Composer({
 
   return (
     <GlassCard as="section" padding="none" className="df-import-composer" aria-label="Import a product">
-      <div className="df-import-composer__glow" aria-hidden="true" />
       <div className="df-import-composer__inner">
         <div className="df-import-composer__head">
           <div className="df-stack" style={{ ["--df-gap" as string]: "6px" }}>
@@ -555,7 +657,7 @@ function Composer({
                   size="lg"
                   icon="import"
                   loading={busy}
-                  disabled={bulkValid.length === 0 || overLimit}
+                  disabled={bulkValid.length === 0 || overLimit || limitReached}
                 >
                   {bulkValid.length > 1 ? `Import ${bulkValid.length} products` : "Import product"}
                 </Button>
@@ -602,7 +704,7 @@ function Composer({
                   size="lg"
                   icon="import"
                   loading={busy}
-                  disabled={detection.kind !== "ok"}
+                  disabled={detection.kind !== "ok" || limitReached}
                 >
                   Import
                 </Button>
@@ -733,7 +835,7 @@ const CardMotion = forwardRef<
       className="df-import-grid__cell"
       layout={!reduced}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
-      animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(2px)" }}
       transition={{ ...spring, delay: reduced ? 0 : Math.min(index, 12) * 0.03, opacity: { duration: 0.2 } }}
     >
@@ -838,14 +940,16 @@ function ImportCard({
       </div>
 
       <div className="df-import-card__actions">
-        <Button href={editHref} variant="secondary" size="sm" icon="settings">
-          Edit
-        </Button>
+        {/* Neutral per-card actions: the composer's Import and the bulk bar's
+            Push are the only filled blue buttons on this page. */}
         {canPush ? (
-          <Button variant="primary" size="sm" icon="arrow-right" loading={pushing} disabled={removing} onClick={onPush}>
+          <Button variant="secondary" size="sm" icon="arrow-right" loading={pushing} disabled={removing} onClick={onPush}>
             Push
           </Button>
         ) : null}
+        <Button href={editHref} variant="ghost" size="sm" icon="settings">
+          Edit
+        </Button>
         <Button
           variant="ghost"
           size="sm"
@@ -921,7 +1025,7 @@ function BulkBar({
           role="region"
           aria-label="Bulk actions"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 96, scale: 0.96 }}
-          animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: 96, scale: 0.96 }}
           transition={gentleSpring}
         >

@@ -116,6 +116,8 @@ export interface BulkChunkResponse {
   /** Keys not attempted because the time budget ran out; send them again. */
   deferred: string[];
   error: string | null;
+  /** The plan's monthly import allowance is used up; rows not reported stay queued. */
+  limitReached?: boolean;
 }
 
 /** Import up to BULK_CHUNK_SIZE rows one after another. */

@@ -39,6 +39,9 @@ import {
   spring,
 } from "../ui";
 import { applyEnding, compareAtPrice as rulesCompareAt } from "../../lib/pricing";
+import { PLANS, minimumTierFor } from "../../lib/billing";
+import { AiRewritePanel, type AiCopyPatch } from "../features/AiRewritePanel";
+import { ShippingEstimate, type ShippingEstimateVariant } from "../features/ShippingEstimate";
 import type {
   EditableProduct,
   ImportVariant,
@@ -48,6 +51,7 @@ import type {
 } from "./types";
 import { mockEditorProduct, mockPricingRules } from "./mocks";
 import "../../styles/features/editor.css";
+import "../../styles/features/ai-copywriter.css";
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -100,6 +104,20 @@ export interface EditorViewProps {
   /** Re-apply the shop's pricing rules (the route saves the draft first). */
   onReprice?: (draft: EditorDraft) => void;
   onDelete?: () => void;
+  /**
+   * True when the shop's plan doesn't include AI product copy: the editor then
+   * shows a locked "Unlock with Pro" card instead of the AI copywriter.
+   * Leave undefined (or false) to show the copywriter.
+   */
+  aiLocked?: boolean;
+  /** Where the locked AI card sends the merchant. */
+  upgradeHref?: string;
+  /**
+   * Shop's default ship-to country (ShopSettings.shipToCountry). When set and
+   * the product is from AliExpress, the editor shows live shipping estimates.
+   * Leave undefined to hide them (e.g. in previews without a backend).
+   */
+  shipToCountry?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -278,15 +296,15 @@ function marginTone(m: number): MarginTone {
 function previewDocument(html: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><base target="_blank"><style>
 :root{color-scheme:light dark}
-body{margin:0;padding:20px 22px;font:15px/1.6 "Inter var",Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#1F1E1B;background:#FFFDF9;-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{letter-spacing:-0.018em;line-height:1.25;margin:1.2em 0 .5em}
-h1{font-size:22px}h2{font-size:19px}h3{font-size:17px}
+body{margin:0;padding:20px 22px;font:15px/1.6 "Inter var",Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#1D1D1F;background:#FFFFFF;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-weight:600;letter-spacing:-0.02em;line-height:1.25;margin:1.2em 0 .5em}
+h1{font-size:21px}h2{font-size:19px}h3{font-size:17px}
 p{margin:0 0 .9em}ul,ol{padding-left:1.3em;margin:0 0 .9em}li{margin:.25em 0}
-img{max-width:100%;height:auto;border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid rgba(31,30,27,.12);padding:6px 8px;text-align:left}
-a{color:#C4673F}
-.empty{color:#9A968C;font-style:italic}
-@media (prefers-color-scheme:dark){body{color:#F2EFE8;background:#1E1C1A}td,th{border-color:rgba(242,239,232,.14)}a{color:#E8957A}.empty{color:#8A867D}}
+img{max-width:100%;height:auto;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #D2D2D7;padding:6px 8px;text-align:left}
+a{color:#0066CC}
+.empty{color:#6E6E73;font-style:italic}
+@media (prefers-color-scheme:dark){body{color:#F5F5F7;background:#1C1C1E}td,th{border-color:#424245}a{color:#2997FF}.empty{color:#A1A1A6}}
 </style></head><body>${html.trim() ? html : '<p class="empty">No description yet. Write one on the left and it appears here.</p>'}</body></html>`;
 }
 
@@ -749,6 +767,7 @@ function VariantsCard({
       <AnimatePresence>
         {bulkError ? (
           <motion.div
+            key="bulk-error"
             className="dfe-alert"
             role="alert"
             initial={{ opacity: 0, height: 0 }}
@@ -836,7 +855,7 @@ function VariantsCard({
                               Out of stock
                             </Badge>
                           ) : typeof r.v.stock === "number" ? (
-                            <span className="df-subtle" style={{ fontSize: 11 }}>
+                            <span className="df-subtle" style={{ fontSize: "var(--df-text-12)" }}>
                               {r.v.stock.toLocaleString("en-US")} in stock
                             </span>
                           ) : null}
@@ -957,6 +976,61 @@ function OptionsCard({
             </div>
           </div>
         ))}
+      </div>
+    </GlassCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// AI copy, locked (shown instead of the copywriter on plans without it)
+// ---------------------------------------------------------------------------
+
+function AiLockedCard({ href }: { href: string }) {
+  const tier = PLANS[minimumTierFor("aiCopy")];
+  const price = tier.monthlyPrice > 0 ? `${formatMoney(tier.monthlyPrice, "USD")} a month` : null;
+  return (
+    <GlassCard padding="lg" as="section" aria-labelledby="dfe-ai-locked-title">
+      <div className="df-row" style={{ ["--df-gap" as string]: "var(--df-space-4)", alignItems: "flex-start", flexWrap: "wrap" }}>
+        <span
+          aria-hidden="true"
+          style={{
+            display: "grid",
+            placeItems: "center",
+            flex: "none",
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            background: "var(--df-fill)",
+            color: "var(--df-ink)",
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="8.5" width="12" height="8.5" rx="2.2" />
+            <path d="M6.75 8.5V6.25a3.25 3.25 0 0 1 6.5 0V8.5" />
+          </svg>
+        </span>
+        <div className="df-stack" style={{ ["--df-gap" as string]: "6px", flex: "1 1 260px", minWidth: 0 }}>
+          <div className="df-row" style={{ ["--df-gap" as string]: "8px" }}>
+            <h2 id="dfe-ai-locked-title" className="dfe-section-head__title" style={{ margin: 0 }}>
+              AI copywriter
+            </h2>
+            <Badge tone="accent">{tier.name}</Badge>
+          </div>
+          <p className="df-muted" style={{ margin: 0, fontSize: "var(--df-text-15)", lineHeight: 1.47 }}>
+            Rewrite supplier titles and descriptions into clean, honest copy, or translate them, in one click. You review every change
+            before it&rsquo;s applied.
+          </p>
+          {price ? (
+            <p className="df-muted" style={{ margin: 0, fontSize: "var(--df-text-13)" }}>
+              Included in {tier.name}, {price}. Cancel any time.
+            </p>
+          ) : null}
+        </div>
+        <div style={{ flex: "none", alignSelf: "center" }}>
+          <Button variant="outline" href={href} iconEnd="arrow-right">
+            Unlock with {tier.name}
+          </Button>
+        </div>
       </div>
     </GlassCard>
   );
@@ -1278,6 +1352,9 @@ export function EditorView({
   onPush,
   onReprice,
   onDelete,
+  aiLocked = false,
+  upgradeHref = "/app/billing",
+  shipToCountry,
 }: EditorViewProps) {
   const [state, setState] = useState<DraftState>(() => fromProduct(product));
   const [baseline, setBaseline] = useState(() => fingerprint(fromProduct(product)));
@@ -1311,6 +1388,31 @@ export function EditorView({
   }, [dirty]);
 
   const set = <K extends keyof DraftState>(key: K, value: DraftState[K]) => setState((s) => ({ ...s, [key]: value }));
+
+  // AI copywriter suggestions land in the draft; nothing is saved until the merchant saves.
+  const applyAi = useCallback((patch: AiCopyPatch) => {
+    setState((s) => ({
+      ...s,
+      title: typeof patch.title === "string" ? patch.title.slice(0, MAX_TITLE) : s.title,
+      descriptionHtml: typeof patch.descriptionHtml === "string" ? patch.descriptionHtml.slice(0, MAX_DESCRIPTION) : s.descriptionHtml,
+      tagsText: Array.isArray(patch.tags) && patch.tags.length ? patch.tags.join(", ") : s.tagsText,
+    }));
+  }, []);
+
+  // Live variant state for the shipping estimate, so margin reflects unsaved prices.
+  const showShipping = product.source === "aliexpress" && typeof shipToCountry === "string" && state.rows.length > 0;
+  const shippingVariants = useMemo<ShippingEstimateVariant[]>(() => {
+    if (!showShipping) return [];
+    return state.rows.map((r) => {
+      const price = parseMoney(r.priceText);
+      return {
+        skuId: r.v.sourceSkuId,
+        label: r.v.optionValues.map((val, i) => renamedValue(product.options, state.options, i, val)).join(" / "),
+        cost: r.v.cost,
+        price: price === null || Number.isNaN(price) ? 0 : price,
+      };
+    });
+  }, [showShipping, state.rows, state.options, product.options]);
 
   const guard = useCallback(() => {
     if (validation.count > 0) {
@@ -1439,6 +1541,19 @@ export function EditorView({
             </StaggerItem>
 
             <StaggerItem>
+              {aiLocked ? (
+                <AiLockedCard href={upgradeHref} />
+              ) : (
+                <AiRewritePanel
+                  productId={product.id}
+                  title={state.title}
+                  descriptionHtml={state.descriptionHtml}
+                  onApply={applyAi}
+                />
+              )}
+            </StaggerItem>
+
+            <StaggerItem>
               <GlassCard padding="lg" as="section" aria-labelledby="dfe-media-title">
                 <SectionHead
                   title={<span id="dfe-media-title">Media</span>}
@@ -1478,6 +1593,17 @@ export function EditorView({
                 onReprice={reprice}
               />
             </StaggerItem>
+
+            {showShipping ? (
+              <StaggerItem>
+                <ShippingEstimate
+                  productId={product.id}
+                  currency={product.currency || "USD"}
+                  variants={shippingVariants}
+                  defaultCountry={shipToCountry}
+                />
+              </StaggerItem>
+            ) : null}
           </div>
 
           <StaggerItem className="dfe-aside" layout={false}>

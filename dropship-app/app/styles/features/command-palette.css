@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Command palette (CommandPalette.tsx). Spotlight-style glass launcher.
-   Uses --df- tokens only.
+   Command palette (CommandPalette.tsx). macOS Spotlight look: translucent
+   white glass, crisp hairline separators, solid blue selection with white
+   text. Neutral everywhere else; blue only on the selection, caret, focus
+   rings and the one primary button.
    ========================================================================== */
 
 .df-cmdk {
@@ -11,11 +13,9 @@
   justify-content: center;
   align-items: flex-start;
   padding: max(10vh, 56px) var(--df-space-4) var(--df-space-4);
-  background:
-    radial-gradient(80% 60% at 50% 0%, rgba(217, 119, 87, 0.1), transparent 70%),
-    rgba(31, 30, 27, 0.18);
-  backdrop-filter: blur(6px) saturate(120%);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  background: rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   font-family: var(--df-font);
   color: var(--df-ink);
 }
@@ -27,19 +27,16 @@
   width: min(640px, 100%);
   max-height: min(560px, calc(100vh - 12vh - 32px));
   overflow: hidden;
-  border-radius: var(--df-radius-hero);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 120px),
-    var(--df-glass-strong);
-  backdrop-filter: var(--df-glass-blur);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  border: 1px solid var(--df-glass-border);
+  border-radius: 22px;
+  background: rgba(246, 246, 248, 0.82);
+  backdrop-filter: saturate(180%) blur(40px);
+  -webkit-backdrop-filter: saturate(180%) blur(40px);
+  border: 0;
   box-shadow:
-    var(--df-glass-highlight),
-    0 0 0 0.5px var(--df-hairline-strong),
-    0 2px 4px rgba(31, 30, 27, 0.04),
-    0 24px 64px -16px rgba(31, 30, 27, 0.32),
-    0 48px 96px -32px rgba(59, 63, 143, 0.18);
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.7),
+    0 0 0 0.5px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 24px 64px -12px rgba(0, 0, 0, 0.28);
   transform-origin: 50% 0%;
   will-change: transform, opacity;
 }
@@ -93,8 +90,8 @@
   padding: 0 8px 0 10px;
   border: 0;
   border-radius: var(--df-radius-pill);
-  background: var(--df-accent-soft);
-  color: var(--df-accent-ink);
+  background: var(--df-fill-active);
+  color: var(--df-ink-strong-2);
   font: inherit;
   font-size: var(--df-text-13);
   font-weight: 600;
@@ -103,7 +100,8 @@
 }
 
 .df-cmdk__mode:hover {
-  background: var(--df-accent-soft-2);
+  background: var(--df-fill-quaternary);
+  color: var(--df-ink);
 }
 
 .df-cmdk__mode:focus-visible {
@@ -130,7 +128,7 @@
   height: 2px;
   margin-top: -1px;
   overflow: hidden;
-  background: var(--df-accent-soft);
+  background: var(--df-hairline);
 }
 
 .df-cmdk__progress::after {
@@ -138,7 +136,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 40%;
-  background: linear-gradient(90deg, transparent, var(--df-accent), transparent);
+  background: linear-gradient(90deg, transparent, var(--df-ink-2), transparent);
   animation: df-cmdk-progress 1.1s var(--df-ease) infinite;
 }
 
@@ -178,8 +176,13 @@
   padding: var(--df-space-2) var(--df-space-3) 6px;
   font-size: var(--df-text-12);
   font-weight: 600;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   letter-spacing: 0.01em;
+}
+
+.df-cmdk__group + .df-cmdk__group {
+  padding-top: var(--df-space-2);
+  border-top: 0.5px solid var(--df-hairline);
 }
 
 .df-cmdk__option {
@@ -187,9 +190,9 @@
   display: flex;
   align-items: center;
   gap: var(--df-space-3);
-  min-height: 48px;
+  min-height: 44px;
   padding: 6px var(--df-space-3);
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   user-select: none;
   isolation: isolate;
@@ -200,10 +203,15 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(217, 119, 87, 0.14), rgba(217, 119, 87, 0.1));
-  box-shadow:
-    inset 0 0 0 1px rgba(217, 119, 87, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: var(--df-accent);
+}
+
+/* Selected row: white content on the blue selection (white on #0071E3 is 4.70:1). */
+.df-cmdk__option--active .df-cmdk__title,
+.df-cmdk__option--active .df-cmdk__subtitle,
+.df-cmdk__option--active .df-cmdk__hl,
+.df-cmdk__option--active .df-cmdk__verb {
+  color: #ffffff;
 }
 
 .df-cmdk__option--disabled {
@@ -219,9 +227,9 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: var(--df-fill);
-  box-shadow: inset 0 0 0 1px var(--df-hairline);
-  color: var(--df-ink-2);
+  background: var(--df-canvas-raised);
+  box-shadow: 0 0 0 0.5px var(--df-hairline), 0 1px 2px rgba(0, 0, 0, 0.06);
+  color: var(--df-ink-strong-2);
   overflow: hidden;
   transition:
     color var(--df-dur-fast) var(--df-ease),
@@ -229,8 +237,9 @@
 }
 
 .df-cmdk__option--active .df-cmdk__icon {
-  color: var(--df-accent-ink);
-  background: var(--df-glass-strong);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
 }
 
 .df-cmdk__text {
@@ -253,7 +262,7 @@
 
 .df-cmdk__subtitle {
   font-size: var(--df-text-12);
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -261,7 +270,7 @@
 
 .df-cmdk__hl {
   background: none;
-  color: var(--df-accent-ink);
+  color: var(--df-ink);
   font-weight: 600;
 }
 
@@ -272,7 +281,7 @@
   flex: none;
   font-size: var(--df-text-12);
   font-weight: 500;
-  color: var(--df-accent-ink);
+  color: var(--df-ink-2);
   opacity: 0;
   transform: translateX(-4px);
   transition:
@@ -336,8 +345,8 @@
 }
 
 .df-cmdk__pane-icon--busy {
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
+  color: var(--df-ink);
+  background: var(--df-fill-active);
   animation: df-cmdk-breathe 1.6s var(--df-ease) infinite;
 }
 
@@ -392,9 +401,9 @@
   height: 32px;
   padding: 0 var(--df-space-3);
   border: 0;
-  border-radius: var(--df-radius-control);
-  background: var(--df-fill);
-  box-shadow: inset 0 0 0 1px var(--df-hairline);
+  border-radius: var(--df-radius-pill);
+  background: var(--df-fill-active);
+  box-shadow: none;
   color: var(--df-ink);
   font: inherit;
   font-size: var(--df-text-13);
@@ -406,7 +415,7 @@
 }
 
 .df-cmdk__btn:hover {
-  background: var(--df-fill-hover);
+  background: var(--df-fill-quaternary);
 }
 
 .df-cmdk__btn:active {
@@ -419,9 +428,8 @@
 }
 
 .df-cmdk__btn--primary {
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent));
-  box-shadow: var(--df-shadow-accent);
-  color: #fff;
+  background: var(--df-accent);
+  color: #ffffff;
 }
 
 .df-cmdk__btn--primary:hover {
@@ -436,8 +444,8 @@
   justify-content: space-between;
   gap: var(--df-space-3);
   padding: 10px var(--df-space-4);
-  border-top: 1px solid var(--df-hairline);
-  background: var(--df-fill);
+  border-top: 0.5px solid var(--df-hairline);
+  background: transparent;
 }
 
 .df-cmdk__brand {
@@ -446,7 +454,7 @@
   gap: 5px;
   font-size: var(--df-text-12);
   font-weight: 600;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
   letter-spacing: var(--df-tracking-tight);
 }
 
@@ -469,27 +477,17 @@
 
 @media (prefers-color-scheme: dark) {
   .df-cmdk {
-    background:
-      radial-gradient(80% 60% at 50% 0%, rgba(224, 133, 102, 0.1), transparent 70%),
-      rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.36);
   }
   .df-cmdk__panel {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 120px),
-      var(--df-glass-strong);
+    background: rgba(30, 30, 32, 0.8);
     box-shadow:
-      var(--df-glass-highlight),
-      0 0 0 0.5px var(--df-hairline-strong),
-      0 24px 64px -16px rgba(0, 0, 0, 0.6);
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+      0 0 0 0.5px rgba(0, 0, 0, 0.6),
+      0 24px 64px -12px rgba(0, 0, 0, 0.6);
   }
-  .df-cmdk__highlight {
-    background: linear-gradient(180deg, rgba(224, 133, 102, 0.2), rgba(224, 133, 102, 0.14));
-    box-shadow:
-      inset 0 0 0 1px rgba(224, 133, 102, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-  .df-cmdk__btn--primary {
-    color: var(--df-ink-inverse);
+  .df-cmdk__option--active .df-cmdk__icon {
+    background: rgba(255, 255, 255, 0.18);
   }
 }
 

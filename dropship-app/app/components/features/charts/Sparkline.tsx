@@ -39,7 +39,7 @@ export function Sparkline({ values, width = 96, height = 28, ariaLabel }: Sparkl
     >
       <defs>
         <linearGradient id={`${uid}-g`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="var(--df-chart-1)" stopOpacity={0.18} />
+          <stop offset="0%" stopColor="var(--df-chart-1)" stopOpacity={0.08} />
           <stop offset="100%" stopColor="var(--df-chart-1)" stopOpacity={0} />
         </linearGradient>
       </defs>
@@ -56,7 +56,7 @@ export function Sparkline({ values, width = 96, height = 28, ariaLabel }: Sparkl
           strokeLinecap="round"
           strokeLinejoin="round"
           initial={reduce ? { opacity: 0 } : { pathLength: 0 }}
-          animate={reduce ? { opacity: 1 } : { pathLength: 1 }}
+          animate={{ opacity: 1, pathLength: 1 }}
           transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 90, damping: 22 }}
         />
       ) : null}

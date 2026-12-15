@@ -6,6 +6,7 @@ import {
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
+import { BILLING_CONFIG } from "./lib/billing";
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
@@ -16,6 +17,9 @@ const shopify = shopifyApp({
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
   distribution: AppDistribution.AppStore,
+  // Paid plans (Pro / Scale, monthly and annual). Plan keys are the
+  // subscription names merchants see; see app/lib/billing.ts.
+  billing: BILLING_CONFIG,
   future: {
     expiringOfflineAccessTokens: true,
   },

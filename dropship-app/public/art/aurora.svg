@@ -1,52 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice">
   <defs>
-    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="90"/>
-    </filter>
-    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="140"/>
-    </filter>
-    <radialGradient id="clay" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#E8896A"/>
-      <stop offset=".55" stop-color="#D97757" stop-opacity=".75"/>
-      <stop offset="1" stop-color="#D97757" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="peach" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#F6CDB2"/>
-      <stop offset=".6" stop-color="#F2C4A8" stop-opacity=".7"/>
-      <stop offset="1" stop-color="#F2C4A8" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="indigo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#5A5FB8"/>
-      <stop offset=".5" stop-color="#3B3F8F" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#3B3F8F" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="sand" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#EFE3CB"/>
-      <stop offset=".6" stop-color="#E8DCC4" stop-opacity=".8"/>
-      <stop offset="1" stop-color="#E8DCC4" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="rose" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#EBA99A"/>
-      <stop offset="1" stop-color="#EBA99A" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FBF6EE"/>
-      <stop offset=".5" stop-color="#F7EFE4" stop-opacity=".0"/>
-      <stop offset="1" stop-color="#F1E6D6" stop-opacity=".6"/>
+    <filter id="b1" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="110"/></filter>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="70"/></filter>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <g filter="url(#softer)">
-    <ellipse cx="300" cy="120" rx="520" ry="300" fill="url(#sand)"/>
-    <ellipse cx="1350" cy="880" rx="560" ry="320" fill="url(#sand)" opacity=".8"/>
+  <rect width="1600" height="1000" fill="url(#field)"/>
+  <g filter="url(#b1)">
+    <ellipse cx="800" cy="-40" rx="760" ry="300" fill="#FFFFFF"/>
+    <ellipse cx="260" cy="420" rx="420" ry="260" fill="#E3E5EC" opacity=".55"/>
+    <ellipse cx="1340" cy="520" rx="420" ry="240" fill="#E6E6EE" opacity=".5"/>
   </g>
-  <g filter="url(#soft)">
-    <path d="M1010 -60c170 -40 390 30 470 170s-10 300-170 340-320-40-400-150-70-320 100-360z" fill="url(#clay)" opacity=".62"/>
-    <path d="M620 40c160-70 360-30 420 90s-60 230-210 250-310-30-340-140 0-160 130-200z" fill="url(#peach)" opacity=".85"/>
-    <ellipse cx="1380" cy="420" rx="300" ry="210" fill="url(#indigo)" opacity=".34" transform="rotate(-18 1380 420)"/>
-    <ellipse cx="180" cy="460" rx="340" ry="220" fill="url(#peach)" opacity=".65" transform="rotate(12 180 460)"/>
-    <ellipse cx="840" cy="560" rx="260" ry="160" fill="url(#rose)" opacity=".28"/>
-    <ellipse cx="420" cy="860" rx="320" ry="200" fill="url(#indigo)" opacity=".16"/>
-    <ellipse cx="1080" cy="300" rx="190" ry="140" fill="url(#rose)" opacity=".42"/>
+  <g filter="url(#b2)">
+    <ellipse cx="1180" cy="200" rx="260" ry="150" fill="#3634D1" opacity=".10"/>
+    <ellipse cx="980" cy="260" rx="220" ry="130" fill="#8B3DFF" opacity=".09"/>
+    <ellipse cx="1290" cy="330" rx="140" ry="90" fill="#FF7A5C" opacity=".07"/>
   </g>
 </svg>

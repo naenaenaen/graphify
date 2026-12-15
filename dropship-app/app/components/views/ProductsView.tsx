@@ -263,13 +263,16 @@ export function ProductsView({
     return times.length ? new Date(Math.max(...times)) : null;
   }, [visible]);
 
+  // One filled CTA per view: when the empty state shows its own primary
+  // button, the header action steps down to secondary.
+  const isEmpty = !loading && !visible.length;
   const header = (
     <PageHeader
       eyebrow="Catalog"
       title="Products"
       subtitle="Everything you have pushed to Shopify, checked against your suppliers."
       actions={
-        <Button variant="primary" icon="import" href={importHref}>
+        <Button variant={isEmpty ? "secondary" : "primary"} icon="import" href={importHref}>
           Import product
         </Button>
       }
@@ -523,7 +526,7 @@ function ProductRowView({
             ) : (
               <Badge>Status unknown</Badge>
             )}
-            {p.costChanged ? <Badge tone="accent">Cost changed</Badge> : null}
+            {p.costChanged ? <Badge tone="warning">Cost changed</Badge> : null}
             {outCount > 0 ? (
               <Badge tone="warning">
                 {outCount} sold out
@@ -665,7 +668,7 @@ function ProductRowView({
             key={result.ok ? `diff-${result.diff.syncedAt}` : `err-${result.at}`}
             className="dfp-diff-clip"
             initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+            animate={{ opacity: 1, height: "auto" }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={gentleSpring}
           >
@@ -725,7 +728,7 @@ function SyncDiffPanel({
             <p className="dfp-diff__title">Sync didn't finish</p>
             <p className="dfp-diff__sub">{outcome.error}</p>
           </div>
-          <div className="dfp-diff__tools">
+          <div className="dfp-diff__tools dfp-diff__tools--wide">
             {onRetry ? (
               <Button size="sm" variant="secondary" icon="refresh" onClick={onRetry}>
                 Try again

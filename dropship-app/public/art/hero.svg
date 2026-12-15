@@ -1,248 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none" font-family="Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 72 1200 612" fill="none" font-family="Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
   <title>Products flowing from AliExpress, Alibaba and Temu into a Shopify storefront</title>
   <defs>
-    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="48"/></filter>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
-      <feOffset dy="14"/>
-      <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .16 0"/>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dx="2" dy="6"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .08 0"/>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="shadowSm" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="7"/>
-      <feOffset dy="7"/>
-      <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .14 0"/>
+    <filter id="shL" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dx="2" dy="12"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .10 0"/>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".66"/>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBFBFD"/><stop offset="1" stop-color="#F0F0F3"/>
     </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#E6DDD0"/>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3634D1"/><stop offset=".6" stop-color="#8B3DFF"/><stop offset="1" stop-color="#FF7A5C"/>
     </linearGradient>
-    <linearGradient id="clay" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#E8987C"/>
-      <stop offset=".55" stop-color="#D97757"/>
-      <stop offset="1" stop-color="#C4673F"/>
+    <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="336" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#C7C7CC"/><stop offset="1" stop-color="#3634D1"/>
     </linearGradient>
-    <linearGradient id="flowA" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="800" y2="0">
-      <stop offset="0" stop-color="#E8562A" stop-opacity=".1"/>
-      <stop offset=".5" stop-color="#E8562A" stop-opacity=".7"/>
-      <stop offset="1" stop-color="#D97757" stop-opacity=".9"/>
+    <linearGradient id="flow2" gradientUnits="userSpaceOnUse" x1="746" y1="0" x2="822" y2="0">
+      <stop offset="0" stop-color="#8B3DFF"/><stop offset="1" stop-color="#FF7A5C"/>
     </linearGradient>
-    <linearGradient id="flowB" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="800" y2="0">
-      <stop offset="0" stop-color="#F2A33A" stop-opacity=".1"/>
-      <stop offset=".5" stop-color="#F2A33A" stop-opacity=".75"/>
-      <stop offset="1" stop-color="#D97757" stop-opacity=".9"/>
-    </linearGradient>
-    <linearGradient id="flowC" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="800" y2="0">
-      <stop offset="0" stop-color="#B84A12" stop-opacity=".1"/>
-      <stop offset=".5" stop-color="#B84A12" stop-opacity=".65"/>
-      <stop offset="1" stop-color="#D97757" stop-opacity=".9"/>
-    </linearGradient>
-    <linearGradient id="awning" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#D97757"/>
-      <stop offset="1" stop-color="#C4673F"/>
-    </linearGradient>
-    <linearGradient id="indigoFade" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3B3F8F" stop-opacity=".9"/>
-      <stop offset="1" stop-color="#5A5FB8" stop-opacity=".7"/>
-    </linearGradient>
-    <radialGradient id="peachImg" cx=".3" cy=".25" r=".9">
-      <stop offset="0" stop-color="#FBE3D3"/>
-      <stop offset="1" stop-color="#F0C2A6"/>
-    </radialGradient>
-    <radialGradient id="sandImg" cx=".3" cy=".25" r=".9">
-      <stop offset="0" stop-color="#F6EEDF"/>
-      <stop offset="1" stop-color="#E3D4B8"/>
-    </radialGradient>
-    <radialGradient id="indigoImg" cx=".3" cy=".25" r=".9">
-      <stop offset="0" stop-color="#DCDDF2"/>
-      <stop offset="1" stop-color="#B9BCE3"/>
-    </radialGradient>
-    <clipPath id="storeClip"><rect x="800" y="196" width="300" height="356" rx="24"/></clipPath>
+    <radialGradient id="hlfl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="hlm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A4A4F"/><stop offset="0.45" stop-color="#2C2C30"/><stop offset="1" stop-color="#18181B"/></linearGradient><linearGradient id="hls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C5C62"/><stop offset="0.5" stop-color="#2E2E33"/><stop offset="1" stop-color="#1A1A1D"/></linearGradient><radialGradient id="hlg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.95"/><stop offset="0.5" stop-color="#FFE7B0" stop-opacity="0.35"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient><clipPath id="hlclip"><rect width="400" height="400" rx="29.5"/></clipPath><linearGradient id="hlstbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="hlstkey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="st0fl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="st0b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9C9CE"/><stop offset="0.22" stop-color="#EEEEF0"/><stop offset="0.38" stop-color="#FFFFFF"/><stop offset="0.62" stop-color="#EEEEF0"/><stop offset="1" stop-color="#C9C9CE"/></linearGradient><linearGradient id="st0c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3A28"/><stop offset="1" stop-color="#2E1D14"/></linearGradient><linearGradient id="st0h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BDBDC3"/><stop offset="0.22" stop-color="#E6E6EA"/><stop offset="0.38" stop-color="#F7F7F8"/><stop offset="0.62" stop-color="#E6E6EA"/><stop offset="1" stop-color="#BDBDC3"/></linearGradient><clipPath id="st0clip"><rect width="400" height="400" rx="42.4"/></clipPath><linearGradient id="st0stbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="st0stkey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="st1fl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="st1c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#F1F1F3"/><stop offset="1" stop-color="#D7D7DC"/></linearGradient><linearGradient id="st1e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DADADF"/></linearGradient><clipPath id="st1clip"><rect width="400" height="400" rx="42.4"/></clipPath><linearGradient id="st1stbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="st1stkey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="st2fl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="st2b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E7A66"/><stop offset="0.22" stop-color="#8EA995"/><stop offset="0.38" stop-color="#C4D6C7"/><stop offset="0.62" stop-color="#8EA995"/><stop offset="1" stop-color="#5E7A66"/></linearGradient><linearGradient id="st2k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1A1A1D"/><stop offset="0.22" stop-color="#3A3A3F"/><stop offset="0.38" stop-color="#6A6A70"/><stop offset="0.62" stop-color="#3A3A3F"/><stop offset="1" stop-color="#1A1A1D"/></linearGradient><clipPath id="st2clip"><rect width="400" height="400" rx="42.4"/></clipPath><linearGradient id="st2stbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="st2stkey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="st3fl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="st3c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4A50"/><stop offset="0.5" stop-color="#2A2A2E"/><stop offset="1" stop-color="#151517"/></linearGradient><linearGradient id="st3r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3634D1"/><stop offset="0.55" stop-color="#8B3DFF"/><stop offset="1" stop-color="#FF7A5C"/></linearGradient><linearGradient id="st3band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A3F"/><stop offset="1" stop-color="#26262A"/></linearGradient><clipPath id="st3clip"><rect width="400" height="400" rx="42.4"/></clipPath><linearGradient id="st3stbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="st3stkey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
   </defs>
 
-  <!-- atmosphere -->
-  <g filter="url(#blur)" opacity=".9">
-    <ellipse cx="930" cy="350" rx="210" ry="180" fill="#F2C4A8" opacity=".75"/>
-    <ellipse cx="300" cy="380" rx="160" ry="190" fill="#E8DCC4" opacity=".8"/>
-    <ellipse cx="640" cy="500" rx="240" ry="90" fill="#3B3F8F" opacity=".1"/>
-    <ellipse cx="1030" cy="210" rx="110" ry="90" fill="#D97757" opacity=".32"/>
+  <rect width="1200" height="720" rx="32" fill="url(#bg)"/>
+  <g filter="url(#glow)" opacity=".9">
+    <ellipse cx="620" cy="380" rx="170" ry="120" fill="#3634D1" opacity=".10"/>
+    <ellipse cx="760" cy="340" rx="150" ry="110" fill="#8B3DFF" opacity=".09"/>
+    <ellipse cx="840" cy="420" rx="110" ry="80" fill="#FF7A5C" opacity=".07"/>
   </g>
 
-  <!-- orbits -->
-  <g stroke="#3B3F8F" stroke-linecap="round">
-    <ellipse cx="950" cy="374" rx="300" ry="252" stroke-opacity=".10" stroke-width="1"/>
-    <ellipse cx="950" cy="374" rx="380" ry="318" stroke-opacity=".08" stroke-width="1" stroke-dasharray="2 7"/>
-    <ellipse cx="950" cy="374" rx="470" ry="390" stroke-opacity=".06" stroke-width="1"/>
-    <path d="M330 120C470 40 640 30 780 70" stroke-opacity=".14" stroke-width="1.2" stroke-dasharray="1 6"/>
-    <path d="M300 640C470 700 650 690 800 640" stroke-opacity=".12" stroke-width="1.2" stroke-dasharray="1 6"/>
-  </g>
-  <circle cx="653" cy="248" r="4" fill="#3B3F8F" opacity=".35"/>
-  <circle cx="1322" cy="420" r="3" fill="#3B3F8F" opacity=".3"/>
-  <circle cx="1170" cy="660" r="3.5" fill="#D97757" opacity=".5"/>
-  <circle cx="690" cy="610" r="3" fill="#D97757" opacity=".45"/>
+  <g transform="translate(0 -22)">
+  <!-- Column 1: suppliers -->
+  <text x="64" y="140" font-size="18" font-weight="600" fill="#6E6E73" letter-spacing=".2">Suppliers</text>
+  
+<g filter="url(#sh)">
+  <rect x="64" y="166" width="268" height="96" rx="22" fill="#FFFFFF"/>
+</g>
+<rect x="64.5" y="166.5" width="267" height="95" rx="21.5" stroke="#000" stroke-opacity=".06"/>
+<circle cx="110" cy="214" r="20" fill="#F5F5F7"/>
+<circle cx="110" cy="214" r="7" fill="#E8562A"/>
+<text x="146" y="210" font-size="22" font-weight="600" fill="#1D1D1F" letter-spacing="-.3">AliExpress</text>
+<text x="146" y="236" font-size="18" fill="#6E6E73">Marketplace</text>
 
-  <!-- flows -->
-  <g stroke-width="2.25" stroke-linecap="round">
-    <path d="M232 178C420 178 470 300 640 318S760 330 800 336" stroke="url(#flowA)"/>
-    <path d="M232 374C430 374 520 374 800 374" stroke="url(#flowB)"/>
-    <path d="M232 570C420 570 470 448 640 430S760 418 800 412" stroke="url(#flowC)"/>
-  </g>
-  <g stroke-width="1" stroke-linecap="round" stroke-dasharray="1 9" stroke="#1F1E1B" stroke-opacity=".22">
-    <path d="M232 194C410 194 470 320 640 336S760 350 800 352"/>
-    <path d="M232 554C410 554 470 430 640 412S760 398 800 396"/>
-  </g>
-  <!-- travelling sparks -->
-  <g>
-    <circle cx="520" cy="374" r="9" fill="#F2A33A" opacity=".35" filter="url(#glow)"/>
-    <circle cx="520" cy="374" r="3.5" fill="#F2A33A"/>
-    <circle cx="420" cy="232" r="8" fill="#E8562A" opacity=".3" filter="url(#glow)"/>
-    <circle cx="420" cy="232" r="3" fill="#E8562A"/>
-    <circle cx="700" cy="423" r="8" fill="#B84A12" opacity=".3" filter="url(#glow)"/>
-    <circle cx="700" cy="423" r="3" fill="#B84A12"/>
-  </g>
+  
+<g filter="url(#sh)">
+  <rect x="64" y="308" width="268" height="96" rx="22" fill="#FFFFFF"/>
+</g>
+<rect x="64.5" y="308.5" width="267" height="95" rx="21.5" stroke="#000" stroke-opacity=".06"/>
+<circle cx="110" cy="356" r="20" fill="#F5F5F7"/>
+<circle cx="110" cy="356" r="7" fill="#F2A33A"/>
+<text x="146" y="352" font-size="22" font-weight="600" fill="#1D1D1F" letter-spacing="-.3">Alibaba</text>
+<text x="146" y="378" font-size="18" fill="#6E6E73">Wholesale</text>
 
-  <!-- supplier nodes -->
-  <g filter="url(#shadowSm)">
-    <g transform="translate(92 138)">
-      <rect width="148" height="80" rx="20" fill="url(#glass)"/>
-      <rect x=".5" y=".5" width="147" height="79" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-      <path d="M20 1h108" stroke="#fff" stroke-opacity=".9"/>
-      <circle cx="36" cy="40" r="16" fill="#E8562A" fill-opacity=".12"/>
-      <circle cx="36" cy="40" r="6" fill="#E8562A"/>
-      <text x="62" y="37" font-size="13" font-weight="600" fill="#1F1E1B" letter-spacing="-.2">AliExpress</text>
-      <text x="62" y="54" font-size="11" fill="#6B6860">12,480 SKUs</text>
-    </g>
-    <g transform="translate(92 334)">
-      <rect width="148" height="80" rx="20" fill="url(#glass)"/>
-      <rect x=".5" y=".5" width="147" height="79" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-      <path d="M20 1h108" stroke="#fff" stroke-opacity=".9"/>
-      <circle cx="36" cy="40" r="16" fill="#F2A33A" fill-opacity=".16"/>
-      <circle cx="36" cy="40" r="6" fill="#F2A33A"/>
-      <text x="62" y="37" font-size="13" font-weight="600" fill="#1F1E1B" letter-spacing="-.2">Alibaba</text>
-      <text x="62" y="54" font-size="11" fill="#6B6860">Wholesale</text>
-    </g>
-    <g transform="translate(92 530)">
-      <rect width="148" height="80" rx="20" fill="url(#glass)"/>
-      <rect x=".5" y=".5" width="147" height="79" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-      <path d="M20 1h108" stroke="#fff" stroke-opacity=".9"/>
-      <circle cx="36" cy="40" r="16" fill="#B84A12" fill-opacity=".13"/>
-      <circle cx="36" cy="40" r="6" fill="#B84A12"/>
-      <text x="62" y="37" font-size="13" font-weight="600" fill="#1F1E1B" letter-spacing="-.2">Temu</text>
-      <text x="62" y="54" font-size="11" fill="#6B6860">Trending</text>
-    </g>
-  </g>
+  
+<g filter="url(#sh)">
+  <rect x="64" y="450" width="268" height="96" rx="22" fill="#FFFFFF"/>
+</g>
+<rect x="64.5" y="450.5" width="267" height="95" rx="21.5" stroke="#000" stroke-opacity=".06"/>
+<circle cx="110" cy="498" r="20" fill="#F5F5F7"/>
+<circle cx="110" cy="498" r="7" fill="#B84A12"/>
+<text x="146" y="494" font-size="22" font-weight="600" fill="#1D1D1F" letter-spacing="-.3">Temu</text>
+<text x="146" y="520" font-size="18" fill="#6E6E73">Value picks</text>
 
-  <!-- floating product cards -->
-  <g filter="url(#shadowSm)">
-    <!-- ceramic mug -->
-    <g transform="translate(470 196) rotate(-6)">
-      <rect width="112" height="132" rx="16" fill="url(#glass)"/>
-      <rect x=".5" y=".5" width="111" height="131" rx="15.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-      <rect x="10" y="10" width="92" height="74" rx="10" fill="url(#peachImg)"/>
-      <path d="M38 36h30v26a8 8 0 0 1-8 8H46a8 8 0 0 1-8-8z" fill="#FFF8F2" stroke="#C4673F" stroke-opacity=".55" stroke-width="1.5"/>
-      <path d="M68 42h5a6 6 0 0 1 0 12h-5" stroke="#C4673F" stroke-opacity=".55" stroke-width="1.5"/>
-      <path d="M46 30c0-3 3-3 3-6M56 30c0-3 3-3 3-6" stroke="#C4673F" stroke-opacity=".4" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="12" y="96" width="62" height="7" rx="3.5" fill="#1F1E1B" fill-opacity=".72"/>
-      <rect x="12" y="110" width="38" height="6" rx="3" fill="#1F1E1B" fill-opacity=".18"/>
-      <text x="100" y="116" text-anchor="end" font-size="11" font-weight="600" fill="#D97757">$18.99</text>
-    </g>
-    <!-- desk lamp -->
-    <g transform="translate(586 470) rotate(5)">
-      <rect width="112" height="132" rx="16" fill="url(#glass)"/>
-      <rect x=".5" y=".5" width="111" height="131" rx="15.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-      <rect x="10" y="10" width="92" height="74" rx="10" fill="url(#indigoImg)"/>
-      <path d="M44 72h26M57 72V52l12-14" stroke="#3B3F8F" stroke-opacity=".75" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M60 30l16-6 6 16-16 2z" fill="#3B3F8F" fill-opacity=".85"/>
-      <circle cx="70" cy="48" r="10" fill="#FFF3C8" opacity=".6" filter="url(#glow)"/>
-      <rect x="12" y="96" width="70" height="7" rx="3.5" fill="#1F1E1B" fill-opacity=".72"/>
-      <rect x="12" y="110" width="30" height="6" rx="3" fill="#1F1E1B" fill-opacity=".18"/>
-      <text x="100" y="116" text-anchor="end" font-size="11" font-weight="600" fill="#D97757">$42.00</text>
-    </g>
-    <!-- earbuds -->
-    <g transform="translate(330 404) rotate(-3)">
-      <rect width="96" height="112" rx="14" fill="url(#glass)"/>
-      <rect x=".5" y=".5" width="95" height="111" rx="13.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-      <rect x="9" y="9" width="78" height="62" rx="9" fill="url(#sandImg)"/>
-      <rect x="30" y="30" width="36" height="28" rx="12" fill="#FFFFFF" stroke="#9A968C" stroke-opacity=".6" stroke-width="1.25"/>
-      <path d="M30 42h36" stroke="#9A968C" stroke-opacity=".5" stroke-width="1"/>
-      <circle cx="48" cy="38" r="1.6" fill="#2F8F6B"/>
-      <rect x="10" y="81" width="52" height="6" rx="3" fill="#1F1E1B" fill-opacity=".72"/>
-      <rect x="10" y="93" width="28" height="5" rx="2.5" fill="#1F1E1B" fill-opacity=".18"/>
-    </g>
-  </g>
 
-  <!-- storefront -->
-  <g filter="url(#shadow)">
-    <rect x="800" y="196" width="300" height="356" rx="24" fill="url(#glass)"/>
-    <g clip-path="url(#storeClip)">
-      <rect x="800" y="196" width="300" height="70" fill="url(#awning)"/>
-      <path d="M800 196h300v6H800z" fill="#fff" fill-opacity=".25"/>
-      <g fill="#fff" fill-opacity=".16">
-        <rect x="830" y="196" width="30" height="70"/>
-        <rect x="890" y="196" width="30" height="70"/>
-        <rect x="950" y="196" width="30" height="70"/>
-        <rect x="1010" y="196" width="30" height="70"/>
-        <rect x="1070" y="196" width="30" height="70"/>
-      </g>
-      <path d="M800 266c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0V266z" fill="#C4673F"/>
-      <path d="M800 266c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0" stroke="#fff" stroke-opacity=".25"/>
-    </g>
-    <rect x="800.5" y="196.5" width="299" height="355" rx="23.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-    <!-- shelf grid -->
-    <g transform="translate(826 304)">
-      <rect width="76" height="76" rx="12" fill="url(#peachImg)"/>
-      <rect x="86" width="76" height="76" rx="12" fill="url(#indigoImg)"/>
-      <rect x="172" width="76" height="76" rx="12" fill="url(#sandImg)"/>
-      <path d="M24 30h28v20a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6z" fill="#FFF8F2" stroke="#C4673F" stroke-opacity=".5" stroke-width="1.25"/>
-      <path d="M112 56h24M124 56V40l9-10" stroke="#3B3F8F" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M126 24l12-4 4 12-12 1z" fill="#3B3F8F" fill-opacity=".8"/>
-      <rect x="194" y="26" width="32" height="24" rx="10" fill="#fff" stroke="#9A968C" stroke-opacity=".6" stroke-width="1.25"/>
-      <rect y="88" width="56" height="6" rx="3" fill="#1F1E1B" fill-opacity=".6"/>
-      <rect x="86" y="88" width="48" height="6" rx="3" fill="#1F1E1B" fill-opacity=".6"/>
-      <rect x="172" y="88" width="52" height="6" rx="3" fill="#1F1E1B" fill-opacity=".6"/>
-      <rect y="100" width="30" height="5" rx="2.5" fill="#D97757" fill-opacity=".8"/>
-      <rect x="86" y="100" width="30" height="5" rx="2.5" fill="#D97757" fill-opacity=".8"/>
-      <rect x="172" y="100" width="30" height="5" rx="2.5" fill="#D97757" fill-opacity=".8"/>
-    </g>
-    <!-- order ticker -->
-    <g transform="translate(826 430)">
-      <rect width="248" height="96" rx="14" fill="#FBF9F5" stroke="#1F1E1B" stroke-opacity=".06"/>
-      <text x="16" y="26" font-size="11" font-weight="600" fill="#9A968C" letter-spacing=".6">TODAY</text>
-      <text x="16" y="58" font-size="26" font-weight="600" fill="#1F1E1B" letter-spacing="-.8">$4,812</text>
-      <text x="16" y="80" font-size="11" fill="#6B6860">38 orders fulfilled</text>
-      <path d="M128 70c14-2 20-14 32-16s18 8 30 4 18-22 30-26 12-2 14-2" stroke="url(#clay)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M128 70c14-2 20-14 32-16s18 8 30 4 18-22 30-26 12-2 14-2V82H128z" fill="#D97757" fill-opacity=".08"/>
-      <circle cx="234" cy="30" r="3.5" fill="#D97757"/>
-      <circle cx="234" cy="30" r="8" fill="#D97757" fill-opacity=".18"/>
-    </g>
+  <!-- Flows into the listing -->
+  <g stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round">
+    <path d="M336 214C400 214 404 360 462 360"/>
+    <path d="M336 356H462"/>
+    <path d="M336 498C400 498 404 360 462 360"/>
   </g>
+  <circle cx="462" cy="360" r="5" fill="#3634D1"/>
 
-  <!-- arrival node -->
-  <g filter="url(#shadowSm)">
-    <circle cx="800" cy="374" r="22" fill="url(#clay)"/>
-    <circle cx="800" cy="374" r="21.5" stroke="#fff" stroke-opacity=".35"/>
-    <path d="M791 374h18m-6-6 6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+  <!-- Column 2: the listing DropFlow builds -->
+  <text x="466" y="140" font-size="18" font-weight="600" fill="#6E6E73" letter-spacing=".2">Your listing</text>
+  <g filter="url(#shL)"><rect x="466" y="166" width="268" height="420" rx="26" fill="#FFFFFF"/></g>
+  <rect x="466.5" y="166.5" width="267" height="419" rx="25.5" stroke="#000" stroke-opacity=".06"/>
+  <g transform="translate(478 196) scale(0.6100)" clip-path="url(#hlclip)"><rect width="400" height="400" fill="url(#hlstbg)"/><rect width="400" height="400" fill="url(#hlstkey)"/><g transform="translate(200 214) scale(1.18) translate(-200 -214)"><ellipse cx="184" cy="322" rx="104" ry="15" fill="url(#hlfl)"/>
+<ellipse cx="250" cy="250" rx="92" ry="70" fill="url(#hlg)"/>
+<ellipse cx="184" cy="306" rx="62" ry="13" fill="#141416"/>
+<path d="M122 300a62 13 0 0 0 124 0v-8a62 13 0 0 1-124 0z" fill="url(#hlm)"/>
+<ellipse cx="184" cy="292" rx="62" ry="13" fill="#3A3A3F"/>
+<path fill="none" d="M184 290 152 182" stroke="url(#hlm)" stroke-width="11" stroke-linecap="round"/>
+<path fill="none" d="M152 182 236 118" stroke="url(#hlm)" stroke-width="11" stroke-linecap="round"/>
+<circle cx="152" cy="182" r="11" fill="#2C2C30"/><circle cx="152" cy="182" r="4" fill="#5C5C62"/>
+<circle cx="236" cy="118" r="10" fill="#2C2C30"/>
+<path d="M226 104 296 150 268 194 198 146z" fill="url(#hls)"/>
+<path fill="none" d="M268 194c-14-6-50-30-70-48" stroke="#FFF1CF" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+<path fill="none" d="M232 110l56 37" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
+</g></g>
+  <text x="486" y="476" font-size="22" font-weight="600" fill="#1D1D1F" letter-spacing="-.3">Arc desk lamp</text>
+  <text x="486" y="506" font-size="18" fill="#6E6E73">3 variants · auto-priced</text>
+  <text x="486" y="556" font-size="24" font-weight="600" fill="#1D1D1F" letter-spacing="-.3">$42.00</text>
+  <rect x="610" y="532" width="104" height="34" rx="17" fill="#F5F5F7"/>
+  <circle cx="630" cy="549" r="6" fill="#1F7A57"/>
+  <text x="644" y="555" font-size="17" font-weight="600" fill="#1D1D1F">Ready</text>
 
-  <!-- shipped chip -->
-  <g transform="translate(944 586)" filter="url(#shadowSm)">
-    <rect width="156" height="40" rx="20" fill="url(#glass)"/>
-    <rect x=".5" y=".5" width="155" height="39" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
-    <circle cx="20" cy="20" r="10" fill="#2F8F6B" fill-opacity=".14"/>
-    <path d="M15.5 20.2l3 3 6-6.4" stroke="#2F8F6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="38" y="24.5" font-size="12" font-weight="600" fill="#1F1E1B" letter-spacing="-.1">Tracking synced</text>
-  </g>
-  <!-- price chip -->
-  <g transform="translate(1012 140)" filter="url(#shadowSm)">
-    <rect width="132" height="40" rx="20" fill="url(#indigoFade)"/>
-    <rect x=".5" y=".5" width="131" height="39" rx="19.5" stroke="#fff" stroke-opacity=".2"/>
-    <text x="18" y="24.5" font-size="12" font-weight="600" fill="#fff" letter-spacing="-.1">Margin</text>
-    <text x="116" y="24.5" text-anchor="end" font-size="12" font-weight="600" fill="#fff">62%</text>
+  <!-- Flow into the store -->
+  <path fill="none" d="M746 376H812" stroke="url(#flow2)" stroke-width="2.5" stroke-linecap="round"/>
+  <path fill="none" d="M804 368l9 8-9 8" stroke="#FF7A5C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Column 3: the storefront -->
+  <text x="826" y="140" font-size="18" font-weight="600" fill="#6E6E73" letter-spacing=".2">Your Shopify store</text>
+  <g filter="url(#shL)"><rect x="826" y="166" width="324" height="484" rx="26" fill="#FFFFFF"/></g>
+  <rect x="826.5" y="166.5" width="323" height="483" rx="25.5" stroke="#000" stroke-opacity=".06"/>
+  <g transform="translate(846 196) scale(0.3300)" clip-path="url(#st0clip)"><rect width="400" height="400" fill="url(#st0stbg)"/><rect width="400" height="400" fill="url(#st0stkey)"/><g transform="translate(200 214) scale(1.18) translate(-200 -214)"><ellipse cx="200" cy="322" rx="110" ry="15" fill="url(#st0fl)"/>
+<path d="M262 170h12a44 44 0 0 1 0 88h-16" fill="none" stroke="url(#st0h)" stroke-width="17" stroke-linecap="round"/>
+<path d="M126 140h140v132c0 26-21 46-46 46h-48c-25 0-46-20-46-46z" fill="url(#st0b)"/>
+<ellipse cx="196" cy="140" rx="70" ry="13" fill="#E4E4E8"/>
+<ellipse cx="196" cy="142" rx="62" ry="9" fill="url(#st0c)"/>
+<ellipse cx="178" cy="140" rx="22" ry="2.6" fill="#fff" opacity=".22"/>
+<rect x="142" y="158" width="10" height="130" rx="5" fill="#fff" opacity=".6"/>
+</g></g><text x="846" y="354" font-size="18" font-weight="600" fill="#1D1D1F">Pour-over mug</text><text x="846" y="378" font-size="18" fill="#6E6E73">$24</text><g transform="translate(998 196) scale(0.3300)" clip-path="url(#st1clip)"><rect width="400" height="400" fill="url(#st1stbg)"/><rect width="400" height="400" fill="url(#st1stkey)"/><g transform="translate(200 214) scale(1.18) translate(-200 -214)"><ellipse cx="200" cy="322" rx="124" ry="15" fill="url(#st1fl)"/>
+<rect x="122" y="176" width="156" height="128" rx="52" fill="url(#st1c)"/>
+<path fill="none" d="M124 222h152" stroke="#C7C7CC" stroke-width="2"/>
+<rect x="122" y="176" width="156" height="128" rx="52" fill="none" stroke="#000" stroke-opacity=".05"/>
+<circle cx="200" cy="262" r="4" fill="#30D158"/>
+<path fill="none" d="M140 196c18-12 98-12 120 0" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+<g transform="translate(92 96) rotate(-24) scale(1.35)">
+  <ellipse cx="26" cy="22" rx="24" ry="20" fill="url(#st1e)"/>
+  <rect x="30" y="26" width="15" height="58" rx="7.5" fill="url(#st1e)"/>
+  <ellipse cx="16" cy="18" rx="8" ry="6" fill="#1D1D1F" opacity=".85"/>
+</g>
+<g transform="translate(244 78) rotate(18) scale(1.35)">
+  <ellipse cx="26" cy="22" rx="24" ry="20" fill="url(#st1e)"/>
+  <rect x="8" y="26" width="15" height="58" rx="7.5" fill="url(#st1e)"/>
+  <ellipse cx="36" cy="18" rx="8" ry="6" fill="#1D1D1F" opacity=".85"/>
+</g>
+</g></g><text x="998" y="354" font-size="18" font-weight="600" fill="#1D1D1F">Earbuds</text><text x="998" y="378" font-size="18" fill="#6E6E73">$39</text><g transform="translate(846 412) scale(0.3300)" clip-path="url(#st2clip)"><rect width="400" height="400" fill="url(#st2stbg)"/><rect width="400" height="400" fill="url(#st2stkey)"/><g transform="translate(200 214) scale(1.18) translate(-200 -214)"><ellipse cx="200" cy="322" rx="78" ry="12" fill="url(#st2fl)"/>
+<path d="M158 112h84v188c0 12-10 22-22 22h-40c-12 0-22-10-22-22z" fill="url(#st2b)"/>
+<path d="M164 112c0-14 10-22 22-22h28c12 0 22 8 22 22z" fill="url(#st2b)"/>
+<rect x="176" y="58" width="48" height="36" rx="10" fill="url(#st2k)"/>
+<path d="M224 70h14a10 10 0 0 1 0 20h-14" fill="none" stroke="#2C2C30" stroke-width="7"/>
+<rect x="171" y="124" width="9" height="178" rx="4.5" fill="#fff" opacity=".45"/>
+<path fill="none" d="M158 270h84" stroke="#000" stroke-opacity=".08" stroke-width="2"/>
+</g></g><text x="846" y="570" font-size="18" font-weight="600" fill="#1D1D1F">Steel bottle</text><text x="846" y="594" font-size="18" fill="#6E6E73">$29</text><g transform="translate(998 412) scale(0.3300)" clip-path="url(#st3clip)"><rect width="400" height="400" fill="url(#st3stbg)"/><rect width="400" height="400" fill="url(#st3stkey)"/><g transform="translate(200 214) scale(1.18) translate(-200 -214)"><ellipse cx="200" cy="322" rx="84" ry="12" fill="url(#st3fl)"/>
+<rect x="160" y="46" width="80" height="96" rx="20" fill="url(#st3band)"/>
+<rect x="160" y="254" width="80" height="70" rx="20" fill="url(#st3band)"/>
+<rect x="132" y="120" width="136" height="156" rx="38" fill="url(#st3c)"/>
+<rect x="142" y="130" width="116" height="136" rx="30" fill="#000"/>
+<circle cx="200" cy="198" r="44" fill="none" stroke="#1D1D1F" stroke-width="9"/>
+<path d="M200 154a44 44 0 1 1-41 60" fill="none" stroke="url(#st3r)" stroke-width="9" stroke-linecap="round"/>
+<circle cx="200" cy="198" r="28" fill="none" stroke="#1D1D1F" stroke-width="7"/>
+<path d="M200 170a28 28 0 0 1 26 38" fill="none" stroke="#30D158" stroke-width="7" stroke-linecap="round"/>
+<rect x="268" y="168" width="8" height="30" rx="4" fill="#3A3A3F"/>
+</g></g><text x="998" y="570" font-size="18" font-weight="600" fill="#1D1D1F">Fitness watch</text><text x="998" y="594" font-size="18" fill="#6E6E73">$89</text>
   </g>
 </svg>

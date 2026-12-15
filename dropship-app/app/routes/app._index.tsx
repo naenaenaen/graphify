@@ -13,6 +13,7 @@ import type { ImportedProduct, SupplierOrder } from "@prisma/client";
 import { authenticate } from "../shopify.server";
 import db from "../db.server";
 import { getSettings, rulesFrom } from "../lib/settings.server";
+import { UPGRADE_HREF, canImport, getPlan, importsThisMonth } from "../lib/plan.server";
 import { fetchFromUrl, saveToImportList } from "../lib/importer.server";
 import { DEFAULT_RULES } from "../lib/pricing";
 import { SOURCE_LABEL, detectSource } from "../lib/sources/detect";
@@ -20,6 +21,7 @@ import type { ImportVariant, SourceName, SupplierOrderLine } from "../lib/types"
 import { formatMoney } from "../components/ui/format";
 import {
   DashboardView,
+  type DashboardPlan,
   type DashboardViewData,
   type QuickImportState,
   type SupplierMixItem,
@@ -218,8 +220,21 @@ async function loadShopName(
 // ---------------------------------------------------------------------------
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session, admin } = await authenticate.admin(request);
+  const { session, admin, billing } = await authenticate.admin(request);
   const shop = session.shop;
+  // Started first so the billing call runs alongside the dashboard queries.
+  // Never rejects (a failure just hides the plan card), so it can't go unhandled.
+  const planPromise: Promise<DashboardPlan | undefined> = Promise.all([getPlan(billing), importsThisMonth(shop)])
+    .then(([shopPlan, importsUsed]) => ({
+      name: shopPlan.name,
+      importsUsed,
+      importsLimit: shopPlan.importsPerMonth,
+      upgradeHref: UPGRADE_HREF,
+    }))
+    .catch((error: unknown) => {
+      console.error("Plan usage unavailable", { shop, error });
+      return undefined;
+    });
   const now = Date.now();
   const since30 = new Date(now - 30 * DAY);
   const since60 = new Date(now - 60 * DAY);
@@ -470,7 +485,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     aliexpressConnected: Boolean(settings.aliexpressAccessToken),
   };
 
-  return { data };
+  const plan = await planPromise;
+  return { data, plan };
 };
 
 // ---------------------------------------------------------------------------
@@ -480,7 +496,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 type ActionResult = { ok: false; error: string; url: string };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { session, redirect } = await authenticate.admin(request);
+  const { session, redirect, billing } = await authenticate.admin(request);
   const shop = session.shop;
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "quick-import");
@@ -500,6 +516,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   try {
     // Validates the URL (http/https only) before anything is fetched.
     detectSource(url);
+    const allowance = await canImport(shop, await getPlan(billing));
+    if (!allowance.ok) {
+      return { ok: false, error: allowance.message ?? "You've reached this month's import limit.", url } satisfies ActionResult;
+    }
     const settings = await getSettings(shop);
     const product = await fetchFromUrl(url, settings);
     const saved = await saveToImportList(shop, product, settings);
@@ -520,7 +540,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 // ---------------------------------------------------------------------------
 
 export default function Dashboard() {
-  const { data } = useLoaderData<typeof loader>();
+  const { data, plan } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const shopify = useAppBridge();
 
@@ -546,7 +566,7 @@ export default function Dashboard() {
     lastUrl: result?.url ?? "",
   };
 
-  return <DashboardView data={data} quickImport={quickImport} onQuickImport={onQuickImport} />;
+  return <DashboardView data={data} plan={plan} quickImport={quickImport} onQuickImport={onQuickImport} />;
 }
 
 export const headers: HeadersFunction = (headersArgs) => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { data, useFetcher, useLoaderData, useRouteError, useSearchParams } from "react-router";
+import { data, useFetcher, useLoaderData, useLocation, useRouteError, useSearchParams } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
@@ -190,6 +190,19 @@ export default function SettingsRoute() {
     next.delete("aliexpress_error");
     setParams(next, { replace: true, preventScrollReset: true });
   }, [params, setParams]);
+
+  // Deep links (/app/settings#pricing, #aliexpress, #extension) arrive after the
+  // page-transition exit, when ScrollRestoration has already run, so scroll here.
+  const { hash } = useLocation();
+  useEffect(() => {
+    const id = hash.replace(/^#/, "");
+    if (!/^[a-z-]{1,32}$/.test(id)) return;
+    const frame = requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
 
   // Toast each finished action once.
   const seen = useRef(new WeakSet<object>());

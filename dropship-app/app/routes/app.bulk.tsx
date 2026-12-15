@@ -11,6 +11,7 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
 import db from "../db.server";
 import { getSettings, rulesFrom } from "../lib/settings.server";
+import { canImport, getPlan } from "../lib/plan.server";
 import { aliexpressConfigured } from "../lib/sources/aliexpress.server";
 import {
   importChunk,
@@ -53,7 +54,7 @@ type ActionResult =
   | { intent: "unknown"; error: string };
 
 export const action = async ({ request }: ActionFunctionArgs): Promise<ActionResult> => {
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
   const settings = await getSettings(session.shop);
@@ -65,6 +66,17 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<ActionRes
       items = JSON.parse(String(form.get("items") ?? "[]"));
     } catch {
       return { intent: "import-chunk", chunkId, results: [], deferred: [], error: "The rows couldn't be read. Reload the page and try again." };
+    }
+    // Plan quota: import only what still fits this month; the rest of the
+    // chunk comes back unreported with the limit message as the error.
+    const allowance = await canImport(session.shop, await getPlan(billing), Array.isArray(items) ? items.length : 1);
+    if (!allowance.ok) {
+      const limitError = allowance.message ?? "You've reached this month's import limit.";
+      if (!Array.isArray(items) || allowance.remaining === 0) {
+        return { intent: "import-chunk", chunkId, results: [], deferred: [], error: limitError, limitReached: true };
+      }
+      const res = await importChunk(session.shop, settings, chunkId, items.slice(0, allowance.remaining ?? items.length));
+      return { ...res, error: res.error ?? limitError, limitReached: true };
     }
     return importChunk(session.shop, settings, chunkId, items);
   }
@@ -166,6 +178,8 @@ export default function BulkRoute() {
           return { ...r, status: res.status, message: res.message, importId: res.importId, savedTitle: res.title };
         }
         if (deferred.has(r.key)) return { ...r, status: "queued" };
+        // Over the plan's allowance: keep the row queued so it can resume after an upgrade.
+        if (d.limitReached) return { ...r, status: "queued", message: null };
         return {
           ...r,
           status: "failed",
@@ -174,6 +188,11 @@ export default function BulkRoute() {
       }),
     );
     if (d.error) setChunkError(d.error);
+    // Stop instead of sending every remaining chunk into the same limit.
+    if (d.limitReached) {
+      stopRequested.current = true;
+      setPhase("stopping");
+    }
   }, [importFetcher.state, importFetcher.data]);
 
   // After rows settle from a chunk, continue with the next one.

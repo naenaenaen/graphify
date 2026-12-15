@@ -25,12 +25,13 @@ import {
   type ProductCopySuggestion,
 } from "../lib/ai.server";
 import type { ProductOption } from "../lib/types";
+import { UPGRADE_HREF, featureLockedMessage, getPlan } from "../lib/plan.server";
 
 export type AiIntent = "rewrite" | "translate";
 
 export type AiActionResult =
   | { ok: true; intent: AiIntent; productId: string; suggestion: ProductCopySuggestion }
-  | { ok: false; error: string; code?: string; retryAfter?: number };
+  | { ok: false; error: string; code?: string; retryAfter?: number; upgradeHref?: string };
 
 // ---------------------------------------------------------------------------
 // Per-shop rate limit: 20 requests per rolling minute, in memory.
@@ -117,11 +118,17 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
   const shop = session.shop;
 
   if (request.method !== "POST") {
     return fail("Use POST to request a suggestion.", 405);
+  }
+
+  // AI copy is a paid feature (Pro and up).
+  const plan = await getPlan(billing);
+  if (!plan.features.aiCopy) {
+    return fail(featureLockedMessage("aiCopy"), 402, { code: "plan_required", upgradeHref: UPGRADE_HREF });
   }
 
   try {

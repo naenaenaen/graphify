@@ -8,10 +8,13 @@ export interface AppShellProps {
   className?: string;
 }
 
-/** Wraps a page in the layered backdrop and a centred 1200px content column. */
+/**
+ * Wraps a page in the backdrop and a centred 1200px content column. App pages
+ * sit on #F5F5F7 with white cards; backdrop="hero" uses the white canvas.
+ */
 export function AppShell({ children, backdrop = "app", className }: AppShellProps) {
   return (
-    <div className={cx("df-root df-shell", className)}>
+    <div className={cx("df-root df-shell", `df-shell--${backdrop}`, className)}>
       <Backdrop variant={backdrop} />
       <main className="df-shell__content">{children}</main>
     </div>

@@ -14,6 +14,7 @@ import type { ShopSettings } from "@prisma/client";
 import db from "../db.server";
 import { normalizeExtensionPayload } from "../lib/sources/page.server";
 import { saveToImportList } from "../lib/importer.server";
+import { canImport, getPlanForShop } from "../lib/plan.server";
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const RATE_LIMIT = 60;
@@ -112,6 +113,12 @@ function editUrl(shop: string, id: string): string {
   return `https://admin.shopify.com/store/${encodeURIComponent(handle)}/apps/${encodeURIComponent(apiKey)}/app/import/${encodeURIComponent(id)}`;
 }
 
+function upgradeUrl(shop: string): string {
+  const handle = shop.replace(/\.myshopify\.com$/i, "");
+  const app = process.env.SHOPIFY_APP_HANDLE || process.env.SHOPIFY_API_KEY || "";
+  return `https://admin.shopify.com/store/${encodeURIComponent(handle)}/apps/${encodeURIComponent(app)}/app/billing`;
+}
+
 // --- Handlers ---------------------------------------------------------------
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -164,6 +171,16 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   } catch (e) {
     const message = e instanceof Error && e.message ? e.message : "Product data is invalid.";
     return fail(request, 400, message);
+  }
+
+  // Plan quota: no merchant request here, so read the plan with the shop's offline session.
+  const allowance = await canImport(settings.shop, await getPlanForShop(settings.shop));
+  if (!allowance.ok) {
+    return json(
+      request,
+      { ok: false, error: allowance.message ?? "You've reached this month's import limit.", upgradeUrl: upgradeUrl(settings.shop) },
+      402,
+    );
   }
 
   try {

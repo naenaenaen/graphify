@@ -1,57 +1,90 @@
 /* ==========================================================================
    DropFlow design system
-   Warm, layered, Apple-grade. Tokens first, then base, then df- components.
+   Apple-grade neutral: white / #F5F5F7 canvas, #1D1D1F ink, one blue action
+   colour, brand gradient only in art. Tokens first, then base, then df-.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
    1. Tokens
+   Neutral canvas, ONE action colour (Apple blue), status colours for status
+   only, and a single brand gradient reserved for art. See docs/DESIGN.md.
+   Contrast (WCAG): ink 16.8:1 on white / 15.5:1 on #F5F5F7; ink-2 and ink-3
+   5.07:1 on white / 4.66:1 on #F5F5F7; white on accent 4.70:1; link
+   5.57:1 on white.
    -------------------------------------------------------------------------- */
 :root {
   color-scheme: light dark;
 
-  /* Canvas and ink */
-  --df-canvas: #f7f4ee;
-  --df-canvas-raised: #fbf9f5;
-  --df-canvas-sunken: #efebe3;
-  --df-ink: #1f1e1b;
-  --df-ink-2: #6b6860;
-  --df-ink-3: #9a968c;
-  --df-ink-inverse: #fbf9f5;
-  --df-hairline: rgba(31, 30, 27, 0.08);
-  --df-hairline-strong: rgba(31, 30, 27, 0.14);
-  --df-fill: rgba(31, 30, 27, 0.04);
-  --df-fill-hover: rgba(31, 30, 27, 0.07);
-  --df-fill-active: rgba(31, 30, 27, 0.1);
+  /* Canvas */
+  --df-canvas: #ffffff; /* page */
+  --df-canvas-alt: #f5f5f7; /* alternate section bands, app background */
+  --df-canvas-raised: #ffffff; /* cards, popovers */
+  --df-canvas-sunken: #f5f5f7; /* wells, thumbnails, inputs at rest */
+  --df-app-bg: #f5f5f7; /* AppShell background: white cards sit on it */
+  --df-dark: #000000; /* full-bleed showcase */
+  --df-dark-alt: #0b0b0f;
+  --df-dark-raised: #1d1d1f;
 
-  /* Accent */
-  --df-accent: #d97757;
-  --df-accent-hover: #c4673f;
-  --df-accent-pressed: #b25a35;
-  --df-accent-top: #e48e70;
-  --df-accent-soft: rgba(217, 119, 87, 0.12);
-  --df-accent-soft-2: rgba(217, 119, 87, 0.2);
-  --df-accent-ink: #a8502f;
-  --df-indigo: #3b3f8f;
-  --df-indigo-soft: rgba(59, 63, 143, 0.1);
-  --df-peach: #f2c4a8;
-  --df-sand: #e8dcc4;
+  /* Ink */
+  --df-ink: #1d1d1f;
+  --df-ink-2: #6e6e73; /* secondary copy, subtitles, labels */
+  --df-ink-strong-2: #424245; /* stronger secondary: badges, table text on fills */
+  --df-ink-3: #6e6e73; /* meta. Same value as ink-2 on purpose: hierarchy comes from size, never from fainter grey */
+  --df-ink-4: #86868b; /* decorative / disabled only. Never for text under 17px */
+  --df-ink-inverse: #ffffff;
+  --df-hairline: rgba(0, 0, 0, 0.08);
+  --df-hairline-strong: #d2d2d7;
+  --df-fill: rgba(0, 0, 0, 0.03);
+  --df-fill-hover: rgba(0, 0, 0, 0.05);
+  --df-fill-active: rgba(0, 0, 0, 0.08);
+  --df-fill-quaternary: #e8e8ed;
 
-  /* Status */
-  --df-success: #2f8f6b;
-  --df-success-soft: rgba(47, 143, 107, 0.12);
-  --df-warning: #c98a1b;
-  --df-warning-ink: #8f6010;
-  --df-warning-soft: rgba(201, 138, 27, 0.14);
-  --df-critical: #c2463d;
-  --df-critical-hover: #a93a32;
-  --df-critical-soft: rgba(194, 70, 61, 0.11);
+  /* Action: the only accent. Interactive elements only. */
+  --df-accent: #0071e3;
+  --df-accent-hover: #0066cc;
+  --df-accent-pressed: #0058b0;
+  --df-accent-top: #0071e3; /* legacy name: gradients built from top->accent now render solid */
+  --df-accent-ink: #0066cc; /* links and accent text */
+  --df-link: #0066cc;
+  --df-link-on-dark: #2997ff;
+  --df-accent-soft: rgba(0, 0, 0, 0.04); /* legacy name: now a NEUTRAL fill, so old peach chips go grey */
+  --df-accent-soft-2: rgba(0, 113, 227, 0.14); /* focus halo, selection */
+  --df-focus-halo: rgba(0, 113, 227, 0.22);
 
-  /* Suppliers */
+  /* Brand gradient: art, app icon, highlighted plan border, dark showcase glow. Never UI fill. */
+  --df-brand-indigo: #3634d1;
+  --df-brand-violet: #8b3dff;
+  --df-brand-coral: #ff7a5c;
+  --df-brand-gradient: linear-gradient(120deg, #3634d1 0%, #8b3dff 58%, #ff7a5c 100%);
+  --df-brand-glow:
+    radial-gradient(40% 55% at 30% 50%, rgba(54, 52, 209, 0.42), transparent 70%),
+    radial-gradient(36% 50% at 62% 45%, rgba(139, 61, 255, 0.36), transparent 70%),
+    radial-gradient(22% 34% at 82% 60%, rgba(255, 122, 92, 0.26), transparent 70%);
+
+  /* Legacy names kept so feature CSS keeps compiling; all neutral now */
+  --df-indigo: #6e6e73;
+  --df-indigo-soft: rgba(0, 0, 0, 0.04);
+  --df-peach: #e8e8ed;
+  --df-sand: #f5f5f7;
+
+  /* Status: meaning only (dots, badges, deltas, alerts). Text values pass 4.5:1 on white and #F5F5F7. */
+  --df-success: #1d7552; /* 5.65:1 on white; 4.66:1 as badge text on its soft fill over #F5F5F7 */
+  --df-success-soft: rgba(29, 117, 82, 0.08);
+  --df-on-success: #ffffff; /* glyphs on a solid success fill */
+  --df-warning: #b64400;
+  --df-warning-ink: #b64400;
+  --df-warning-soft: rgba(182, 68, 0, 0.08);
+  --df-critical: #d70015;
+  --df-critical-hover: #b80012;
+  --df-critical-soft: rgba(215, 0, 21, 0.05); /* keeps critical badge text >= 4.5:1 on #F5F5F7 */
+  --df-critical-solid: #d70015; /* solid fills under white text (both modes) */
+
+  /* Suppliers: 8px dots only, inside neutral pills */
   --df-src-aliexpress: #e8562a;
   --df-src-alibaba: #f2a33a;
   --df-src-temu: #b84a12;
   --df-src-temu-bright: #f26b1d;
-  --df-src-other: #6b6860;
+  --df-src-other: #86868b;
 
   /* Type */
   --df-font: "Inter var", Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text",
@@ -61,18 +94,25 @@
   --df-text-13: 13px;
   --df-text-15: 15px;
   --df-text-17: 17px;
+  --df-text-21: 21px;
   --df-text-22: 22px;
+  --df-text-24: 24px;
   --df-text-28: 28px;
+  --df-text-32: 32px;
   --df-text-40: 40px;
+  --df-text-48: 48px;
   --df-text-56: 56px;
-  --df-tracking-display: -0.022em;
-  --df-tracking-tight: -0.011em;
+  --df-text-64: 64px;
+  --df-text-80: 80px;
+  --df-tracking-hero: -0.03em; /* 64-80px */
+  --df-tracking-display: -0.022em; /* 28-56px */
+  --df-tracking-tight: -0.011em; /* 17-24px */
 
   /* Radii */
   --df-radius-control: 10px;
-  --df-radius-card: 16px;
-  --df-radius-hero: 24px;
-  --df-radius-pill: 999px;
+  --df-radius-card: 18px;
+  --df-radius-hero: 28px;
+  --df-radius-pill: 980px;
 
   /* Spacing (4-pt) */
   --df-space-1: 4px;
@@ -85,22 +125,23 @@
   --df-space-10: 40px;
   --df-space-12: 48px;
   --df-space-16: 64px;
+  --df-space-section: 128px; /* marketing section padding; 96 at <=1068, 72 at <=734 */
   --df-gutter: 32px;
   --df-content-max: 1200px;
 
-  /* Elevation */
-  --df-shadow-1: 0 1px 1px rgba(31, 30, 27, 0.04), 0 2px 6px -2px rgba(31, 30, 27, 0.06);
-  --df-shadow-2: 0 1px 1px rgba(31, 30, 27, 0.04), 0 8px 24px -8px rgba(31, 30, 27, 0.12);
-  --df-shadow-3: 0 1px 2px rgba(31, 30, 27, 0.05), 0 16px 40px -12px rgba(31, 30, 27, 0.18),
-    0 4px 12px -6px rgba(31, 30, 27, 0.08);
-  --df-shadow-accent: 0 1px 1px rgba(168, 80, 47, 0.2), 0 6px 16px -6px rgba(217, 119, 87, 0.55);
+  /* Elevation (Apple store cards) */
+  --df-shadow-1: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --df-shadow-2: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 2px 4px 12px rgba(0, 0, 0, 0.07);
+  --df-shadow-3: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 2px 8px 24px 2px rgba(0, 0, 0, 0.09);
+  --df-shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.08); /* legacy name: no coloured shadows */
 
-  /* Glass */
-  --df-glass: rgba(255, 255, 255, 0.62);
-  --df-glass-strong: rgba(255, 255, 255, 0.8);
-  --df-glass-border: rgba(255, 255, 255, 0.55);
-  --df-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --df-glass-blur: saturate(180%) blur(24px);
+  /* Surfaces. "Glass" is now near-opaque white; true translucency only on sticky bars. */
+  --df-glass: rgba(255, 255, 255, 0.94);
+  --df-glass-strong: #ffffff;
+  --df-glass-border: transparent;
+  --df-glass-highlight: inset 0 0 0 0 transparent;
+  --df-glass-blur: saturate(180%) blur(20px);
+  --df-bar: rgba(250, 250, 252, 0.8); /* sticky nav / bottom bar */
 
   /* Focus */
   --df-focus-ring: 0 0 0 2px var(--df-canvas), 0 0 0 4px var(--df-accent);
@@ -113,63 +154,86 @@
 
   /* Background art */
   --df-art-opacity: 1;
-  --df-contour-opacity: 0.5;
-  --df-grain-opacity: 0.06;
+  --df-contour-opacity: 0.22;
+  --df-grain-opacity: 0.025;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --df-canvas: #161513;
-    --df-canvas-raised: #1d1c19;
-    --df-canvas-sunken: #11100f;
-    --df-ink: #f2efe8;
-    --df-ink-2: #b3ada2;
-    --df-ink-3: #7f7a70;
-    --df-ink-inverse: #1f1e1b;
-    --df-hairline: rgba(242, 239, 232, 0.09);
-    --df-hairline-strong: rgba(242, 239, 232, 0.16);
-    --df-fill: rgba(242, 239, 232, 0.05);
-    --df-fill-hover: rgba(242, 239, 232, 0.08);
-    --df-fill-active: rgba(242, 239, 232, 0.12);
+    --df-canvas: #000000;
+    --df-canvas-alt: #1d1d1f;
+    --df-canvas-raised: #1c1c1e;
+    --df-canvas-sunken: #161617;
+    --df-app-bg: #000000;
+    --df-dark: #000000;
+    --df-dark-alt: #0b0b0f;
+    --df-dark-raised: #1d1d1f;
 
-    --df-accent: #e08566;
-    --df-accent-hover: #ea9677;
-    --df-accent-pressed: #d0714f;
-    --df-accent-top: #eda088;
-    --df-accent-soft: rgba(224, 133, 102, 0.16);
-    --df-accent-soft-2: rgba(224, 133, 102, 0.26);
-    --df-accent-ink: #f0a487;
-    --df-indigo: #8d91e0;
-    --df-indigo-soft: rgba(141, 145, 224, 0.14);
+    --df-ink: #f5f5f7;
+    --df-ink-2: #a1a1a6; /* 8.2:1 on #000, 6.5:1 on #1D1D1F */
+    --df-ink-strong-2: #d2d2d7;
+    --df-ink-3: #98989d; /* 5.9:1 on #1D1D1F, 4.85:1 on #2C2C2E */
+    --df-ink-4: #6e6e73;
+    --df-ink-inverse: #1d1d1f;
+    --df-hairline: rgba(255, 255, 255, 0.1);
+    --df-hairline-strong: #424245;
+    --df-fill: rgba(255, 255, 255, 0.04);
+    --df-fill-hover: rgba(255, 255, 255, 0.07);
+    --df-fill-active: rgba(255, 255, 255, 0.11);
+    --df-fill-quaternary: #333336;
 
-    --df-success: #4fb08a;
-    --df-success-soft: rgba(79, 176, 138, 0.16);
-    --df-warning: #e0a53c;
-    --df-warning-ink: #e9b65a;
-    --df-warning-soft: rgba(224, 165, 60, 0.16);
-    --df-critical: #e06a60;
-    --df-critical-hover: #ea7f76;
-    --df-critical-soft: rgba(224, 106, 96, 0.16);
+    --df-accent: #0071e3; /* white on it: 4.70:1 */
+    --df-accent-hover: #0068d6; /* white 5.31:1 (#0077ED was 4.32:1) */
+    --df-accent-pressed: #0066cc;
+    --df-accent-top: #0071e3;
+    --df-accent-ink: #2997ff; /* 6.96:1 on #000 */
+    --df-link: #2997ff;
+    --df-accent-soft: rgba(255, 255, 255, 0.06);
+    --df-accent-soft-2: rgba(41, 151, 255, 0.2);
+    --df-focus-halo: rgba(41, 151, 255, 0.3);
+    --df-indigo: #a1a1a6;
+    --df-indigo-soft: rgba(255, 255, 255, 0.06);
+    --df-peach: #333336;
+    --df-sand: #1d1d1f;
+
+    --df-success: #30d158;
+    --df-success-soft: rgba(48, 209, 88, 0.14);
+    --df-on-success: #000000; /* white on #30D158 is 2.0:1; black is 10.4:1 */
+    --df-warning: #ff9f0a;
+    --df-warning-ink: #ff9f0a;
+    --df-warning-soft: rgba(255, 159, 10, 0.14);
+    --df-critical: #ff6961;
+    --df-critical-hover: #ff453a;
+    --df-critical-soft: rgba(255, 105, 97, 0.14);
 
     --df-src-temu: #d8682a;
+    --df-src-other: #98989d;
 
-    --df-shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
-    --df-shadow-2: 0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-    --df-shadow-3: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 40px -12px rgba(0, 0, 0, 0.6),
-      0 4px 12px -6px rgba(0, 0, 0, 0.4);
-    --df-shadow-accent: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 18px -6px rgba(224, 133, 102, 0.45);
+    --df-shadow-1: 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+    --df-shadow-2: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+    --df-shadow-3: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+    --df-shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.4);
 
-    --df-glass: rgba(38, 36, 33, 0.6);
-    --df-glass-strong: rgba(44, 42, 38, 0.82);
-    --df-glass-border: rgba(255, 255, 255, 0.07);
-    --df-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --df-glass: rgba(28, 28, 30, 0.94);
+    --df-glass-strong: #1c1c1e;
+    --df-bar: rgba(22, 22, 23, 0.8);
 
-    --df-art-opacity: 0.42;
-    --df-contour-opacity: 0.22;
-    --df-grain-opacity: 0.08;
+    --df-art-opacity: 0.55;
+    --df-contour-opacity: 0.1;
+    --df-grain-opacity: 0.04;
   }
 }
 
+@media (max-width: 1068px) {
+  :root {
+    --df-space-section: 96px;
+  }
+}
+@media (max-width: 734px) {
+  :root {
+    --df-space-section: 72px;
+  }
+}
 @media (max-width: 640px) {
   :root {
     --df-gutter: 16px;
@@ -190,8 +254,8 @@ body {
   color: var(--df-ink);
   font-family: var(--df-font);
   font-size: var(--df-text-15);
-  line-height: 1.5;
-  letter-spacing: -0.006em;
+  line-height: 1.47;
+  letter-spacing: -0.009em;
   font-feature-settings: "cv11", "ss01", "ss03";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -220,7 +284,7 @@ body {
 /* Zero specificity so component classes (cards, buttons, list rows that
    render as links) win without needing `.df-root a.foo` overrides. */
 :where(.df-root a) {
-  color: var(--df-accent-ink);
+  color: var(--df-link);
   text-decoration: none;
   text-underline-offset: 3px;
 }
@@ -231,7 +295,7 @@ body {
 }
 
 ::selection {
-  background: var(--df-accent-soft-2);
+  background: rgba(0, 113, 227, 0.2);
 }
 
 .df-root :focus {
@@ -241,15 +305,22 @@ body {
 .df-root :focus-visible {
   outline: 2px solid var(--df-accent);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
-/* Typography helpers */
+/* Typography helpers. Weights: 400 body, 500 controls, 600 headings. Never 700+. */
+.df-hero-title {
+  font-size: clamp(var(--df-text-48), 6.4vw, var(--df-text-80));
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-hero);
+  text-wrap: balance;
+}
 .df-display {
   font-size: var(--df-text-56);
-  line-height: 1.04;
+  line-height: 1.05;
   font-weight: 600;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .df-h1 {
   font-size: var(--df-text-40);
@@ -259,7 +330,7 @@ body {
 }
 .df-h2 {
   font-size: var(--df-text-28);
-  line-height: 1.18;
+  line-height: 1.16;
   font-weight: 600;
   letter-spacing: var(--df-tracking-display);
 }
@@ -267,7 +338,7 @@ body {
   font-size: var(--df-text-22);
   line-height: 1.25;
   font-weight: 600;
-  letter-spacing: var(--df-tracking-display);
+  letter-spacing: -0.016em;
 }
 .df-h4 {
   font-size: var(--df-text-17);
@@ -275,9 +346,24 @@ body {
   font-weight: 600;
   letter-spacing: var(--df-tracking-tight);
 }
+/* Marketing subhead / lead: 21px regular, secondary ink */
+.df-lead {
+  font-size: var(--df-text-21);
+  line-height: 1.38;
+  font-weight: 400;
+  letter-spacing: var(--df-tracking-tight);
+  color: var(--df-ink-2);
+  text-wrap: pretty;
+}
+/* Marketing body: 17px */
+.df-body-lg {
+  font-size: var(--df-text-17);
+  line-height: 1.47;
+  letter-spacing: -0.016em;
+}
 .df-body {
   font-size: var(--df-text-15);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .df-small {
   font-size: var(--df-text-13);
@@ -285,14 +371,33 @@ body {
 }
 .df-caption {
   font-size: var(--df-text-12);
-  line-height: 1.4;
+  line-height: 1.33;
 }
 .df-eyebrow {
-  font-size: var(--df-text-12);
+  /* Apple-style eyebrow: sentence case, semibold, no tracking. Uppercase
+     tracked labels read as "admin template", not premium. */
+  font-size: var(--df-text-13);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--df-accent-ink);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--df-ink-2);
+}
+/* Links: the only coloured text besides status */
+.df-link {
+  color: var(--df-link) !important;
+  font-weight: 400;
+  text-decoration: none;
+}
+.df-link:hover {
+  text-decoration: underline;
+}
+/* Brand gradient text: at most ONE headline word per page, >=40px only */
+.df-text-brand {
+  background: var(--df-brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .df-muted {
   color: var(--df-ink-2);
@@ -415,18 +520,23 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. Backdrop: aurora + contours + grain, never a flat fill
+   3. Backdrop: a soft light field at the top of the page that fades into the
+   canvas. It is absolutely positioned at the top of its container (not
+   fixed) and masked to transparent over its lower 55%, so it can never end
+   in a hard seam whatever the page length or screenshot mode. Below it the
+   page is the flat canvas colour of the container (Apple product pages).
    -------------------------------------------------------------------------- */
 .df-backdrop {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(640px, 100vh, 1000px);
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.55), transparent 60%),
-    linear-gradient(180deg, var(--df-canvas-raised) 0%, var(--df-canvas) 45%, var(--df-canvas-sunken) 100%);
-  contain: strict;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0, 0, 0, 0.5) 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0, 0, 0, 0.5) 72%, transparent 100%);
 }
 
 .df-backdrop__layer {
@@ -436,30 +546,23 @@ body {
 }
 
 .df-backdrop__aurora {
-  inset: -18% -14%;
   background-image: url("/art/aurora.svg");
   background-size: cover;
   background-position: 50% 0%;
-  opacity: calc(var(--df-art-opacity) * var(--df-aurora-strength, 0.9));
-  will-change: transform;
-  transform-origin: 50% 40%;
+  opacity: calc(var(--df-art-opacity) * var(--df-aurora-strength, 1));
 }
 
 .df-backdrop__aurora--secondary {
-  background-position: 30% 100%;
-  transform: scaleX(-1) rotate(180deg);
-  opacity: calc(var(--df-art-opacity) * var(--df-aurora-strength, 0.9) * 0.45);
-  mix-blend-mode: multiply;
+  display: none;
 }
 
 .df-backdrop__contours {
   background-image: url("/art/contours.svg");
-  background-size: 1400px auto;
+  background-size: 1600px auto;
   background-position: 100% 0;
-  background-repeat: no-repeat;
   opacity: var(--df-contour-opacity);
-  -webkit-mask-image: radial-gradient(80% 70% at 85% 10%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(80% 70% at 85% 10%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 80% at 80% 0%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(70% 80% at 80% 0%, #000 10%, transparent 70%);
 }
 
 .df-backdrop__grain {
@@ -471,47 +574,50 @@ body {
 }
 
 .df-backdrop__vignette {
-  background: radial-gradient(140% 100% at 50% 0%, transparent 55%, rgba(31, 30, 27, 0.06) 100%);
+  display: none;
 }
 
+/* hero: full glow, centred behind the product visual (landing, onboarding) */
+.df-backdrop--hero {
+  height: clamp(720px, 110vh, 1100px);
+}
 .df-backdrop--hero .df-backdrop__aurora {
-  --df-aurora-strength: 1;
-  background-position: 50% 10%;
+  background-position: 70% 0%;
 }
 .df-backdrop--hero .df-backdrop__contours {
-  -webkit-mask-image: radial-gradient(90% 80% at 50% 30%, #000 25%, transparent 80%);
-  mask-image: radial-gradient(90% 80% at 50% 30%, #000 25%, transparent 80%);
-  background-position: 50% 0;
-  background-size: 1800px auto;
+  -webkit-mask-image: radial-gradient(60% 70% at 85% 0%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(60% 70% at 85% 0%, #000 10%, transparent 70%);
 }
 
+/* app: quiet light from above, faint glow, behind data */
+.df-backdrop--app .df-backdrop__aurora {
+  --df-aurora-strength: 0.7;
+}
+.df-backdrop--app .df-backdrop__contours {
+  opacity: calc(var(--df-contour-opacity) * 0.6);
+}
+
+/* quiet: light field only */
+.df-backdrop--quiet {
+  height: clamp(480px, 70vh, 720px);
+}
 .df-backdrop--quiet .df-backdrop__aurora {
-  --df-aurora-strength: 0.42;
+  --df-aurora-strength: 0.4;
 }
 .df-backdrop--quiet .df-backdrop__contours {
-  opacity: calc(var(--df-contour-opacity) * 0.55);
+  display: none;
 }
 
 @media (prefers-color-scheme: dark) {
-  .df-backdrop {
-    background:
-      radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.035), transparent 60%),
-      linear-gradient(180deg, #1a1917 0%, var(--df-canvas) 50%, #121110 100%);
-  }
   .df-backdrop__aurora {
     mix-blend-mode: screen;
-  }
-  .df-backdrop__aurora--secondary {
-    mix-blend-mode: screen;
+    filter: invert(1) hue-rotate(180deg);
   }
   .df-backdrop__contours {
     filter: invert(1);
   }
   .df-backdrop__grain {
     mix-blend-mode: overlay;
-  }
-  .df-backdrop__vignette {
-    background: radial-gradient(140% 100% at 50% 0%, transparent 50%, rgba(0, 0, 0, 0.35) 100%);
   }
 }
 
@@ -523,6 +629,10 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   isolation: isolate;
+  background: var(--df-app-bg);
+}
+.df-shell--hero {
+  background: var(--df-canvas);
 }
 .df-shell__content {
   position: relative;
@@ -542,6 +652,139 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--df-space-6);
+}
+
+/* --------------------------------------------------------------------------
+   4b. Marketing sections (landing). Full-bleed bands; alternate white and
+   #F5F5F7; exactly one dark showcase per page.
+   -------------------------------------------------------------------------- */
+.df-section {
+  position: relative;
+  padding: var(--df-space-section) var(--df-gutter);
+  background: var(--df-canvas);
+}
+.df-section--alt {
+  background: var(--df-canvas-alt);
+}
+.df-section--tight {
+  padding-top: calc(var(--df-space-section) * 0.5);
+  padding-bottom: calc(var(--df-space-section) * 0.5);
+}
+.df-section__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--df-content-max);
+  margin: 0 auto;
+}
+
+/* Dark showcase: #000 with a restrained brand glow. Remaps tokens so any kit
+   component inside renders correctly on dark. */
+.df-section--dark,
+.df-on-dark {
+  --df-canvas: #000000;
+  --df-canvas-alt: #1d1d1f;
+  --df-canvas-raised: #1d1d1f;
+  --df-canvas-sunken: #161617;
+  --df-ink: #f5f5f7;
+  --df-ink-2: #a1a1a6;
+  --df-ink-strong-2: #d2d2d7;
+  --df-ink-3: #a1a1a6;
+  --df-hairline: rgba(255, 255, 255, 0.12);
+  --df-hairline-strong: #424245;
+  --df-fill: rgba(255, 255, 255, 0.05);
+  --df-fill-hover: rgba(255, 255, 255, 0.08);
+  --df-fill-active: rgba(255, 255, 255, 0.12);
+  --df-link: #2997ff;
+  --df-accent-ink: #2997ff;
+  --df-glass: rgba(29, 29, 31, 0.9);
+  --df-glass-strong: #1d1d1f;
+  --df-shadow-2: 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --df-shadow-3: 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --df-ink-4: #6e6e73; /* 3.3:1 on #1D1D1F for decorative glyphs and bars */
+  /* status hues tuned for black: the light values (#1D7552, #B64400) fall to ~2.9:1 here */
+  --df-success: #30d158;
+  --df-success-soft: rgba(48, 209, 88, 0.16);
+  --df-on-success: #000000;
+  --df-warning: #ff9f0a;
+  --df-warning-ink: #ff9f0a;
+  --df-warning-soft: rgba(255, 159, 10, 0.16);
+  --df-critical: #ff6961;
+  --df-critical-soft: rgba(255, 105, 97, 0.16);
+  --df-fill-quaternary: #333336;
+  color: var(--df-ink);
+}
+.df-section--dark {
+  background: #000;
+  overflow: hidden;
+  isolation: isolate;
+}
+.df-section--dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--df-brand-glow);
+  opacity: 0.55;
+  filter: blur(40px);
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 60%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(70% 70% at 50% 60%, #000 20%, transparent 75%);
+}
+
+/* Standalone glow for hero art and the highlighted pricing plan */
+.df-glow {
+  position: absolute;
+  inset: -10% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--df-brand-glow);
+  filter: blur(48px);
+  opacity: 0.35;
+}
+
+/* Highlighted plan / featured card: 2px brand-gradient border */
+/* Drawn as an overlay ring so the featured card's content lines up
+   exactly with its unbordered neighbours (no 2px layout shift). */
+.df-card--featured {
+  position: relative;
+}
+.df-card--featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--df-brand-gradient);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Translucent sticky bar (nav, mobile CTA) */
+.df-bar {
+  background: var(--df-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--df-hairline);
+}
+
+/* Reassurance line under CTAs: 14px secondary ink, never tertiary */
+.df-reassure {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  font-size: 14px;
+  line-height: 1.43;
+  color: var(--df-ink-2);
+}
+.df-reassure > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* --------------------------------------------------------------------------
@@ -615,40 +858,21 @@ body {
   background: var(--df-glass);
   -webkit-backdrop-filter: var(--df-glass-blur);
   backdrop-filter: var(--df-glass-blur);
-  border: 1px solid var(--df-glass-border);
-  box-shadow: var(--df-glass-highlight), var(--df-shadow-2);
+  box-shadow: var(--df-shadow-2);
 }
 
+/* Card: white on the #F5F5F7 app background (Apple store pattern). No tint, no sheen, no coloured border. */
 .df-card {
   position: relative;
   display: block;
   border-radius: var(--df-radius-card);
-  background: var(--df-glass);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
-  border: 1px solid var(--df-glass-border);
-  box-shadow:
-    var(--df-glass-highlight),
-    0 0 0 0.5px var(--df-hairline),
-    var(--df-shadow-2);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
   color: inherit;
   text-align: left;
 }
-/* faint top sheen, like light catching the edge of glass */
 .df-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 38%);
-  opacity: 0.6;
-}
-@media (prefers-color-scheme: dark) {
-  .df-card::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 40%);
-    opacity: 1;
-  }
+  content: none;
 }
 .df-card > * {
   position: relative;
@@ -673,14 +897,11 @@ body {
 }
 .df-card--interactive {
   cursor: pointer;
-  transition: box-shadow var(--df-dur) var(--df-ease), border-color var(--df-dur) var(--df-ease);
+  transition: box-shadow 300ms cubic-bezier(0, 0, 0.5, 1);
   text-decoration: none !important;
 }
 .df-card--interactive:hover {
-  box-shadow:
-    var(--df-glass-highlight),
-    0 0 0 0.5px var(--df-hairline-strong),
-    var(--df-shadow-3);
+  box-shadow: var(--df-shadow-3);
 }
 .df-card--interactive:focus-visible {
   outline: none;
@@ -708,20 +929,20 @@ body {
    -------------------------------------------------------------------------- */
 .df-btn {
   --df-btn-h: 36px;
-  --df-btn-px: 14px;
+  --df-btn-px: 18px;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   height: var(--df-btn-h);
   padding: 0 var(--df-btn-px);
   border: 0;
-  border-radius: var(--df-radius-control);
+  border-radius: var(--df-radius-pill);
   font-family: inherit;
-  font-size: var(--df-text-13);
-  font-weight: 560;
-  letter-spacing: -0.005em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -741,16 +962,15 @@ body {
 }
 .df-btn--sm {
   --df-btn-h: 30px;
-  --df-btn-px: 11px;
-  font-size: var(--df-text-12);
-  border-radius: 8px;
+  --df-btn-px: 14px;
+  font-size: var(--df-text-13);
   gap: 5px;
 }
 .df-btn--lg {
-  --df-btn-h: 44px;
-  --df-btn-px: 20px;
-  font-size: var(--df-text-15);
-  border-radius: 12px;
+  --df-btn-h: 48px;
+  --df-btn-px: 28px;
+  font-size: var(--df-text-17);
+  letter-spacing: -0.016em;
   gap: 8px;
 }
 .df-btn--block {
@@ -761,68 +981,59 @@ body {
   width: var(--df-btn-h);
 }
 
-/* primary: clay with a soft top highlight */
+/* primary: the one action colour, solid, no gradient, no coloured shadow */
 .df-btn--primary {
   color: #fff !important;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, var(--df-accent-top) 0%, var(--df-accent) 52%, var(--df-accent-hover) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(120, 50, 22, 0.18),
-    0 0 0 0.5px rgba(150, 66, 34, 0.45),
-    var(--df-shadow-accent);
-  text-shadow: 0 1px 0 rgba(120, 50, 22, 0.18);
+  background: var(--df-accent);
 }
 .df-btn--primary:hover {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, var(--df-accent) 0%, var(--df-accent-hover) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(120, 50, 22, 0.2),
-    0 0 0 0.5px rgba(150, 66, 34, 0.55),
-    0 1px 1px rgba(168, 80, 47, 0.2),
-    0 10px 22px -8px rgba(217, 119, 87, 0.6);
+  background: var(--df-accent-hover);
 }
 .df-btn--primary:active {
-  background: linear-gradient(180deg, var(--df-accent-hover) 0%, var(--df-accent-pressed) 100%);
-  box-shadow:
-    inset 0 1px 2px rgba(90, 36, 14, 0.25),
-    0 0 0 0.5px rgba(150, 66, 34, 0.55);
-}
-.df-btn--primary:focus-visible {
-  box-shadow: var(--df-focus-ring), var(--df-shadow-accent) !important;
+  background: var(--df-accent-pressed);
 }
 
+/* secondary: neutral. White pill with a hairline on light, soft fill on dark */
 .df-btn--secondary {
   color: var(--df-ink) !important;
-  background: linear-gradient(180deg, var(--df-glass-strong), var(--df-glass));
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 0 0 1px var(--df-hairline-strong),
-    0 1px 2px rgba(31, 30, 27, 0.06);
-}
-@media (prefers-color-scheme: dark) {
-  .df-btn--secondary {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 0 0 1px var(--df-hairline-strong),
-      0 1px 2px rgba(0, 0, 0, 0.3);
-  }
+  background: var(--df-canvas-raised);
+  box-shadow: inset 0 0 0 1px var(--df-hairline-strong);
 }
 .df-btn--secondary:hover {
-  background: var(--df-glass-strong);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 0 0 1px var(--df-hairline-strong),
-    0 4px 12px -4px rgba(31, 30, 27, 0.14);
+  background: var(--df-fill-hover);
+  box-shadow: inset 0 0 0 1px var(--df-hairline-strong);
 }
 .df-btn--secondary:active {
   background: var(--df-fill-active);
-  box-shadow: inset 0 1px 2px rgba(31, 30, 27, 0.08), 0 0 0 1px var(--df-hairline-strong);
+}
+.df-section--dark .df-btn--secondary,
+.df-on-dark .df-btn--secondary {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+/* outline: Apple's blue secondary CTA (marketing pairs: primary + outline) */
+.df-btn--outline {
+  color: var(--df-link) !important;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--df-link);
+}
+.df-btn--outline:hover {
+  color: #fff !important;
+  background: var(--df-accent);
+  box-shadow: inset 0 0 0 1px var(--df-accent);
+}
+
+/* link: text-only blue action, e.g. "Learn more >" */
+.df-btn--link {
+  --df-btn-px: 4px;
+  color: var(--df-link) !important;
+  background: transparent;
+  font-weight: 400;
+}
+.df-btn--link:hover .df-btn__label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .df-btn--ghost {
@@ -839,26 +1050,21 @@ body {
 
 .df-btn--danger {
   color: #fff !important;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, #d0574e 0%, var(--df-critical) 55%, var(--df-critical-hover) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 0 0.5px rgba(140, 40, 34, 0.5),
-    0 6px 16px -6px rgba(194, 70, 61, 0.5);
+  /* always the solid red: white on #D70015 is 5.38:1; on dark-mode #FF6961 it would be 2.8:1 */
+  background: var(--df-critical-solid);
 }
-.df-btn--danger:hover {
-  background: linear-gradient(180deg, var(--df-critical) 0%, var(--df-critical-hover) 100%);
+.df-btn--danger:hover,
+.df-btn--danger:active {
+  background: #b80012;
 }
 .df-btn--danger:active {
-  background: var(--df-critical-hover);
-  box-shadow: inset 0 1px 2px rgba(80, 20, 16, 0.3);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .df-btn[disabled],
 .df-btn[aria-disabled="true"] {
   cursor: not-allowed;
-  opacity: 0.48;
+  opacity: 0.42;
   box-shadow: none;
   pointer-events: none;
 }
@@ -908,7 +1114,7 @@ body {
 }
 .df-field__label {
   font-size: var(--df-text-13);
-  font-weight: 560;
+  font-weight: 500;
   color: var(--df-ink);
   letter-spacing: -0.004em;
 }
@@ -916,41 +1122,37 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 40px;
-  border-radius: var(--df-radius-control);
-  background: var(--df-glass-strong);
-  box-shadow:
-    inset 0 1px 2px rgba(31, 30, 27, 0.05),
-    0 0 0 1px var(--df-hairline-strong);
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--df-canvas-raised);
+  /* WCAG 1.4.11: a field's boundary needs 3:1. ink-4 is 3.62:1 on white, 3.36:1 on #1C1C1E. */
+  box-shadow: inset 0 0 0 1px var(--df-ink-4);
   transition: box-shadow var(--df-dur-fast) var(--df-ease), background-color var(--df-dur-fast) var(--df-ease);
 }
 .df-field__control:hover {
-  box-shadow:
-    inset 0 1px 2px rgba(31, 30, 27, 0.05),
-    0 0 0 1px rgba(31, 30, 27, 0.22);
-}
-@media (prefers-color-scheme: dark) {
-  .df-field__control:hover {
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(242, 239, 232, 0.24);
-  }
+  box-shadow: inset 0 0 0 1px var(--df-ink-2);
 }
 .df-field__control:focus-within {
   background: var(--df-canvas-raised);
   box-shadow:
-    0 0 0 1px var(--df-accent),
-    0 0 0 4px var(--df-accent-soft-2);
+    inset 0 0 0 1px var(--df-accent),
+    0 0 0 4px var(--df-focus-halo);
 }
 .df-field--error .df-field__control {
+  box-shadow: inset 0 0 0 1px var(--df-critical);
+}
+/* an invalid field still shows focus: red edge plus a visible red halo */
+.df-field--error .df-field__control:focus-within {
   box-shadow:
-    0 0 0 1px var(--df-critical),
-    0 0 0 4px var(--df-critical-soft);
+    inset 0 0 0 1px var(--df-critical),
+    0 0 0 4px color-mix(in srgb, var(--df-critical) 24%, transparent);
 }
 .df-field__input {
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 14px;
   border: 0;
   background: transparent;
   color: var(--df-ink);
@@ -963,6 +1165,7 @@ body {
 }
 .df-field__input::placeholder {
   color: var(--df-ink-3);
+  opacity: 1;
 }
 .df-field__input[type="number"] {
   font-variant-numeric: tabular-nums;
@@ -982,8 +1185,8 @@ textarea.df-field__input {
   display: inline-flex;
   align-items: center;
   height: 100%;
-  color: var(--df-ink-3);
-  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+  font-size: var(--df-text-15);
   font-variant-numeric: tabular-nums;
 }
 .df-field__affix--prefix {
@@ -995,7 +1198,7 @@ textarea.df-field__input {
   margin-left: -6px;
 }
 .df-field__hint {
-  font-size: var(--df-text-12);
+  font-size: var(--df-text-13);
   color: var(--df-ink-2);
   line-height: 1.4;
 }
@@ -1003,7 +1206,7 @@ textarea.df-field__input {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--df-text-12);
+  font-size: var(--df-text-13);
   color: var(--df-critical);
   font-weight: 500;
   line-height: 1.4;
@@ -1023,10 +1226,10 @@ textarea.df-field__input {
   top: 50%;
   translate: 0 -50%;
   pointer-events: none;
-  color: var(--df-ink-3);
+  color: var(--df-ink-2);
 }
 .df-select option {
-  color: #1f1e1b;
+  color: #1d1d1f;
 }
 
 /* Toggle */
@@ -1049,26 +1252,27 @@ textarea.df-field__input {
 .df-toggle__track {
   position: relative;
   flex: none;
-  width: 40px;
-  height: 24px;
+  width: 44px;
+  height: 26px;
   border-radius: var(--df-radius-pill);
-  background: var(--df-fill-active);
-  box-shadow: inset 0 0 0 1px var(--df-hairline-strong), inset 0 1px 2px rgba(31, 30, 27, 0.08);
+  background: var(--df-fill-quaternary);
+  /* off-state boundary at 3:1 (the #E8E8ED fill alone is 1.2:1 on white) */
+  box-shadow: inset 0 0 0 1px var(--df-ink-4);
   transition: background-color 220ms var(--df-ease), box-shadow 220ms var(--df-ease);
 }
 .df-toggle__thumb {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: linear-gradient(180deg, #ffffff, #f6f3ee);
-  box-shadow: 0 0 0 0.5px rgba(31, 30, 27, 0.12), 0 2px 4px rgba(31, 30, 27, 0.18), 0 1px 1px rgba(31, 30, 27, 0.06);
+  background: #ffffff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
 }
 .df-toggle__input:checked + .df-toggle__track {
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent));
-  box-shadow: inset 0 0 0 1px rgba(150, 66, 34, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  background: var(--df-accent);
+  box-shadow: none;
 }
 .df-toggle__input:focus-visible + .df-toggle__track {
   box-shadow: var(--df-focus-ring);
@@ -1082,7 +1286,7 @@ textarea.df-field__input {
   gap: 2px;
 }
 .df-toggle__hint {
-  font-size: var(--df-text-12);
+  font-size: var(--df-text-13);
   color: var(--df-ink-2);
 }
 
@@ -1098,14 +1302,13 @@ textarea.df-field__input {
   padding: 0 9px;
   border-radius: var(--df-radius-pill);
   font-size: var(--df-text-12);
-  font-weight: 560;
-  letter-spacing: -0.002em;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   background: var(--df-fill-hover);
-  color: var(--df-ink-2);
-  box-shadow: inset 0 0 0 1px var(--df-hairline);
+  color: var(--df-ink-strong-2);
 }
 .df-badge__dot {
   width: 6px;
@@ -1114,25 +1317,23 @@ textarea.df-field__input {
   background: currentColor;
   flex: none;
 }
+/* "accent" badge is neutral-outline (e.g. "Pro", "Recommended"). Not blue: badges are not clickable. */
 .df-badge--accent {
-  background: var(--df-accent-soft);
-  color: var(--df-accent-ink);
-  box-shadow: inset 0 0 0 1px rgba(217, 119, 87, 0.18);
+  background: transparent;
+  color: var(--df-ink);
+  box-shadow: inset 0 0 0 1px var(--df-hairline-strong);
 }
 .df-badge--success {
   background: var(--df-success-soft);
   color: var(--df-success);
-  box-shadow: inset 0 0 0 1px rgba(47, 143, 107, 0.18);
 }
 .df-badge--warning {
   background: var(--df-warning-soft);
   color: var(--df-warning-ink);
-  box-shadow: inset 0 0 0 1px rgba(201, 138, 27, 0.2);
 }
 .df-badge--critical {
   background: var(--df-critical-soft);
   color: var(--df-critical);
-  box-shadow: inset 0 0 0 1px rgba(194, 70, 61, 0.18);
 }
 
 .df-source {
@@ -1144,10 +1345,9 @@ textarea.df-field__input {
   padding: 0 9px 0 8px;
   border-radius: var(--df-radius-pill);
   font-size: var(--df-text-12);
-  font-weight: 560;
-  color: var(--df-ink-2);
-  background: var(--df-glass-strong);
-  box-shadow: inset 0 0 0 1px var(--df-hairline-strong);
+  font-weight: 500;
+  color: var(--df-ink-strong-2);
+  background: var(--df-fill-hover);
   white-space: nowrap;
 }
 .df-source__dot {
@@ -1156,7 +1356,6 @@ textarea.df-field__input {
   border-radius: 50%;
   flex: none;
   background: var(--df-src-dot, var(--df-src-other));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--df-src-dot, var(--df-src-other)) 22%, transparent);
 }
 .df-source--aliexpress {
   --df-src-dot: var(--df-src-aliexpress);
@@ -1186,10 +1385,10 @@ textarea.df-field__input {
   color: var(--df-ink-2);
 }
 .df-stat__value {
-  font-size: var(--df-text-28);
+  font-size: var(--df-text-32);
   line-height: 1.1;
   font-weight: 600;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.024em;
   font-variant-numeric: tabular-nums;
   color: var(--df-ink);
 }
@@ -1198,23 +1397,20 @@ textarea.df-field__input {
   align-items: center;
   gap: 3px;
   align-self: flex-start;
-  padding: 2px 7px;
-  border-radius: var(--df-radius-pill);
-  font-size: var(--df-text-12);
-  font-weight: 560;
+  padding: 0;
+  font-size: var(--df-text-13);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* Colour only on the delta text and arrow; no fills on stat cards */
 .df-stat__delta--up {
   color: var(--df-success);
-  background: var(--df-success-soft);
 }
 .df-stat__delta--down {
   color: var(--df-critical);
-  background: var(--df-critical-soft);
 }
 .df-stat__delta--flat {
   color: var(--df-ink-2);
-  background: var(--df-fill-hover);
 }
 .df-anim-number {
   font-variant-numeric: tabular-nums;
@@ -1240,7 +1436,7 @@ textarea.df-field__input {
 }
 @media (prefers-color-scheme: dark) {
   .df-empty__art {
-    filter: brightness(0.86) saturate(0.9);
+    filter: invert(1) hue-rotate(180deg) brightness(0.9);
   }
 }
 .df-empty__title {
@@ -1265,7 +1461,7 @@ textarea.df-field__input {
   position: relative;
   display: block;
   overflow: hidden;
-  background: var(--df-fill-active);
+  background: var(--df-fill-hover);
   border-radius: 8px;
 }
 .df-skeleton::after {
@@ -1304,10 +1500,9 @@ textarea.df-field__input {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--df-fill-hover);
-  box-shadow: inset 0 0 0 1px var(--df-hairline), inset 0 1px 2px rgba(31, 30, 27, 0.04);
+  padding: 2px;
+  border-radius: var(--df-radius-pill);
+  background: rgba(118, 118, 128, 0.12);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1321,14 +1516,15 @@ textarea.df-field__input {
   align-items: center;
   gap: 6px;
   height: 30px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--df-radius-pill);
   background: transparent;
   font: inherit;
   font-size: var(--df-text-13);
-  font-weight: 560;
-  color: var(--df-ink-2);
+  font-weight: 500;
+  /* ink-strong-2, not ink-2: ink-2 on the segmented grey is 4.06:1 */
+  color: var(--df-ink-strong-2);
   cursor: pointer;
   white-space: nowrap;
   transition: color var(--df-dur-fast) var(--df-ease);
@@ -1348,18 +1544,14 @@ textarea.df-field__input {
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: 9px;
-  background: var(--df-canvas-raised);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 0 0 0.5px var(--df-hairline-strong),
-    0 1px 2px rgba(31, 30, 27, 0.08),
-    0 3px 8px -2px rgba(31, 30, 27, 0.1);
+  border-radius: var(--df-radius-pill);
+  background: #ffffff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
 }
 @media (prefers-color-scheme: dark) {
   .df-tabs__pill {
-    background: #2c2a26;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.4);
+    background: #636366;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
   }
 }
 .df-tabs__label,
@@ -1375,15 +1567,14 @@ textarea.df-field__input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--df-text-12);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--df-ink-2);
+  color: var(--df-ink-strong-2);
   background: var(--df-fill-active);
 }
 .df-tabs__tab[aria-selected="true"] .df-tabs__count {
-  color: var(--df-accent-ink);
-  background: var(--df-accent-soft);
+  color: var(--df-ink);
 }
 
 /* --------------------------------------------------------------------------
@@ -1410,10 +1601,9 @@ textarea.df-field__input {
   overflow: hidden;
   border-radius: 12px;
   background:
-    radial-gradient(120% 90% at 20% 10%, rgba(242, 196, 168, 0.55), transparent 60%),
-    radial-gradient(100% 90% at 90% 100%, rgba(59, 63, 143, 0.14), transparent 60%),
-    var(--df-canvas-sunken);
-  box-shadow: inset 0 0 0 1px var(--df-hairline), 0 1px 2px rgba(31, 30, 27, 0.06);
+    radial-gradient(90% 70% at 30% 20%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(180deg, #fafafb 0%, #ececf0 100%);
+  box-shadow: inset 0 0 0 1px var(--df-hairline);
 }
 .df-thumb__img {
   display: block;
@@ -1430,7 +1620,12 @@ textarea.df-field__input {
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--df-ink-3);
+  color: var(--df-ink-4);
+}
+@media (prefers-color-scheme: dark) {
+  .df-thumb {
+    background: linear-gradient(180deg, #2c2c2e 0%, #1c1c1e 100%);
+  }
 }
 .df-thumb__fallback svg {
   width: 56%;
@@ -1449,8 +1644,8 @@ textarea.df-field__input {
 .df-table th {
   text-align: left;
   font-size: var(--df-text-12);
-  font-weight: 560;
-  color: var(--df-ink-3);
+  font-weight: 500;
+  color: var(--df-ink-2);
   padding: 10px 12px;
   border-bottom: 1px solid var(--df-hairline);
   white-space: nowrap;
@@ -1502,10 +1697,10 @@ textarea.df-field__input {
   padding: 0 6px;
   border-radius: 6px;
   font-family: var(--df-font-mono);
-  font-size: 11px;
-  color: var(--df-ink-2);
+  font-size: var(--df-text-12);
+  color: var(--df-ink-strong-2);
   background: var(--df-canvas-raised);
-  box-shadow: inset 0 0 0 1px var(--df-hairline-strong), 0 1px 0 var(--df-hairline-strong);
+  box-shadow: inset 0 0 0 1px var(--df-hairline-strong);
 }
 
 /* Progress bar */
@@ -1513,14 +1708,24 @@ textarea.df-field__input {
   position: relative;
   height: 6px;
   border-radius: var(--df-radius-pill);
-  background: var(--df-fill-active);
+  background: var(--df-fill-quaternary);
   overflow: hidden;
 }
 .df-progress__bar {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--df-accent-top), var(--df-accent));
+  background: var(--df-ink);
+}
+/* Meter tones: neutral < 70%, warning 70-99%, critical at the limit */
+.df-progress--warning .df-progress__bar {
+  background: var(--df-warning);
+}
+.df-progress--critical .df-progress__bar {
+  background: var(--df-critical);
+}
+.df-progress--accent .df-progress__bar {
+  background: var(--df-accent);
 }
 
 /* Preview gallery */
@@ -1533,9 +1738,9 @@ textarea.df-field__input {
   gap: 4px;
   flex-wrap: wrap;
   padding: 10px var(--df-gutter);
-  background: var(--df-glass);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
+  background: var(--df-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--df-hairline);
   font-size: var(--df-text-13);
 }
@@ -1551,8 +1756,8 @@ textarea.df-field__input {
   color: var(--df-ink) !important;
 }
 .df-preview-nav a[aria-current="page"] {
-  background: var(--df-accent-soft);
-  color: var(--df-accent-ink) !important;
+  background: var(--df-fill-active);
+  color: var(--df-ink) !important;
 }
 .df-preview-nav__brand {
   margin-right: 12px;
@@ -1565,7 +1770,7 @@ textarea.df-field__input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--df-ink);
 }
@@ -1574,9 +1779,69 @@ textarea.df-field__input {
   height: 22px;
   border-radius: 7px;
   background:
-    radial-gradient(80% 80% at 30% 20%, rgba(255, 255, 255, 0.55), transparent 60%),
-    linear-gradient(140deg, var(--df-accent-top), var(--df-accent) 55%, var(--df-indigo));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 6px -2px rgba(217, 119, 87, 0.6);
+    radial-gradient(80% 70% at 28% 18%, rgba(255, 255, 255, 0.45), transparent 60%),
+    var(--df-brand-gradient);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   16b. Touch targets. On touch screens every control gets a hit area of at
+   least 44x44 without changing its drawn size (Apple HIG; WCAG 2.5.8).
+   -------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .df-btn::after,
+  .df-import-check::after,
+  .dfe-tile__remove::after,
+  .dfo-notice__close::after,
+  .df-discover-chip::after,
+  .lp-cycle__opt::after,
+  .lp-brand::after,
+  .lp-nav__link::after,
+  .dfd-stat__link::after,
+  .dfo-line__link::after,
+  .df-page-header__back::after,
+  .df-import-card__link::after,
+  .df-ai__tone::after,
+  .df-settings__chip::after,
+  .df-settings__nav-link::after,
+  .df-onb__stepper button::after,
+  .dfe-summary__link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  .dfo-notice__close,
+  .df-discover-chip,
+  .lp-brand,
+  .lp-nav__link,
+  .dfd-stat__link,
+  .dfo-line__link,
+  .df-page-header__back,
+  .df-import-card__link,
+  .df-settings__chip,
+  .dfe-summary__link {
+    position: relative;
+  }
+  /* controls that cannot host a pseudo hit area grow instead */
+  .df-root .df-toggle {
+    min-height: 44px;
+  }
+  .df-root .dfe-chip-input,
+  .df-root .dfe-money-input {
+    height: 40px;
+  }
+  .df-root .dfe-money-input input {
+    height: 100%;
+  }
+  /* the segmented control scrolls (overflow clips pseudo hit areas), so grow the tabs themselves */
+  .df-root .df-tabs__tab,
+  .df-root .df-billing-cycle .df-tabs__tab {
+    height: 40px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1590,9 +1855,6 @@ textarea.df-field__input {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-  .df-backdrop__aurora {
-    transform: none !important;
   }
   .df-skeleton::after {
     animation: none;

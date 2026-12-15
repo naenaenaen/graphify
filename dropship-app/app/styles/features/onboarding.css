@@ -39,8 +39,9 @@
   height: 30px;
   border-radius: 9px;
   color: #fff;
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent-hover));
-  box-shadow: var(--df-shadow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  /* App icon: one of the few places the brand gradient is allowed. */
+  background: var(--df-brand-gradient);
+  box-shadow: var(--df-shadow-1);
 }
 .df-onb__skip {
   justify-self: end;
@@ -55,11 +56,7 @@
   padding: 4px;
   list-style: none;
   border-radius: var(--df-radius-pill);
-  background: var(--df-glass);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
-  box-shadow: var(--df-glass-highlight), var(--df-shadow-1);
-  border: 1px solid var(--df-glass-border);
+  background: var(--df-fill-hover);
 }
 .df-onb__stepper {
   display: flex;
@@ -109,7 +106,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: var(--df-text-12);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--df-fill-active);
@@ -124,12 +121,12 @@
   color: var(--df-ink);
 }
 .df-onb__stepper--current .df-onb__stepper-dot {
-  background: var(--df-accent);
-  color: #fff;
+  background: var(--df-ink);
+  color: var(--df-canvas-raised);
 }
 .df-onb__stepper--done .df-onb__stepper-dot {
-  background: var(--df-accent-soft-2);
-  color: var(--df-accent-ink);
+  background: var(--df-fill-active);
+  color: var(--df-ink);
 }
 .df-onb__stepper-track {
   position: relative;
@@ -142,7 +139,7 @@
 .df-onb__stepper-fill {
   position: absolute;
   inset: 0;
-  background: var(--df-accent);
+  background: var(--df-ink);
   transform-origin: left center;
 }
 
@@ -170,6 +167,8 @@
   max-width: 620px;
 }
 .df-onb__title {
+  margin: 0;
+  color: var(--df-ink);
   font-weight: 600;
   letter-spacing: var(--df-tracking-display);
   line-height: 1.08;
@@ -183,16 +182,18 @@
 }
 .df-onb__title--xl {
   font-size: clamp(40px, 6vw, 72px);
-  line-height: 1.02;
-  letter-spacing: -0.032em;
+  line-height: 1.04;
+  letter-spacing: var(--df-tracking-hero, -0.03em);
 }
+/* The page's single gradient-text phrase (40px+). */
 .df-onb__title-accent {
-  background: linear-gradient(100deg, var(--df-accent) 10%, var(--df-accent-hover) 55%, var(--df-indigo) 120%);
+  background: var(--df-brand-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .df-onb__lede {
+  margin: 0;
   font-size: var(--df-text-17);
   line-height: 1.55;
   color: var(--df-ink-2);
@@ -225,27 +226,15 @@
 }
 .df-onb__promises li svg {
   flex: none;
-  color: var(--df-accent);
+  color: var(--df-ink);
 }
 .df-onb__welcome-art {
   position: relative;
   aspect-ratio: 480 / 380;
   border-radius: var(--df-radius-hero);
-  background: var(--df-glass);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
-  border: 1px solid var(--df-glass-border);
-  box-shadow: var(--df-glass-highlight), var(--df-shadow-3);
+  background: linear-gradient(180deg, #fbfbfd, #f0f0f3);
+  box-shadow: var(--df-shadow-2);
   overflow: hidden;
-}
-.df-onb__welcome-art::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(60% 50% at 85% 50%, var(--df-accent-soft), transparent 70%),
-    radial-gradient(50% 60% at 10% 100%, var(--df-indigo-soft), transparent 70%);
-  pointer-events: none;
 }
 .df-onb__flow {
   position: relative;
@@ -255,13 +244,14 @@
 }
 .df-onb__flow-label {
   font-family: var(--df-font);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   fill: var(--df-ink);
 }
 .df-onb__flow-label--strong {
+  font-size: 16px;
   font-weight: 600;
-  fill: var(--df-accent-ink);
+  fill: var(--df-ink);
 }
 
 /* Pricing ---------------------------------------------------------------- */
@@ -315,7 +305,7 @@
   padding: 0 var(--df-space-4);
   border: 1px solid var(--df-hairline-strong);
   border-radius: var(--df-radius-pill);
-  background: var(--df-glass);
+  background: var(--df-canvas-raised);
   color: var(--df-ink-2);
   font: inherit;
   font-size: var(--df-text-13);
@@ -337,16 +327,17 @@
   outline: none;
   box-shadow: var(--df-focus-ring);
 }
+/* Selected chip: neutral, ink outline (blue is reserved for the CTA). */
 .df-onb__chip.is-active {
-  color: #fff;
+  color: var(--df-ink);
   border-color: transparent;
 }
 .df-onb__chip-bg {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(180deg, var(--df-accent-top), var(--df-accent));
-  box-shadow: var(--df-shadow-accent);
+  background: var(--df-canvas-raised);
+  box-shadow: inset 0 0 0 1.5px var(--df-ink);
 }
 .df-onb__chip-label {
   position: relative;
@@ -374,8 +365,7 @@
   margin: 0;
   padding: var(--df-space-4);
   border-radius: var(--df-radius-card);
-  background: var(--df-fill);
-  border: 1px solid var(--df-hairline);
+  background: var(--df-canvas-sunken);
 }
 .df-onb__ledger > div {
   display: flex;
@@ -418,19 +408,19 @@
   font-size: var(--df-text-22);
   font-weight: 600;
   letter-spacing: var(--df-tracking-display);
-  color: var(--df-success);
+  color: var(--df-ink);
 }
 .df-onb__meter {
   height: 6px;
   border-radius: var(--df-radius-pill);
-  background: var(--df-fill-active);
+  background: var(--df-fill-quaternary);
   overflow: hidden;
 }
 .df-onb__meter-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--df-success), #45b089);
+  background: var(--df-ink);
   transform-origin: left center;
 }
 
@@ -454,16 +444,6 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--df-radius-hero);
-}
-.df-onb__supplier-card--primary::before {
-  content: "";
-  position: absolute;
-  inset: -30% -20% auto auto;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(232, 86, 42, 0.16), transparent 70%);
-  pointer-events: none;
 }
 .df-onb__supplier-card--primary > * {
   position: relative;
@@ -499,7 +479,8 @@
   gap: var(--df-space-2);
 }
 .df-onb__checks svg {
-  color: var(--df-success);
+  flex: none;
+  color: var(--df-ink);
 }
 .df-onb__card-actions {
   display: flex;
@@ -512,8 +493,8 @@
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: var(--df-indigo-soft);
-  color: var(--df-indigo);
+  background: var(--df-fill-hover);
+  color: var(--df-ink);
 }
 .df-onb__token {
   display: flex;
@@ -521,7 +502,7 @@
   gap: var(--df-space-2);
   padding: 6px 6px 6px var(--df-space-3);
   border-radius: var(--df-radius-control);
-  background: var(--df-fill);
+  background: var(--df-canvas-sunken);
   border: 1px solid var(--df-hairline);
 }
 .df-onb__token-value {
@@ -530,11 +511,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--df-text-12);
+  font-size: var(--df-text-13);
   user-select: all;
 }
 .df-onb__link {
-  color: var(--df-accent-ink);
+  color: var(--df-link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -568,7 +549,7 @@
   display: block;
   height: 6px;
   border-radius: var(--df-radius-pill);
-  background: linear-gradient(90deg, var(--df-fill) 0%, var(--df-accent-soft-2) 50%, var(--df-fill) 100%);
+  background: linear-gradient(90deg, var(--df-fill) 0%, var(--df-fill-active) 50%, var(--df-fill) 100%);
   background-size: 200% 100%;
   animation: df-onb-shimmer 1.4s var(--df-ease) infinite;
 }
@@ -581,7 +562,32 @@
   }
 }
 .df-onb__import-foot {
-  margin-top: var(--df-space-4);
+  margin: var(--df-space-4) 0 0;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+.df-onb__plan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--df-space-2) var(--df-space-3);
+  margin-top: var(--df-space-6);
+  padding: var(--df-space-4) var(--df-space-5);
+  border-radius: var(--df-radius-card);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+  font-size: var(--df-text-15);
+  color: var(--df-ink);
+}
+.df-onb__plan-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.df-onb__plan-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
 }
 
 /* Footer ----------------------------------------------------------------- */
@@ -589,6 +595,13 @@
   position: sticky;
   bottom: 0;
   padding: var(--df-space-4) var(--df-gutter) var(--df-space-5);
+}
+/* Phones: a sticky bar would sit on top of the step's own button at first
+   view, so the footer follows the content instead. */
+@media (max-width: 640px) {
+  .df-onb > .df-onb__footer {
+    position: static;
+  }
 }
 .df-onb__footer-inner {
   display: flex;
@@ -599,11 +612,16 @@
   margin: 0 auto;
   padding: var(--df-space-2);
   border-radius: var(--df-radius-pill);
-  background: var(--df-glass);
-  -webkit-backdrop-filter: var(--df-glass-blur);
-  backdrop-filter: var(--df-glass-blur);
-  border: 1px solid var(--df-glass-border);
-  box-shadow: var(--df-glass-highlight), var(--df-shadow-2);
+  background: var(--df-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--df-hairline);
+  box-shadow: var(--df-shadow-2);
+}
+.df-onb__footer-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--df-space-2);
 }
 .df-onb__hint kbd {
   display: inline-grid;
@@ -613,7 +631,7 @@
   padding: 0 5px;
   border-radius: 6px;
   font-family: var(--df-font);
-  font-size: 11px;
+  font-size: var(--df-text-12);
   color: var(--df-ink-2);
   background: var(--df-canvas-raised);
   box-shadow: inset 0 -1px 0 var(--df-hairline-strong), 0 0 0 1px var(--df-hairline);
@@ -623,7 +641,7 @@
 @media (max-width: 1000px) {
   .df-onb__welcome,
   .df-onb__split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--df-space-8);
   }
   .df-onb__welcome-art {
@@ -649,7 +667,7 @@
     justify-self: center;
   }
   .df-onb__supplier-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .df-onb__supplier-main {
     grid-row: auto;
@@ -669,7 +687,7 @@
     font-size: var(--df-text-40);
   }
   .df-onb__import-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .df-onb__import-form > .df-btn {
     margin-top: 0;
@@ -687,5 +705,19 @@
   .df-onb__chip,
   .df-onb__stepper-dot {
     transition: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .df-onb__welcome-art {
+    background: linear-gradient(180deg, #1c1c1e, #161617);
+  }
+}
+
+/* Phones: the flow art would shrink its labels below 12px, so the welcome
+   step is copy and one button only. */
+@media (max-width: 640px) {
+  .df-onb__welcome-art {
+    display: none;
   }
 }
