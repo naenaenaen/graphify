@@ -61,16 +61,20 @@ export async function saveToImportList(
     optionsJson: JSON.stringify(product.options),
     variantsJson: JSON.stringify(variants),
   };
-  return db.importedProduct.upsert({
-    where: {
-      shop_source_sourceId: {
-        shop,
-        source: product.source,
-        sourceId: product.sourceId,
-      },
+  const key = {
+    shop_source_sourceId: {
+      shop,
+      source: product.source,
+      sourceId: product.sourceId,
     },
-    // Re-importing something still in the import list refreshes it; pushed
-    // products keep the merchant's edits (use "Sync" on the Products page).
+  };
+  // Re-importing something still in the import list refreshes it; pushed
+  // products keep the merchant's edits (use "Sync" on the Products page).
+  const existing = await db.importedProduct.findUnique({ where: key });
+  if (existing && existing.status !== "draft") return existing;
+
+  return db.importedProduct.upsert({
+    where: key,
     update: data,
     create: {
       shop,

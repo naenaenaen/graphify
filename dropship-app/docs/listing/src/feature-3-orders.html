@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DropFlow: supplier orders</title>
+<link rel="stylesheet" href="listing.css">
+<style>
+  .copy { left: 96px; width: 520px; }
+  .copy .df-l-title { font-size: 58px; }
+  .win { left: 672px; top: 110px; width: 870px; height: 610px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: rgba(31,30,27,.05); border-radius: 999px; width: max-content; margin-bottom: 16px; }
+  .tabs span { padding: 6px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--df-ink-2); }
+  .tabs span.on { background: #fff; color: var(--df-ink); box-shadow: var(--df-shadow); }
+  .tabs em { font-style: normal; color: var(--df-ink-3); margin-left: 5px; font-weight: 500; }
+  .list { padding: 4px 16px; }
+  .o { display: grid; grid-template-columns: 1.05fr 1.75fr 0.75fr 1fr; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--df-hairline); }
+  .o:last-child { border-bottom: 0; }
+  .o .id b { display: block; font-size: 14px; font-weight: 600; }
+  .o .id span { white-space: nowrap; font-size: 12px; color: var(--df-ink-2); }
+  .o .items { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .o .items .thumb { width: 40px; height: 40px; border-radius: 10px; }
+  .o .items div { min-width: 0; }
+  .o .items b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .o .items .src { margin-top: 3px; }
+  .o .money { text-align: right; font-variant-numeric: tabular-nums; }
+  .o .money b { display: block; font-size: 13.5px; font-weight: 600; }
+  .o .money span { font-size: 12px; color: var(--df-success); font-weight: 600; }
+  .o .act { display: flex; justify-content: flex-end; }
+  .o .act .btn { height: 32px; padding: 0 13px; font-size: 12.5px; }
+  .o .trk { font-size: 11.5px; color: var(--df-ink-2); font-variant-numeric: tabular-nums; text-align: right; }
+  .o .trk .badge { margin-bottom: 4px; }
+  .o.focus { background: linear-gradient(90deg, rgba(217,119,87,0), rgba(217,119,87,.07) 20%, rgba(217,119,87,.07) 80%, rgba(217,119,87,0)); margin: 0 -16px; padding: 14px 16px; }
+  .tl { left: 528px; top: 596px; width: 330px; padding: 18px 20px; }
+  .tl h5 { margin: 0 0 14px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .step { display: grid; grid-template-columns: 22px 1fr; gap: 12px; position: relative; padding-bottom: 13px; }
+  .step:last-child { padding-bottom: 0; }
+  .step::before { content: ""; position: absolute; left: 10.25px; top: 22px; bottom: 0; width: 1.5px; background: rgba(47,143,107,.3); }
+  .step:last-child::before { display: none; }
+  .step .dot { color: #fff; }
+  .dot { width: 22px; height: 22px; border-radius: 99px; background: var(--df-success); display: grid; place-items: center; color: #fff; }
+  .dot svg { width: 13px; height: 13px; stroke-width: 2.4; }
+  .dot.now { background: #fff; box-shadow: inset 0 0 0 2px var(--df-accent); }
+  .dot.now::after { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--df-accent); }
+  .step b { display: block; font-size: 13px; font-weight: 600; }
+  .step div span { font-size: 12px; color: var(--df-ink-2); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="df-l-stage">
+  <div class="df-l-bg"></div>
+
+  <div class="df-l-copy copy">
+    <img class="df-l-lockup" src="../../../public/brand/lockup.svg" alt="DropFlow">
+    <span class="df-l-eyebrow"><i></i>Orders</span>
+    <h1 class="df-l-title">From paid order to <em>tracking</em>, handled.</h1>
+    <p class="df-l-sub">New Shopify orders become supplier orders. Place them on AliExpress in one click, and tracking goes back to your customer.</p>
+    <ul class="df-l-points">
+      <li>Lines matched to the right supplier variant</li>
+      <li>Auto-order on AliExpress with Pro and Scale</li>
+      <li>Tracking added as a Shopify fulfilment</li>
+    </ul>
+  </div>
+
+  <div class="df-l-window win" data-active="orders" data-crumb="Orders">
+    <div class="df-l-h">
+      <div><small>Orders</small><h3>Supplier orders</h3><p>Shopify orders that contain DropFlow products.</p></div>
+      <span class="btn btn--primary"><span data-icon="cart"></span>Place 3 orders</span>
+    </div>
+    <div class="tabs"><span class="on">To place<em class="num">3</em></span><span>Placed<em class="num">12</em></span><span>Shipped<em class="num">41</em></span></div>
+    <div class="card list">
+      <div class="o">
+        <div class="id"><b class="num">#1048</b><span>Maya Chen &middot; Today</span></div>
+        <div class="items"><div class="thumb"><img src="../../../public/art/mock/earbuds.svg" alt=""></div><div><b>Wireless earbuds &times; 2</b><span class="src src--aliexpress"><i></i>AliExpress</span></div></div>
+        <div class="money"><b>$17.80</b><span>+$30.18</span></div>
+        <div class="act"><span class="btn btn--primary">Place order</span></div>
+      </div>
+      <div class="o">
+        <div class="id"><b class="num">#1047</b><span>Jonas Weber &middot; Today</span></div>
+        <div class="items"><div class="thumb"><img src="../../../public/art/mock/lamp.svg" alt=""></div><div><b>Ceramic desk lamp</b><span class="src src--alibaba"><i></i>Alibaba</span></div></div>
+        <div class="money"><b>$14.20</b><span>+$23.79</span></div>
+        <div class="act"><span class="btn btn--secondary">Open on Alibaba</span></div>
+      </div>
+      <div class="o focus">
+        <div class="id"><b class="num">#1046</b><span>Amara Okafor &middot; Dec 12</span></div>
+        <div class="items"><div class="thumb"><img src="../../../public/art/mock/sneaker.svg" alt=""></div><div><b>Knit sneakers</b><span class="src src--aliexpress"><i></i>AliExpress</span></div></div>
+        <div class="money"><b>$16.40</b><span>+$26.59</span></div>
+        <div class="trk"><span class="badge badge--success">Shipped</span><br>LP00482190315</div>
+      </div>
+      <div class="o">
+        <div class="id"><b class="num">#1045</b><span>Lucía Ortiz &middot; Dec 12</span></div>
+        <div class="items"><div class="thumb"><img src="../../../public/art/mock/planter.svg" alt=""></div><div><b>Self-watering planter &times; 3</b><span class="src src--temu"><i></i>Temu</span></div></div>
+        <div class="money"><b>$16.80</b><span>+$31.17</span></div>
+        <div class="trk"><span class="badge badge--indigo">Placed</span><br>Awaiting tracking</div>
+      </div>
+      <div class="o">
+        <div class="id"><b class="num">#1044</b><span>Theo Martin &middot; Dec 11</span></div>
+        <div class="items"><div class="thumb"><img src="../../../public/art/mock/watch.svg" alt=""></div><div><b>Minimal steel watch</b><span class="src src--aliexpress"><i></i>AliExpress</span></div></div>
+        <div class="money"><b>$12.60</b><span>+$21.39</span></div>
+        <div class="trk"><span class="badge badge--success">Shipped</span><br>YT2412907745</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="float tl">
+    <h5><span class="num">Order #1046</span><span class="badge badge--success">On its way</span></h5>
+    <div class="step"><span class="dot"><span data-icon="check"></span></span><div><b>Paid in Shopify</b><span>Dec 12, 09:41</span></div></div>
+    <div class="step"><span class="dot"><span data-icon="check"></span></span><div><b>Placed with AliExpress</b><span>Dec 12, 09:42 &middot; supplier order 8193 4420</span></div></div>
+    <div class="step"><span class="dot"><span data-icon="check"></span></span><div><b>Tracking added to Shopify</b><span>Dec 14 &middot; customer notified</span></div></div>
+    <div class="step"><span class="dot now"></span><div><b>In transit</b><span>Customer follows the carrier link</span></div></div>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

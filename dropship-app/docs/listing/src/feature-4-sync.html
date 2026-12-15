@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DropFlow: supplier sync and analytics</title>
+<link rel="stylesheet" href="listing.css">
+<style>
+  .copy { left: 1060px; width: 490px; }
+  .copy .df-l-title { font-size: 56px; }
+  .win { left: 58px; top: 96px; width: 900px; height: 708px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { padding: 14px 16px; }
+  .stat span { font-size: 12px; color: var(--df-ink-2); font-weight: 500; }
+  .stat b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--df-success); font-variant-numeric: tabular-nums; }
+  .chart { margin-top: 14px; padding: 16px 18px 12px; }
+  .chart .top { display: flex; justify-content: space-between; align-items: center; }
+  .chart h4 { margin: 0; font-size: 14px; font-weight: 600; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--df-ink-2); font-weight: 500; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 6px; }
+  .chart svg { display: block; width: 100%; height: 118px; margin-top: 10px; overflow: visible; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--df-ink-3); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .sync { margin-top: 14px; padding: 14px 18px 4px; }
+  .sync h5 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .sync h5 svg { width: 16px; height: 16px; color: var(--df-accent); }
+  .sync h5 .sub { font-weight: 500; margin: 0 0 0 auto; }
+  .sync .sub { font-size: 12px; color: var(--df-ink-2); font-variant-numeric: tabular-nums; }
+  .ev { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--df-hairline); }
+  .ev .thumb { width: 38px; height: 38px; border-radius: 10px; }
+  .ev b { display: block; font-size: 13px; font-weight: 600; }
+  .ev span { font-size: 12px; color: var(--df-ink-2); font-variant-numeric: tabular-nums; }
+  .ev span s { color: var(--df-ink-3); }
+</style>
+</head>
+<body>
+<div class="df-l-stage">
+  <div class="df-l-bg"></div>
+
+  <div class="df-l-window win" data-active="analytics" data-crumb="Analytics">
+    <div class="df-l-h">
+      <div><small>Analytics</small><h3>Last 30 days</h3></div>
+      <span class="btn btn--secondary">Last 30 days</span>
+    </div>
+    <div class="stats">
+      <div class="card stat"><span>Revenue</span><b>$12,480</b><em>+18.4%</em></div>
+      <div class="card stat"><span>Profit</span><b>$5,216</b><em>+22.1%</em></div>
+      <div class="card stat"><span>Orders</span><b>318</b><em>+12.7%</em></div>
+      <div class="card stat"><span>Margin</span><b>41.8%</b><em>+1.3 pts</em></div>
+    </div>
+    <div class="card chart">
+      <div class="top"><h4>Revenue and profit</h4><div class="legend"><span><i style="background:#D97757"></i>Revenue</span><span><i style="background:#3B3F8F"></i>Profit</span></div></div>
+      <svg viewBox="0 0 560 170" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D97757" stop-opacity=".28"/><stop offset="1" stop-color="#D97757" stop-opacity="0"/></linearGradient>
+          <linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F8F" stop-opacity=".16"/><stop offset="1" stop-color="#3B3F8F" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g stroke="rgba(31,30,27,.06)" stroke-width="1"><path d="M0 42.5H560M0 85H560M0 127.5H560M0 170H560"/></g>
+        <path d="M0.0 110.7C9.7 110.7 9.7 104.3 19.3 104.3C29.0 104.3 29.0 91.2 38.6 91.2C48.3 91.2 48.3 88.3 57.9 88.3C67.6 88.3 67.6 84.3 77.2 84.3C86.9 84.3 86.9 74.9 96.6 74.9C106.2 74.9 106.2 64.2 115.9 64.2C125.5 64.2 125.5 66.1 135.2 66.1C144.8 66.1 144.8 68.1 154.5 68.1C164.1 68.1 164.1 79.8 173.8 79.8C183.4 79.8 183.4 77.6 193.1 77.6C202.8 77.6 202.8 85.1 212.4 85.1C222.1 85.1 222.1 89.5 231.7 89.5C241.4 89.5 241.4 92.2 251.0 92.2C260.7 92.2 260.7 90.4 270.3 90.4C280.0 90.4 280.0 76.6 289.7 76.6C299.3 76.6 299.3 74.7 309.0 74.7C318.6 74.7 318.6 69.7 328.3 69.7C337.9 69.7 337.9 63.0 347.6 63.0C357.2 63.0 357.2 65.3 366.9 65.3C376.6 65.3 376.6 54.7 386.2 54.7C395.9 54.7 395.9 40.6 405.5 40.6C415.2 40.6 415.2 30.7 424.8 30.7C434.5 30.7 434.5 21.5 444.1 21.5C453.8 21.5 453.8 15.4 463.4 15.4C473.1 15.4 473.1 24.9 482.8 24.9C492.4 24.9 492.4 14.0 502.1 14.0C511.7 14.0 511.7 12.6 521.4 12.6C531.0 12.6 531.0 16.7 540.7 16.7C550.3 16.7 550.3 24.7 560.0 24.7 L560 170 L0 170Z" fill="url(#ra)"/>
+        <path d="M0.0 145.2C9.7 145.2 9.7 145.0 19.3 145.0C29.0 145.0 29.0 134.1 38.6 134.1C48.3 134.1 48.3 133.4 57.9 133.4C67.6 133.4 67.6 133.7 77.2 133.7C86.9 133.7 86.9 131.3 96.6 131.3C106.2 131.3 106.2 123.0 115.9 123.0C125.5 123.0 125.5 125.9 135.2 125.9C144.8 125.9 144.8 124.8 154.5 124.8C164.1 124.8 164.1 129.9 173.8 129.9C183.4 129.9 183.4 131.1 193.1 131.1C202.8 131.1 202.8 134.9 212.4 134.9C222.1 134.9 222.1 135.6 231.7 135.6C241.4 135.6 241.4 137.7 251.0 137.7C260.7 137.7 260.7 138.7 270.3 138.7C280.0 138.7 280.0 132.0 289.7 132.0C299.3 132.0 299.3 128.0 309.0 128.0C318.6 128.0 318.6 130.8 328.3 130.8C337.9 130.8 337.9 127.9 347.6 127.9C357.2 127.9 357.2 125.2 366.9 125.2C376.6 125.2 376.6 123.0 386.2 123.0C395.9 123.0 395.9 115.5 405.5 115.5C415.2 115.5 415.2 111.7 424.8 111.7C434.5 111.7 434.5 108.6 444.1 108.6C453.8 108.6 453.8 101.9 463.4 101.9C473.1 101.9 473.1 111.0 482.8 111.0C492.4 111.0 492.4 105.0 502.1 105.0C511.7 105.0 511.7 105.8 521.4 105.8C531.0 105.8 531.0 104.8 540.7 104.8C550.3 104.8 550.3 110.4 560.0 110.4 L560 170 L0 170Z" fill="url(#pa)"/>
+        <path d="M0.0 110.7C9.7 110.7 9.7 104.3 19.3 104.3C29.0 104.3 29.0 91.2 38.6 91.2C48.3 91.2 48.3 88.3 57.9 88.3C67.6 88.3 67.6 84.3 77.2 84.3C86.9 84.3 86.9 74.9 96.6 74.9C106.2 74.9 106.2 64.2 115.9 64.2C125.5 64.2 125.5 66.1 135.2 66.1C144.8 66.1 144.8 68.1 154.5 68.1C164.1 68.1 164.1 79.8 173.8 79.8C183.4 79.8 183.4 77.6 193.1 77.6C202.8 77.6 202.8 85.1 212.4 85.1C222.1 85.1 222.1 89.5 231.7 89.5C241.4 89.5 241.4 92.2 251.0 92.2C260.7 92.2 260.7 90.4 270.3 90.4C280.0 90.4 280.0 76.6 289.7 76.6C299.3 76.6 299.3 74.7 309.0 74.7C318.6 74.7 318.6 69.7 328.3 69.7C337.9 69.7 337.9 63.0 347.6 63.0C357.2 63.0 357.2 65.3 366.9 65.3C376.6 65.3 376.6 54.7 386.2 54.7C395.9 54.7 395.9 40.6 405.5 40.6C415.2 40.6 415.2 30.7 424.8 30.7C434.5 30.7 434.5 21.5 444.1 21.5C453.8 21.5 453.8 15.4 463.4 15.4C473.1 15.4 473.1 24.9 482.8 24.9C492.4 24.9 492.4 14.0 502.1 14.0C511.7 14.0 511.7 12.6 521.4 12.6C531.0 12.6 531.0 16.7 540.7 16.7C550.3 16.7 550.3 24.7 560.0 24.7" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <path d="M0.0 145.2C9.7 145.2 9.7 145.0 19.3 145.0C29.0 145.0 29.0 134.1 38.6 134.1C48.3 134.1 48.3 133.4 57.9 133.4C67.6 133.4 67.6 133.7 77.2 133.7C86.9 133.7 86.9 131.3 96.6 131.3C106.2 131.3 106.2 123.0 115.9 123.0C125.5 123.0 125.5 125.9 135.2 125.9C144.8 125.9 144.8 124.8 154.5 124.8C164.1 124.8 164.1 129.9 173.8 129.9C183.4 129.9 183.4 131.1 193.1 131.1C202.8 131.1 202.8 134.9 212.4 134.9C222.1 134.9 222.1 135.6 231.7 135.6C241.4 135.6 241.4 137.7 251.0 137.7C260.7 137.7 260.7 138.7 270.3 138.7C280.0 138.7 280.0 132.0 289.7 132.0C299.3 132.0 299.3 128.0 309.0 128.0C318.6 128.0 318.6 130.8 328.3 130.8C337.9 130.8 337.9 127.9 347.6 127.9C357.2 127.9 357.2 125.2 366.9 125.2C376.6 125.2 376.6 123.0 386.2 123.0C395.9 123.0 395.9 115.5 405.5 115.5C415.2 115.5 415.2 111.7 424.8 111.7C434.5 111.7 434.5 108.6 444.1 108.6C453.8 108.6 453.8 101.9 463.4 101.9C473.1 101.9 473.1 111.0 482.8 111.0C492.4 111.0 492.4 105.0 502.1 105.0C511.7 105.0 511.7 105.8 521.4 105.8C531.0 105.8 531.0 104.8 540.7 104.8C550.3 104.8 550.3 110.4 560.0 110.4" fill="none" stroke="#3B3F8F" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="axis"><span>Nov 15</span><span>Nov 22</span><span>Nov 29</span><span>Dec 6</span><span>Dec 14</span></div>
+    </div>
+    <div class="card sync">
+      <h5><span data-icon="refresh"></span>Supplier sync<span class="sub">128 products checked &middot; 6 minutes ago</span></h5>
+      <div class="ev"><div class="thumb"><img src="../../../public/art/mock/earbuds.svg" alt=""></div><div><b>Wireless earbuds, ANC</b><span>Cost <s>$8.90</s> $9.30 &middot; price now $24.99</span></div><span class="badge badge--accent">Repriced</span></div>
+      <div class="ev"><div class="thumb"><img src="../../../public/art/mock/sneaker.svg" alt=""></div><div><b>Knit sneakers, size 44</b><span>Sold out at the supplier</span></div><span class="badge badge--warning">Sold out</span></div>
+      <div class="ev"><div class="thumb"><img src="../../../public/art/mock/lamp.svg" alt=""></div><div><b>Ceramic desk lamp</b><span>Back in stock &middot; 240 available</span></div><span class="badge badge--success">Selling</span></div>
+    </div>
+  </div>
+
+
+  <div class="df-l-copy copy">
+    <img class="df-l-lockup" src="../../../public/brand/lockup.svg" alt="DropFlow">
+    <span class="df-l-eyebrow"><i></i>Sync and analytics</span>
+    <h1 class="df-l-title">Costs move.<br><em>Your margin</em> stays.</h1>
+    <p class="df-l-sub">DropFlow checks supplier prices and stock, reprices when costs change and stops selling what sold out.</p>
+    <ul class="df-l-points">
+      <li>Automatic price and stock sync on Scale</li>
+      <li>Sold-out variants stop selling on their own</li>
+      <li>Revenue, profit and margin by day</li>
+    </ul>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+/* ==========================================================================
+   Products: app/components/views/ProductsView.tsx
+   Uses --df- tokens from app/styles/dropflow.css.
+   ========================================================================== */
+
+.dfp {
+  --dfp-cols: 48px minmax(0, 1fr) 150px 76px 116px auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-6);
+  padding-bottom: var(--df-space-12);
+}
+
+.dfp-stats {
+  --df-gap: var(--df-space-4);
+}
+
+/* Shopify lookup notice ---------------------------------------------------- */
+.dfp-notice {
+  overflow: hidden;
+}
+.dfp-notice__inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--df-space-3);
+  padding: var(--df-space-3) var(--df-space-4);
+  border-radius: var(--df-radius-control);
+  background: var(--df-warning-soft);
+  color: var(--df-warning-ink);
+  font-size: var(--df-text-13);
+  line-height: 1.45;
+}
+.dfp-notice__inner svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Card + toolbar ----------------------------------------------------------- */
+.dfp-card {
+  position: relative;
+}
+.dfp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--df-space-3) var(--df-space-4);
+  padding: var(--df-space-4) var(--df-space-5);
+  border-bottom: 1px solid var(--df-hairline);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0)),
+    radial-gradient(420px 120px at 100% 0%, var(--df-accent-soft), transparent 70%);
+}
+.dfp-search {
+  flex: 0 1 300px;
+  min-width: 220px;
+}
+
+.dfp-head {
+  display: grid;
+  grid-template-columns: var(--dfp-cols);
+  gap: var(--df-space-4);
+  padding: 10px var(--df-space-5);
+  font-size: var(--df-text-12);
+  font-weight: 560;
+  color: var(--df-ink-3);
+  border-bottom: 1px solid var(--df-hairline);
+  letter-spacing: 0.01em;
+}
+
+/* Rows ---------------------------------------------------------------------- */
+.dfp-list {
+  display: flex;
+  flex-direction: column;
+}
+.dfp-item {
+  overflow: hidden;
+}
+.dfp-item + .dfp-item .dfp-row-wrap {
+  border-top: 1px solid var(--df-hairline);
+}
+.dfp-row-wrap {
+  transition: background-color var(--df-dur) var(--df-ease);
+}
+.dfp-row-wrap:hover {
+  background: var(--df-fill);
+}
+.dfp-row-wrap--removed .dfp-thumb,
+.dfp-row-wrap--removed .dfp-title {
+  opacity: 0.55;
+}
+
+.dfp-row {
+  display: grid;
+  grid-template-columns: var(--dfp-cols);
+  align-items: center;
+  gap: var(--df-space-4);
+  padding: 14px var(--df-space-5);
+  min-height: 76px;
+}
+.dfp-row--skeleton {
+  border-top: 1px solid var(--df-hairline);
+}
+
+.dfp-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dfp-title {
+  margin: 0;
+  font-size: var(--df-text-15);
+  font-weight: 560;
+  letter-spacing: var(--df-tracking-tight);
+  color: var(--df-ink);
+}
+.dfp-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dfp-meta__text {
+  font-size: var(--df-text-12);
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
+}
+
+.dfp-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dfp-num {
+  text-align: right;
+  align-items: flex-end;
+}
+.dfp-price {
+  font-size: var(--df-text-13);
+  font-weight: 560;
+  color: var(--df-ink);
+  white-space: nowrap;
+}
+.dfp-cost {
+  font-size: var(--df-text-12);
+  white-space: nowrap;
+}
+
+.dfp-margin {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--df-radius-pill);
+  font-size: var(--df-text-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dfp-margin--good {
+  color: var(--df-success);
+  background: var(--df-success-soft);
+}
+.dfp-margin--thin {
+  color: var(--df-warning-ink);
+  background: var(--df-warning-soft);
+}
+.dfp-margin--loss {
+  color: var(--df-critical);
+  background: var(--df-critical-soft);
+}
+.dfp-margin--none {
+  color: var(--df-ink-3);
+}
+
+.dfp-synced {
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+  white-space: nowrap;
+}
+
+.dfp-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.dfp-actions__set,
+.dfp-confirm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dfp-confirm__text {
+  font-size: var(--df-text-13);
+  font-weight: 560;
+  color: var(--df-critical);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.dfp-confirm-note {
+  margin: 0;
+  overflow: hidden;
+  padding: 0 var(--df-space-5) 0 calc(var(--df-space-5) + 48px + var(--df-space-4));
+  font-size: var(--df-text-12);
+  line-height: 1.5;
+}
+.dfp-confirm-note::after {
+  content: "";
+  display: block;
+  height: var(--df-space-3);
+}
+.dfp-spin {
+  display: inline-flex;
+  transform-origin: 50% 50%;
+}
+
+/* Sync diff panel ------------------------------------------------------------ */
+.dfp-diff-clip {
+  overflow: hidden;
+}
+.dfp-diff {
+  position: relative;
+  margin: 0 var(--df-space-5) var(--df-space-4) calc(var(--df-space-5) + 48px + var(--df-space-4));
+  padding: var(--df-space-4);
+  border-radius: 14px;
+  background: var(--df-glass-strong);
+  box-shadow:
+    0 0 0 0.5px var(--df-hairline-strong),
+    var(--df-shadow-1),
+    var(--df-glass-highlight);
+  overflow: hidden;
+}
+.dfp-diff::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.dfp-diff--changes::before {
+  background: radial-gradient(360px 140px at 0% 0%, var(--df-accent-soft), transparent 70%);
+}
+.dfp-diff--clean::before {
+  background: radial-gradient(360px 140px at 0% 0%, var(--df-success-soft), transparent 70%);
+}
+.dfp-diff--error::before {
+  background: radial-gradient(360px 140px at 0% 0%, var(--df-critical-soft), transparent 70%);
+}
+.dfp-diff > * {
+  position: relative;
+}
+
+.dfp-diff__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--df-space-3);
+}
+.dfp-diff__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.dfp-diff__icon--changes {
+  color: var(--df-accent-ink);
+  background: var(--df-accent-soft-2);
+}
+.dfp-diff__icon--clean {
+  color: var(--df-success);
+  background: var(--df-success-soft);
+}
+.dfp-diff__icon--error {
+  color: var(--df-critical);
+  background: var(--df-critical-soft);
+}
+.dfp-diff__titles {
+  flex: 1;
+  min-width: 0;
+}
+.dfp-diff__title {
+  margin: 0;
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-tight);
+}
+.dfp-diff__sub {
+  margin: 2px 0 0;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+  line-height: 1.45;
+}
+.dfp-diff__tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dfp-diff__list {
+  list-style: none;
+  margin: var(--df-space-3) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--df-hairline);
+}
+.dfp-diff__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--df-space-3);
+  padding: 9px 0;
+  font-size: var(--df-text-13);
+  border-bottom: 1px solid var(--df-hairline);
+}
+.dfp-diff__row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.dfp-diff__variant {
+  font-weight: 560;
+  color: var(--df-ink);
+}
+.dfp-diff__change {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--df-ink-3);
+  white-space: nowrap;
+}
+.dfp-diff__old {
+  color: var(--df-ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--df-hairline-strong);
+}
+.dfp-diff__new {
+  color: var(--df-ink);
+  font-weight: 600;
+}
+.dfp-diff__delta {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--df-radius-pill);
+  font-size: var(--df-text-12);
+  font-weight: 600;
+}
+/* A higher supplier cost is bad news for the merchant. */
+.dfp-diff__delta--up {
+  color: var(--df-critical);
+  background: var(--df-critical-soft);
+}
+.dfp-diff__delta--down {
+  color: var(--df-success);
+  background: var(--df-success-soft);
+}
+.dfp-diff__price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: var(--df-text-12);
+  white-space: nowrap;
+}
+.dfp-diff__price strong {
+  color: var(--df-ink);
+  font-weight: 600;
+}
+
+/* Empty + no match ----------------------------------------------------------- */
+.dfp-empty {
+  padding-block: var(--df-space-12);
+}
+.dfp-nomatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--df-space-12) var(--df-space-6);
+  text-align: center;
+  color: var(--df-ink-3);
+}
+.dfp-nomatch p {
+  margin: 0;
+}
+.dfp-nomatch__title {
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  color: var(--df-ink);
+}
+
+/* Dark mode ------------------------------------------------------------------ */
+@media (prefers-color-scheme: dark) {
+  .dfp-toolbar {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
+      radial-gradient(420px 120px at 100% 0%, var(--df-accent-soft), transparent 70%);
+  }
+}
+
+/* Responsive ----------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .dfp {
+    --dfp-cols: 48px minmax(0, 1fr) 120px 68px auto;
+  }
+  .dfp-head span:nth-child(5),
+  .dfp-row > [data-label="Last synced"],
+  .dfp-row--skeleton > :nth-child(5) {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .dfp-head {
+    display: none;
+  }
+  .dfp-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb main margin"
+      "thumb price actions";
+    row-gap: var(--df-space-2);
+    padding: var(--df-space-4);
+  }
+  .dfp-row > .dfp-thumb {
+    grid-area: thumb;
+    align-self: start;
+  }
+  .dfp-row > .dfp-main {
+    grid-area: main;
+  }
+  .dfp-row > [data-label="Price"] {
+    grid-area: price;
+    text-align: left;
+    align-items: flex-start;
+  }
+  .dfp-row > [data-label="Margin"] {
+    grid-area: margin;
+    align-self: start;
+  }
+  .dfp-row > .dfp-actions {
+    grid-area: actions;
+  }
+  .dfp-row--skeleton > :nth-child(n + 3) {
+    display: none;
+  }
+  .dfp-diff,
+  .dfp-confirm-note {
+    margin-left: var(--df-space-4);
+    margin-right: var(--df-space-4);
+    padding-left: var(--df-space-4);
+  }
+  .dfp-confirm-note {
+    padding: 0;
+  }
+  .dfp-diff__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .dfp-diff__price {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .dfp-search {
+    flex: 1 1 100%;
+  }
+  .dfp-confirm__text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dfp-row-wrap {
+    transition: none;
+  }
+}

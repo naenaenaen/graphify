@@ -1,0 +1,76 @@
+/* ==========================================================================
+   Keyboard hint chips (KeyboardHints.tsx). Uses --df- tokens only.
+   ========================================================================== */
+
+.df-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: var(--df-font);
+  font-size: var(--df-text-12);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--df-ink-2);
+  background: linear-gradient(180deg, var(--df-glass-strong), var(--df-fill));
+  border: 1px solid var(--df-hairline-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 0 var(--df-hairline-strong);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.df-kbd--sm {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.df-kbd-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.df-kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--df-font);
+  font-size: var(--df-text-12);
+  color: var(--df-ink-3);
+  white-space: nowrap;
+}
+
+.df-kbd-hint__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.df-kbd-hint__label {
+  color: var(--df-ink-2);
+}
+
+.df-kbd-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--df-space-2) var(--df-space-4);
+}
+
+@media (prefers-color-scheme: dark) {
+  .df-kbd {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 1px 0 rgba(0, 0, 0, 0.35);
+  }
+}

@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none" font-family="Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif">
+  <title>Products flowing from AliExpress, Alibaba and Temu into a Shopify storefront</title>
+  <defs>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="48"/></filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="14"/>
+      <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .16 0"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadowSm" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7"/>
+      <feOffset dy="7"/>
+      <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .1  0 0 0 0 .08  0 0 0 .14 0"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".66"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E6DDD0"/>
+    </linearGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8987C"/>
+      <stop offset=".55" stop-color="#D97757"/>
+      <stop offset="1" stop-color="#C4673F"/>
+    </linearGradient>
+    <linearGradient id="flowA" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="800" y2="0">
+      <stop offset="0" stop-color="#E8562A" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="#E8562A" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#D97757" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="flowB" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="800" y2="0">
+      <stop offset="0" stop-color="#F2A33A" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="#F2A33A" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#D97757" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="flowC" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="800" y2="0">
+      <stop offset="0" stop-color="#B84A12" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="#B84A12" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#D97757" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="awning" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D97757"/>
+      <stop offset="1" stop-color="#C4673F"/>
+    </linearGradient>
+    <linearGradient id="indigoFade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B3F8F" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#5A5FB8" stop-opacity=".7"/>
+    </linearGradient>
+    <radialGradient id="peachImg" cx=".3" cy=".25" r=".9">
+      <stop offset="0" stop-color="#FBE3D3"/>
+      <stop offset="1" stop-color="#F0C2A6"/>
+    </radialGradient>
+    <radialGradient id="sandImg" cx=".3" cy=".25" r=".9">
+      <stop offset="0" stop-color="#F6EEDF"/>
+      <stop offset="1" stop-color="#E3D4B8"/>
+    </radialGradient>
+    <radialGradient id="indigoImg" cx=".3" cy=".25" r=".9">
+      <stop offset="0" stop-color="#DCDDF2"/>
+      <stop offset="1" stop-color="#B9BCE3"/>
+    </radialGradient>
+    <clipPath id="storeClip"><rect x="800" y="196" width="300" height="356" rx="24"/></clipPath>
+  </defs>
+
+  <!-- atmosphere -->
+  <g filter="url(#blur)" opacity=".9">
+    <ellipse cx="930" cy="350" rx="210" ry="180" fill="#F2C4A8" opacity=".75"/>
+    <ellipse cx="300" cy="380" rx="160" ry="190" fill="#E8DCC4" opacity=".8"/>
+    <ellipse cx="640" cy="500" rx="240" ry="90" fill="#3B3F8F" opacity=".1"/>
+    <ellipse cx="1030" cy="210" rx="110" ry="90" fill="#D97757" opacity=".32"/>
+  </g>
+
+  <!-- orbits -->
+  <g stroke="#3B3F8F" stroke-linecap="round">
+    <ellipse cx="950" cy="374" rx="300" ry="252" stroke-opacity=".10" stroke-width="1"/>
+    <ellipse cx="950" cy="374" rx="380" ry="318" stroke-opacity=".08" stroke-width="1" stroke-dasharray="2 7"/>
+    <ellipse cx="950" cy="374" rx="470" ry="390" stroke-opacity=".06" stroke-width="1"/>
+    <path d="M330 120C470 40 640 30 780 70" stroke-opacity=".14" stroke-width="1.2" stroke-dasharray="1 6"/>
+    <path d="M300 640C470 700 650 690 800 640" stroke-opacity=".12" stroke-width="1.2" stroke-dasharray="1 6"/>
+  </g>
+  <circle cx="653" cy="248" r="4" fill="#3B3F8F" opacity=".35"/>
+  <circle cx="1322" cy="420" r="3" fill="#3B3F8F" opacity=".3"/>
+  <circle cx="1170" cy="660" r="3.5" fill="#D97757" opacity=".5"/>
+  <circle cx="690" cy="610" r="3" fill="#D97757" opacity=".45"/>
+
+  <!-- flows -->
+  <g stroke-width="2.25" stroke-linecap="round">
+    <path d="M232 178C420 178 470 300 640 318S760 330 800 336" stroke="url(#flowA)"/>
+    <path d="M232 374C430 374 520 374 800 374" stroke="url(#flowB)"/>
+    <path d="M232 570C420 570 470 448 640 430S760 418 800 412" stroke="url(#flowC)"/>
+  </g>
+  <g stroke-width="1" stroke-linecap="round" stroke-dasharray="1 9" stroke="#1F1E1B" stroke-opacity=".22">
+    <path d="M232 194C410 194 470 320 640 336S760 350 800 352"/>
+    <path d="M232 554C410 554 470 430 640 412S760 398 800 396"/>
+  </g>
+  <!-- travelling sparks -->
+  <g>
+    <circle cx="520" cy="374" r="9" fill="#F2A33A" opacity=".35" filter="url(#glow)"/>
+    <circle cx="520" cy="374" r="3.5" fill="#F2A33A"/>
+    <circle cx="420" cy="232" r="8" fill="#E8562A" opacity=".3" filter="url(#glow)"/>
+    <circle cx="420" cy="232" r="3" fill="#E8562A"/>
+    <circle cx="700" cy="423" r="8" fill="#B84A12" opacity=".3" filter="url(#glow)"/>
+    <circle cx="700" cy="423" r="3" fill="#B84A12"/>
+  </g>
+
+  <!-- supplier nodes -->
+  <g filter="url(#shadowSm)">
+    <g transform="translate(92 138)">
+      <rect width="148" height="80" rx="20" fill="url(#glass)"/>
+      <rect x=".5" y=".5" width="147" height="79" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+      <path d="M20 1h108" stroke="#fff" stroke-opacity=".9"/>
+      <circle cx="36" cy="40" r="16" fill="#E8562A" fill-opacity=".12"/>
+      <circle cx="36" cy="40" r="6" fill="#E8562A"/>
+      <text x="62" y="37" font-size="13" font-weight="600" fill="#1F1E1B" letter-spacing="-.2">AliExpress</text>
+      <text x="62" y="54" font-size="11" fill="#6B6860">12,480 SKUs</text>
+    </g>
+    <g transform="translate(92 334)">
+      <rect width="148" height="80" rx="20" fill="url(#glass)"/>
+      <rect x=".5" y=".5" width="147" height="79" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+      <path d="M20 1h108" stroke="#fff" stroke-opacity=".9"/>
+      <circle cx="36" cy="40" r="16" fill="#F2A33A" fill-opacity=".16"/>
+      <circle cx="36" cy="40" r="6" fill="#F2A33A"/>
+      <text x="62" y="37" font-size="13" font-weight="600" fill="#1F1E1B" letter-spacing="-.2">Alibaba</text>
+      <text x="62" y="54" font-size="11" fill="#6B6860">Wholesale</text>
+    </g>
+    <g transform="translate(92 530)">
+      <rect width="148" height="80" rx="20" fill="url(#glass)"/>
+      <rect x=".5" y=".5" width="147" height="79" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+      <path d="M20 1h108" stroke="#fff" stroke-opacity=".9"/>
+      <circle cx="36" cy="40" r="16" fill="#B84A12" fill-opacity=".13"/>
+      <circle cx="36" cy="40" r="6" fill="#B84A12"/>
+      <text x="62" y="37" font-size="13" font-weight="600" fill="#1F1E1B" letter-spacing="-.2">Temu</text>
+      <text x="62" y="54" font-size="11" fill="#6B6860">Trending</text>
+    </g>
+  </g>
+
+  <!-- floating product cards -->
+  <g filter="url(#shadowSm)">
+    <!-- ceramic mug -->
+    <g transform="translate(470 196) rotate(-6)">
+      <rect width="112" height="132" rx="16" fill="url(#glass)"/>
+      <rect x=".5" y=".5" width="111" height="131" rx="15.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+      <rect x="10" y="10" width="92" height="74" rx="10" fill="url(#peachImg)"/>
+      <path d="M38 36h30v26a8 8 0 0 1-8 8H46a8 8 0 0 1-8-8z" fill="#FFF8F2" stroke="#C4673F" stroke-opacity=".55" stroke-width="1.5"/>
+      <path d="M68 42h5a6 6 0 0 1 0 12h-5" stroke="#C4673F" stroke-opacity=".55" stroke-width="1.5"/>
+      <path d="M46 30c0-3 3-3 3-6M56 30c0-3 3-3 3-6" stroke="#C4673F" stroke-opacity=".4" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="12" y="96" width="62" height="7" rx="3.5" fill="#1F1E1B" fill-opacity=".72"/>
+      <rect x="12" y="110" width="38" height="6" rx="3" fill="#1F1E1B" fill-opacity=".18"/>
+      <text x="100" y="116" text-anchor="end" font-size="11" font-weight="600" fill="#D97757">$18.99</text>
+    </g>
+    <!-- desk lamp -->
+    <g transform="translate(586 470) rotate(5)">
+      <rect width="112" height="132" rx="16" fill="url(#glass)"/>
+      <rect x=".5" y=".5" width="111" height="131" rx="15.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+      <rect x="10" y="10" width="92" height="74" rx="10" fill="url(#indigoImg)"/>
+      <path d="M44 72h26M57 72V52l12-14" stroke="#3B3F8F" stroke-opacity=".75" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 30l16-6 6 16-16 2z" fill="#3B3F8F" fill-opacity=".85"/>
+      <circle cx="70" cy="48" r="10" fill="#FFF3C8" opacity=".6" filter="url(#glow)"/>
+      <rect x="12" y="96" width="70" height="7" rx="3.5" fill="#1F1E1B" fill-opacity=".72"/>
+      <rect x="12" y="110" width="30" height="6" rx="3" fill="#1F1E1B" fill-opacity=".18"/>
+      <text x="100" y="116" text-anchor="end" font-size="11" font-weight="600" fill="#D97757">$42.00</text>
+    </g>
+    <!-- earbuds -->
+    <g transform="translate(330 404) rotate(-3)">
+      <rect width="96" height="112" rx="14" fill="url(#glass)"/>
+      <rect x=".5" y=".5" width="95" height="111" rx="13.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+      <rect x="9" y="9" width="78" height="62" rx="9" fill="url(#sandImg)"/>
+      <rect x="30" y="30" width="36" height="28" rx="12" fill="#FFFFFF" stroke="#9A968C" stroke-opacity=".6" stroke-width="1.25"/>
+      <path d="M30 42h36" stroke="#9A968C" stroke-opacity=".5" stroke-width="1"/>
+      <circle cx="48" cy="38" r="1.6" fill="#2F8F6B"/>
+      <rect x="10" y="81" width="52" height="6" rx="3" fill="#1F1E1B" fill-opacity=".72"/>
+      <rect x="10" y="93" width="28" height="5" rx="2.5" fill="#1F1E1B" fill-opacity=".18"/>
+    </g>
+  </g>
+
+  <!-- storefront -->
+  <g filter="url(#shadow)">
+    <rect x="800" y="196" width="300" height="356" rx="24" fill="url(#glass)"/>
+    <g clip-path="url(#storeClip)">
+      <rect x="800" y="196" width="300" height="70" fill="url(#awning)"/>
+      <path d="M800 196h300v6H800z" fill="#fff" fill-opacity=".25"/>
+      <g fill="#fff" fill-opacity=".16">
+        <rect x="830" y="196" width="30" height="70"/>
+        <rect x="890" y="196" width="30" height="70"/>
+        <rect x="950" y="196" width="30" height="70"/>
+        <rect x="1010" y="196" width="30" height="70"/>
+        <rect x="1070" y="196" width="30" height="70"/>
+      </g>
+      <path d="M800 266c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0V266z" fill="#C4673F"/>
+      <path d="M800 266c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0c0 16 30 16 30 0" stroke="#fff" stroke-opacity=".25"/>
+    </g>
+    <rect x="800.5" y="196.5" width="299" height="355" rx="23.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+    <!-- shelf grid -->
+    <g transform="translate(826 304)">
+      <rect width="76" height="76" rx="12" fill="url(#peachImg)"/>
+      <rect x="86" width="76" height="76" rx="12" fill="url(#indigoImg)"/>
+      <rect x="172" width="76" height="76" rx="12" fill="url(#sandImg)"/>
+      <path d="M24 30h28v20a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6z" fill="#FFF8F2" stroke="#C4673F" stroke-opacity=".5" stroke-width="1.25"/>
+      <path d="M112 56h24M124 56V40l9-10" stroke="#3B3F8F" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M126 24l12-4 4 12-12 1z" fill="#3B3F8F" fill-opacity=".8"/>
+      <rect x="194" y="26" width="32" height="24" rx="10" fill="#fff" stroke="#9A968C" stroke-opacity=".6" stroke-width="1.25"/>
+      <rect y="88" width="56" height="6" rx="3" fill="#1F1E1B" fill-opacity=".6"/>
+      <rect x="86" y="88" width="48" height="6" rx="3" fill="#1F1E1B" fill-opacity=".6"/>
+      <rect x="172" y="88" width="52" height="6" rx="3" fill="#1F1E1B" fill-opacity=".6"/>
+      <rect y="100" width="30" height="5" rx="2.5" fill="#D97757" fill-opacity=".8"/>
+      <rect x="86" y="100" width="30" height="5" rx="2.5" fill="#D97757" fill-opacity=".8"/>
+      <rect x="172" y="100" width="30" height="5" rx="2.5" fill="#D97757" fill-opacity=".8"/>
+    </g>
+    <!-- order ticker -->
+    <g transform="translate(826 430)">
+      <rect width="248" height="96" rx="14" fill="#FBF9F5" stroke="#1F1E1B" stroke-opacity=".06"/>
+      <text x="16" y="26" font-size="11" font-weight="600" fill="#9A968C" letter-spacing=".6">TODAY</text>
+      <text x="16" y="58" font-size="26" font-weight="600" fill="#1F1E1B" letter-spacing="-.8">$4,812</text>
+      <text x="16" y="80" font-size="11" fill="#6B6860">38 orders fulfilled</text>
+      <path d="M128 70c14-2 20-14 32-16s18 8 30 4 18-22 30-26 12-2 14-2" stroke="url(#clay)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M128 70c14-2 20-14 32-16s18 8 30 4 18-22 30-26 12-2 14-2V82H128z" fill="#D97757" fill-opacity=".08"/>
+      <circle cx="234" cy="30" r="3.5" fill="#D97757"/>
+      <circle cx="234" cy="30" r="8" fill="#D97757" fill-opacity=".18"/>
+    </g>
+  </g>
+
+  <!-- arrival node -->
+  <g filter="url(#shadowSm)">
+    <circle cx="800" cy="374" r="22" fill="url(#clay)"/>
+    <circle cx="800" cy="374" r="21.5" stroke="#fff" stroke-opacity=".35"/>
+    <path d="M791 374h18m-6-6 6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- shipped chip -->
+  <g transform="translate(944 586)" filter="url(#shadowSm)">
+    <rect width="156" height="40" rx="20" fill="url(#glass)"/>
+    <rect x=".5" y=".5" width="155" height="39" rx="19.5" stroke="#1F1E1B" stroke-opacity=".08"/>
+    <circle cx="20" cy="20" r="10" fill="#2F8F6B" fill-opacity=".14"/>
+    <path d="M15.5 20.2l3 3 6-6.4" stroke="#2F8F6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="38" y="24.5" font-size="12" font-weight="600" fill="#1F1E1B" letter-spacing="-.1">Tracking synced</text>
+  </g>
+  <!-- price chip -->
+  <g transform="translate(1012 140)" filter="url(#shadowSm)">
+    <rect width="132" height="40" rx="20" fill="url(#indigoFade)"/>
+    <rect x=".5" y=".5" width="131" height="39" rx="19.5" stroke="#fff" stroke-opacity=".2"/>
+    <text x="18" y="24.5" font-size="12" font-weight="600" fill="#fff" letter-spacing="-.1">Margin</text>
+    <text x="116" y="24.5" text-anchor="end" font-size="12" font-weight="600" fill="#fff">62%</text>
+  </g>
+</svg>

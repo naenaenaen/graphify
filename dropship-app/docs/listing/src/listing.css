@@ -1,0 +1,187 @@
+/*
+ * DropFlow App Store feature images (1600x900).
+ * Standalone copy of the --df- design tokens from docs/DESIGN.md so the
+ * listing art renders from plain files, without the app build.
+ * Render with: node docs/listing/src/render.cjs
+ */
+
+:root {
+  --df-canvas: #f7f4ee;
+  --df-ink: #1f1e1b;
+  --df-ink-2: #6b6860;
+  --df-ink-3: #9a968c;
+  --df-hairline: rgba(31, 30, 27, 0.08);
+  --df-accent: #d97757;
+  --df-accent-hover: #c4673f;
+  --df-indigo: #3b3f8f;
+  --df-success: #2f8f6b;
+  --df-warning: #c98a1b;
+  --df-critical: #c2463d;
+  --df-src-aliexpress: #e8562a;
+  --df-src-alibaba: #f2a33a;
+  --df-src-temu: #b84a12;
+  --df-font: "Inter var", Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --df-display: "Inter Display", "Inter var", Inter, -apple-system, system-ui, sans-serif;
+  --df-shadow: 0 1px 1px rgba(31, 30, 27, 0.04), 0 8px 24px -8px rgba(31, 30, 27, 0.12);
+  --df-shadow-lg: 0 2px 4px rgba(31, 30, 27, 0.04), 0 24px 60px -20px rgba(74, 40, 22, 0.28),
+    0 60px 120px -40px rgba(59, 63, 143, 0.18);
+  --df-glass: rgba(255, 255, 255, 0.62);
+  --df-glass-strong: rgba(255, 255, 255, 0.82);
+  --df-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+  font-family: var(--df-font);
+  color: var(--df-ink);
+  background: var(--df-canvas);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Layered backdrop: aurora + contours + grain ---------- */
+
+.df-l-stage { position: relative; width: 1600px; height: 900px; overflow: hidden; isolation: isolate; }
+
+.df-l-bg { position: absolute; inset: 0; z-index: -1; }
+.df-l-bg__aurora {
+  position: absolute; inset: -6%;
+  background: url(../../../public/art/aurora.svg) center / cover no-repeat;
+  opacity: 0.9;
+}
+.df-l-bg__wash {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1100px 700px at 8% 0%, rgba(247, 244, 238, 0.86), rgba(247, 244, 238, 0) 70%),
+    linear-gradient(180deg, rgba(247, 244, 238, 0.2), rgba(247, 244, 238, 0.55));
+}
+.df-l-bg__contours {
+  position: absolute; inset: 0;
+  background: url(../../../public/art/contours.svg) center / cover no-repeat;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+}
+.df-l-bg__grain {
+  position: absolute; inset: 0;
+  background: url(../../../public/art/grain.svg) repeat;
+  background-size: 220px;
+  opacity: 0.06;
+}
+/* Fallback art if public/art is missing: the gradients still read as designed. */
+.df-l-bg::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(900px 600px at 85% 20%, rgba(232, 137, 106, 0.55), transparent 70%),
+    radial-gradient(700px 520px at 70% 95%, rgba(90, 95, 184, 0.28), transparent 70%),
+    radial-gradient(800px 600px at 10% 90%, rgba(239, 227, 203, 0.9), transparent 70%),
+    var(--df-canvas);
+}
+
+/* ---------- Copy column ---------- */
+
+.df-l-copy { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+.df-l-lockup { height: 34px; width: auto; align-self: flex-start; margin-bottom: 56px; }
+.df-l-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  padding: 7px 14px 7px 10px; border-radius: 999px;
+  background: var(--df-glass); backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--df-highlight), 0 0 0 1px var(--df-hairline);
+  font-size: 15px; font-weight: 600; color: var(--df-accent-hover); letter-spacing: 0;
+}
+.df-l-eyebrow i { width: 8px; height: 8px; border-radius: 99px; background: var(--df-accent); box-shadow: 0 0 0 4px rgba(217, 119, 87, 0.18); }
+.df-l-title {
+  margin: 22px 0 0; font-family: var(--df-display);
+  font-size: 64px; line-height: 1.04; font-weight: 600; letter-spacing: -0.03em;
+}
+.df-l-title em { font-style: normal; color: var(--df-accent); }
+.df-l-sub { margin: 22px 0 0; font-size: 22px; line-height: 1.45; color: var(--df-ink-2); letter-spacing: -0.006em; }
+.df-l-points { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 14px; }
+.df-l-points li { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; color: var(--df-ink); }
+.df-l-points li svg { flex: none; width: 26px; height: 26px; }
+
+/* ---------- App window ---------- */
+
+.df-l-window {
+  position: absolute; border-radius: 24px; overflow: hidden;
+  background: rgba(252, 250, 246, 0.78);
+  backdrop-filter: saturate(180%) blur(30px);
+  box-shadow: var(--df-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(31, 30, 27, 0.06);
+  display: grid; grid-template-rows: 48px 1fr;
+}
+.df-l-chrome {
+  display: flex; align-items: center; gap: 14px; padding: 0 18px;
+  border-bottom: 1px solid var(--df-hairline); background: rgba(255, 255, 255, 0.55);
+}
+.df-l-dots { display: flex; gap: 7px; }
+.df-l-dots span { width: 11px; height: 11px; border-radius: 99px; background: #e4ddd2; }
+.df-l-crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--df-ink-2); font-weight: 500; }
+.df-l-crumb img { width: 20px; height: 20px; border-radius: 5px; }
+.df-l-crumb b { color: var(--df-ink); font-weight: 600; }
+.df-l-body { display: grid; grid-template-columns: 172px 1fr; min-height: 0; }
+.df-l-nav { padding: 18px 12px; border-right: 1px solid var(--df-hairline); display: grid; align-content: start; gap: 2px; background: rgba(255, 255, 255, 0.3); }
+.df-l-nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 13px; color: var(--df-ink-2); text-decoration: none; font-weight: 500; }
+.df-l-nav a.on { background: #fff; color: var(--df-ink); box-shadow: var(--df-shadow); }
+.df-l-nav a svg { width: 16px; height: 16px; }
+.df-l-main { padding: 26px 28px; min-width: 0; position: relative; }
+
+.df-l-h { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+.df-l-h small { display: block; font-size: 12px; font-weight: 600; color: var(--df-accent-hover); text-transform: none; margin-bottom: 4px; }
+.df-l-h h3 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.022em; font-family: var(--df-display); }
+.df-l-h p { margin: 4px 0 0; font-size: 13px; color: var(--df-ink-2); }
+
+/* ---------- Kit look-alikes ---------- */
+
+.card {
+  background: rgba(255, 255, 255, 0.78); border-radius: 16px;
+  box-shadow: var(--df-shadow), var(--df-highlight), 0 0 0 1px var(--df-hairline);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; white-space: nowrap; border: 0;
+}
+.btn--primary { background: linear-gradient(180deg, #e0805f, #d06f4f); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 6px 14px -6px rgba(196, 103, 63, 0.7); }
+.btn--secondary { background: #fff; color: var(--df-ink); box-shadow: 0 0 0 1px var(--df-hairline), var(--df-shadow); }
+.btn svg { width: 15px; height: 15px; }
+.btn--primary svg { stroke-width: 2; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.badge--neutral { background: rgba(31, 30, 27, 0.06); color: var(--df-ink-2); }
+.badge--accent { background: rgba(217, 119, 87, 0.14); color: #b4583a; }
+.badge--success { background: rgba(47, 143, 107, 0.13); color: #23714f; }
+.badge--warning { background: rgba(201, 138, 27, 0.15); color: #946414; }
+.badge--indigo { background: rgba(59, 63, 143, 0.11); color: var(--df-indigo); }
+
+.src { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--df-ink-2); }
+.src i { width: 7px; height: 7px; border-radius: 99px; }
+.src--aliexpress i { background: var(--df-src-aliexpress); }
+.src--alibaba i { background: var(--df-src-alibaba); }
+.src--temu i { background: var(--df-src-temu); }
+
+.thumb { border-radius: 12px; overflow: hidden; background: #efe6dc; flex: none; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.field {
+  display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 14px; border-radius: 12px;
+  background: #fff; box-shadow: 0 0 0 1px var(--df-hairline), 0 0 0 4px rgba(217, 119, 87, 0.14), var(--df-shadow);
+  font-size: 14px; color: var(--df-ink);
+}
+.field > svg { width: 17px; height: 17px; color: var(--df-ink-3); flex: none; }
+.field .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caret { display: inline-block; width: 1.5px; height: 18px; background: var(--df-accent); vertical-align: -4px; margin-left: 1px; }
+
+.muted { color: var(--df-ink-2); }
+.faint { color: var(--df-ink-3); }
+
+/* Floating glass callout that overlaps the window edge */
+.float {
+  position: absolute; border-radius: 18px; padding: 16px 18px;
+  background: var(--df-glass-strong); backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--df-shadow-lg), var(--df-highlight), 0 0 0 1px rgba(31, 30, 27, 0.06);
+}

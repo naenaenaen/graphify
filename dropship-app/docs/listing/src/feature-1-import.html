@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DropFlow: import any product</title>
+<link rel="stylesheet" href="listing.css">
+<style>
+  .copy { left: 96px; width: 540px; }
+  .copy .df-l-title { font-size: 60px; }
+  .win { left: 672px; top: 70px; width: 870px; height: 760px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+  .p { padding: 12px; min-width: 0; }
+  .p .thumb { width: 100%; height: 140px; position: relative; }
+  .p .thumb .src { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); padding: 4px 9px; border-radius: 99px; box-shadow: 0 1px 2px rgba(31,30,27,.08); }
+  .p h4 { margin: 12px 2px 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 2px; font-size: 12.5px; }
+  .p .row b { font-size: 15px; font-weight: 600; }
+  .p .row .muted s { color: var(--df-ink-3); }
+  .p.new { box-shadow: 0 0 0 2px rgba(217,119,87,.55), 0 18px 40px -18px rgba(196,103,63,.55), var(--df-highlight); }
+  .done { left: 560px; top: 676px; width: 318px; }
+  .done .t { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+  .done .t .ok { width: 28px; height: 28px; border-radius: 99px; background: var(--df-success); color: #fff; display: grid; place-items: center; }
+  .done .t .ok svg { width: 16px; height: 16px; stroke-width: 2.2; }
+  .done .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; gap: 8px; }
+  .done .stats div { background: rgba(31,30,27,.04); border-radius: 10px; padding: 9px 10px; }
+  .done .stats b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .done .stats span { font-size: 11.5px; color: var(--df-ink-2); }
+  .tabs { display: flex; gap: 4px; margin-top: 22px; padding: 4px; background: rgba(31,30,27,.05); border-radius: 999px; width: max-content; }
+  .tabs span { padding: 6px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--df-ink-2); }
+  .tabs span.on { background: #fff; color: var(--df-ink); box-shadow: var(--df-shadow); }
+  .tabs em { font-style: normal; color: var(--df-ink-3); margin-left: 5px; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="df-l-stage">
+  <div class="df-l-bg"></div>
+
+  <div class="df-l-copy copy">
+    <img class="df-l-lockup" src="../../../public/brand/lockup.svg" alt="DropFlow">
+    <span class="df-l-eyebrow"><i></i>Import</span>
+    <h1 class="df-l-title">Import any product<br>in <em>one paste</em>.</h1>
+    <p class="df-l-sub">Paste a link from AliExpress, Alibaba or Temu. Title, images, variants and costs arrive, ready to edit.</p>
+    <ul class="df-l-points">
+      <li>Every variant, option and image</li>
+      <li>Your pricing rules applied on arrival</li>
+      <li>Bulk import from a CSV or a list of links</li>
+    </ul>
+  </div>
+
+  <div class="df-l-window win" data-active="import" data-crumb="Import list">
+    <div class="df-l-h">
+      <div><small>Import</small><h3>Import list</h3><p>Edit products here, then push them to your store.</p></div>
+      <span class="btn btn--secondary"><span data-icon="bulk"></span>Bulk import</span>
+    </div>
+    <div class="field">
+      <span data-icon="link"></span>
+      <span class="grow">https://www.aliexpress.com/item/1005006218845517.html<span class="caret"></span></span>
+      <span class="src src--aliexpress" style="margin-right:6px"><i></i>AliExpress</span>
+      <span class="btn btn--primary"><span data-icon="import"></span>Import product</span>
+    </div>
+    <div class="tabs"><span class="on">Ready<em class="num">6</em></span><span>Pushed<em class="num">128</em></span><span>Needs review<em class="num">2</em></span></div>
+    <div class="grid">
+      <div class="card p new">
+        <div class="thumb"><img src="../../../public/art/mock/earbuds.svg" alt=""><span class="src src--aliexpress"><i></i>AliExpress</span></div>
+        <h4>Wireless earbuds, ANC</h4>
+        <div class="row"><span class="muted num">Cost $8.90</span><b class="num">$23.99</b></div>
+      </div>
+      <div class="card p">
+        <div class="thumb"><img src="../../../public/art/mock/lamp.svg" alt=""><span class="src src--alibaba"><i></i>Alibaba</span></div>
+        <h4>Ceramic desk lamp</h4>
+        <div class="row"><span class="muted num">Cost $14.20</span><b class="num">$37.99</b></div>
+      </div>
+      <div class="card p">
+        <div class="thumb"><img src="../../../public/art/mock/planter.svg" alt=""><span class="src src--temu"><i></i>Temu</span></div>
+        <h4>Self-watering planter</h4>
+        <div class="row"><span class="muted num">Cost $5.60</span><b class="num">$15.99</b></div>
+      </div>
+      <div class="card p">
+        <div class="thumb"><img src="../../../public/art/mock/sneaker.svg" alt=""><span class="src src--aliexpress"><i></i>AliExpress</span></div>
+        <h4>Knit running sneakers</h4>
+        <div class="row"><span class="muted num">Cost $16.40</span><b class="num">$42.99</b></div>
+      </div>
+      <div class="card p">
+        <div class="thumb"><img src="../../../public/art/mock/bottle.svg" alt=""><span class="src src--alibaba"><i></i>Alibaba</span></div>
+        <h4>Insulated steel bottle</h4>
+        <div class="row"><span class="muted num">Cost $4.10</span><b class="num">$11.99</b></div>
+      </div>
+      <div class="card p">
+        <div class="thumb"><img src="../../../public/art/mock/mug.svg" alt=""><span class="src src--temu"><i></i>Temu</span></div>
+        <h4>Speckled stoneware mug</h4>
+        <div class="row"><span class="muted num">Cost $3.20</span><b class="num">$9.99</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="float done">
+    <div class="t"><span class="ok"><span data-icon="check"></span></span>Imported from AliExpress</div>
+    <div class="stats">
+      <div><b class="num">14</b><span>Variants</span></div>
+      <div><b class="num">9</b><span>Images</span></div>
+      <div><b class="num">63%</b><span>Margin</span></div>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>
