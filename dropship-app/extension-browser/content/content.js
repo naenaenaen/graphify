@@ -187,7 +187,7 @@
     @keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
 
     @media (prefers-color-scheme: dark) {
-      .df { --ink: #F5F5F7; --ink-2: #86868B; --ink-4: #6E6E73; --focus: #2997FF;
+      .df { --ink: #F5F5F7; --ink-2: #A1A1A6; --ink-4: #6E6E73; --focus: #2997FF; --accent-hover: #0068D6; --accent-pressed: #0066CC;
         --line: rgba(255,255,255,.10); --line-strong: rgba(255,255,255,.16); --glass: rgba(29,29,31,.82); --surface: #1D1D1F; --fill: #2C2C2E;
         --success: #30D158; --critical: #FF6961;
         --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -10px rgba(0,0,0,.7); --shadow-lift: 0 1px 2px rgba(0,0,0,.4), 0 20px 44px -12px rgba(0,0,0,.8); }
@@ -196,8 +196,9 @@
       .btn { background: rgba(255,255,255,.08); }
       .btn:hover { background: rgba(255,255,255,.14); }
       .btn.primary { background: var(--accent); }
-      .btn.primary:hover { background: #0077ED; }
-      [data-state="done"] .status-dot { color: #000; }
+      .btn.primary:hover { background: var(--accent-hover); }
+      [data-state="done"] .status-dot, [data-state="error"] .status-dot { color: #000; } /* white on #30D158 2.0:1, on #FF6961 2.8:1 */
+      .close { color: var(--ink); } /* glass lets light pages through: #A1A1A6 can drop under 3:1 */
     }
     @media (prefers-reduced-motion: reduce) {
       .df, .pill, .mark, .close, .card, .btn, .label-wrap > span, .bar::after { transition-property: opacity, background-color, box-shadow, color !important; }

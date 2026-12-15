@@ -43,15 +43,16 @@
     --df-canvas-alt: #1d1d1f;
     --df-page: #000000;
     --df-ink: #f5f5f7;
-    --df-ink-2: #86868b;
-    --df-ink-3: #86868b;
+    --df-ink-2: #a1a1a6; /* app token: 6.5:1 on #1D1D1F (#86868B was 3.9:1 on the source chip) */
+    --df-ink-3: #98989d;
     --df-ink-4: #6e6e73;
     --df-line: rgba(255, 255, 255, 0.1);
     --df-line-strong: rgba(255, 255, 255, 0.16);
     --df-fill: rgba(255, 255, 255, 0.06);
     --df-fill-hover: rgba(255, 255, 255, 0.1);
     --df-accent: #0071e3;
-    --df-accent-hover: #0077ed;
+    --df-accent-hover: #0068d6; /* white 5.31:1 (#0077ED was 4.32:1) */
+    --df-accent-pressed: #0066cc;
     --df-link: #2997ff;
     --df-focus: #2997ff;
     --df-focus-halo: rgba(41, 151, 255, 0.3);
@@ -445,9 +446,10 @@ body.is-page .app {
 /* ---- Result ------------------------------------------------------------- */
 
 .result {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 10px 12px;
   margin-top: 12px;
   padding: 10px;
   border-radius: 12px;
@@ -475,7 +477,18 @@ body.is-page .app {
 }
 .result__text {
   min-width: 0;
-  flex: 1;
+}
+/* No thumbnail (error, or image not https): text takes the whole row. */
+.result__thumb[hidden] + .result__text {
+  grid-column: 1 / -1;
+}
+/* The action sits under the text, so the product title gets the full width. */
+.result .btn--sm {
+  grid-column: 2;
+  justify-self: start;
+}
+.result__thumb[hidden] ~ .btn--sm {
+  grid-column: 1 / -1;
 }
 .result__eyebrow {
   margin: 0;
