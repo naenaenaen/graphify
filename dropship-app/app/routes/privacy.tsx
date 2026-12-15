@@ -55,8 +55,8 @@ export default function PrivacyPolicy() {
       <LegalSection id="data-we-collect" title="Data we collect about merchants">
         <ul>
           <li>
-            <strong>Shopify store and session data.</strong> Your shop domain and the access token Shopify issues when
-            you install DropFlow, with the permissions (scopes) you granted. We use it to call the Shopify Admin API on
+            <strong>Shopify store and session data.</strong> Your shop domain and the access and refresh tokens Shopify
+            issues when you install DropFlow, with their expiry and the permissions (scopes) you granted. We use it to call the Shopify Admin API on
             your behalf.
           </li>
           <li>
@@ -138,7 +138,7 @@ export default function PrivacyPolicy() {
           <li>
             <strong>Anthropic</strong>: only when you ask DropFlow to rewrite or translate a product with AI (Pro and
             Scale plans). We send that product&rsquo;s title, option names and values, and description text to
-            Anthropic&rsquo;s API, plus the tone or language you chose. No customer data and no store credentials
+            Anthropic&rsquo;s API, plus the tone or language you chose and the target audience if you type one. No customer data and no store credentials
             are sent.
           </li>
           <li>

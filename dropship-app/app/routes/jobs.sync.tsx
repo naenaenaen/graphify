@@ -25,9 +25,9 @@
 //             curl -fsS --max-time 120 -X POST "${{ secrets.APP_URL }}/jobs/sync" \
 //               -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
 //
-// Render: create a Cron Job service with schedule "*/30 * * * *" and command
-//   curl -fsS --max-time 120 -X POST "$APP_URL/jobs/sync" -H "Authorization: Bearer $CRON_SECRET"
-// (set APP_URL and CRON_SECRET in the cron job's environment).
+// Render: render.yaml defines the "dropflow-sync" cron job (hourly). It runs
+//   curl -fsS --max-time 120 -X POST "$SHOPIFY_APP_URL/jobs/sync" -H "Authorization: Bearer $CRON_SECRET"
+// with both values copied from the web service (fromService).
 //
 // Fly.io: run a scheduled Machine with a tiny curl image, e.g.
 //   fly machine run curlimages/curl --schedule hourly -- \
