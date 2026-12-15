@@ -717,6 +717,17 @@ details[open] .chevron {
   font-size: 12px;
   text-align: center;
 }
+.footer__help {
+  display: block;
+  margin-top: 4px;
+}
+.footer__link {
+  color: var(--df-link);
+  text-decoration: none;
+}
+.footer__link:hover {
+  text-decoration: underline;
+}
 
 /* ---- Motion ------------------------------------------------------------- */
 

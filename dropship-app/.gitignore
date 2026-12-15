@@ -16,7 +16,7 @@ database.sqlite
 .env
 .env.*
 
-package-lock.json
+# package-lock.json is committed on purpose: Render and the Dockerfile run `npm ci`.
 yarn.lock
 pnpm-lock.yaml
 

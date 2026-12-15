@@ -55,7 +55,7 @@ flowchart LR
     Routes["Routes<br/>app/routes/*"]
     Views["Presentational views<br/>app/components/views/*View.tsx"]
     Lib["Backend library<br/>app/lib/*"]
-    DB[("Prisma<br/>SQLite dev / Postgres prod")]
+    DB[("Prisma<br/>PostgreSQL")]
     Jobs["POST /jobs/sync<br/>(cron, CRON_SECRET)"]
   end
 
@@ -158,11 +158,23 @@ Every database query is scoped by `shop`.
    npm run config:link
    ```
 
-4. Create the database:
+4. Create the database. DropFlow uses PostgreSQL everywhere, so local dev
+   needs one too. The quickest option is Docker:
 
    ```sh
+   docker run -d --name dropflow-pg -p 5432:5432 \
+     -e POSTGRES_PASSWORD=dropflow -e POSTGRES_DB=dropflow postgres:16
+   ```
+
+   (Or use a local Postgres install, or a free hosted database such as Neon or
+   Supabase.) Put the URL in `.env`, then apply the migrations:
+
+   ```sh
+   echo 'DATABASE_URL=postgresql://postgres:dropflow@localhost:5432/dropflow' >> .env
    npm run setup        # prisma generate && prisma migrate deploy
    ```
+
+   After changing `prisma/schema.prisma`, run `npx prisma migrate dev --name <change>`.
 
 5. Start the app. The CLI opens a tunnel, sets the app URL and redirect URLs,
    registers the webhooks in `shopify.app.toml`, and lets you install the app on
@@ -188,6 +200,7 @@ you. When you deploy, set them yourself.
 | `SHOPIFY_API_SECRET` | yes | Client secret. Also signs the AliExpress OAuth `state`. |
 | `SHOPIFY_APP_URL` | yes | Public HTTPS URL of the app, with no trailing slash |
 | `SCOPES` | yes | Must match `[access_scopes]` in `shopify.app.toml` |
+| `DATABASE_URL` | yes | PostgreSQL connection string, e.g. `postgresql://user:password@host:5432/dropflow` |
 | `SHOPIFY_APP_HANDLE` | no | App handle for admin links (defaults to the API key) |
 | `SHOP_CUSTOM_DOMAIN` | no | Extra shop domain to accept besides `*.myshopify.com` |
 | `ALIEXPRESS_APP_KEY` | for AliExpress API | App key of your AliExpress Open Platform app |
@@ -298,23 +311,15 @@ parsing, extension payload validation, HTML sanitizing, the Shopify
 
 ## Deploying
 
-1. **Database.** SQLite (`prisma/dev.sqlite`) is for development only. For
-   production, switch to PostgreSQL (or MySQL) in `prisma/schema.prisma`:
-
-   ```prisma
-   datasource db {
-     provider = "postgresql"
-     url      = env("DATABASE_URL")
-   }
-   ```
-
-   Delete `prisma/migrations`, run `npx prisma migrate dev --name init`
-   against a Postgres database, and commit the new migrations. Then set
-   `DATABASE_URL` in production. `npm run setup` runs `prisma migrate deploy`
-   on start (`npm run docker-start`).
-2. **Hosting.** Any Node 22 host works (Fly.io, Render, Railway, a container
-   platform). The `Dockerfile` builds the app and runs migrations on start. Set
-   every variable from the table above, with `NODE_ENV=production`.
+1. **Database.** PostgreSQL. The schema (`prisma/schema.prisma`) reads
+   `DATABASE_URL`, and `prisma/migrations` holds a single Postgres baseline
+   migration. `npx prisma migrate deploy` applies it (on Render this runs
+   automatically before every deploy).
+2. **Hosting.** Any Node 22 host works. The repo ships a Render Blueprint
+   (`render.yaml`, below). The `Dockerfile` is for container hosts (Fly.io,
+   Railway, Cloud Run); it builds the app and runs `prisma migrate deploy` on
+   start, so set `DATABASE_URL`. Set every variable from the table above, with
+   `NODE_ENV=production`.
 3. **App config.** Set `application_url` and the redirect URLs in
    `shopify.app.toml` to your production URL, then run `npm run deploy`. This
    releases the app config, webhooks, scopes and the theme extension.
@@ -322,11 +327,47 @@ parsing, extension payload validation, HTML sanitizing, the Shopify
    `https://<production host>/auth/aliexpress/callback`.
 5. **Supplier sync.** Call `POST /jobs/sync` with
    `Authorization: Bearer $CRON_SECRET` every 15 to 60 minutes from a scheduler
-   (GitHub Actions, a Render cron job, Cloud Scheduler). `app/routes/jobs.sync.tsx`
-   has examples.
+   (the Render Blueprint includes an hourly cron job; GitHub Actions or Cloud
+   Scheduler also work). `app/routes/jobs.sync.tsx` has examples.
 6. **Scaling.** The extension endpoint rate limiter is in-memory, per instance.
    If you run several instances, put a shared limiter (Redis) or your platform's
    rate limiting in front.
+
+### Deploy to Render
+
+`dropship-app/render.yaml` creates three things in the Oregon region: the web
+service `dropflow` (Node 22, plan `0.5c-512mb`), the Postgres database
+`dropflow-db` (plan `0.1c-256mb`, private network only) and the hourly cron job
+`dropflow-sync` that calls `POST /jobs/sync`. At the time of writing that is
+about $7 + $6 per month, plus $0.30/GB-month of database storage and a few
+cents of cron minutes. Check https://render.com/pricing for current prices.
+
+1. Push the repo to GitHub, including `package-lock.json` (the build runs `npm ci`).
+2. In the Render dashboard choose **New > Blueprint**, connect the GitHub repo,
+   and set the Blueprint file path to `dropship-app/render.yaml`.
+3. Render asks for the secrets marked `sync: false`: `SHOPIFY_API_KEY`,
+   `SHOPIFY_API_SECRET` (Partner Dashboard > your app > Settings),
+   `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET` and `ANTHROPIC_API_KEY` (leave
+   the optional ones empty if you don't use them). For `SHOPIFY_APP_URL`, enter
+   the web service URL, `https://dropflow.onrender.com` (or whatever
+   `https://<service-name>.onrender.com` Render assigns; fix it under the
+   service's **Environment** tab after the first deploy if it differs).
+   `DATABASE_URL`, `SCOPES`, `NODE_ENV` and `CRON_SECRET` are filled in by the
+   Blueprint; the cron job reads `SHOPIFY_APP_URL` and `CRON_SECRET` from the
+   web service.
+4. Apply. Each deploy runs `npm ci --include=dev && npx prisma generate && npm run build`,
+   then `npx prisma migrate deploy`, then `npm run start`. Render checks
+   `GET /healthz`.
+5. In `shopify.app.toml` set the production URLs, then run `shopify app deploy`
+   (`npm run deploy`):
+
+   ```toml
+   application_url = "https://dropflow.onrender.com"
+
+   [auth]
+   redirect_urls = [ "https://dropflow.onrender.com/auth/callback" ]
+   ```
+6. Set the AliExpress callback URL as in step 4 of the list above.
 
 ---
 

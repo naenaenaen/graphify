@@ -713,3 +713,38 @@
     box-shadow: inset 0 0 0 1px var(--df-hairline);
   }
 }
+
+/* Help and legal footer --------------------------------------------------- */
+.df-settings__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: var(--df-space-12);
+  padding-top: var(--df-space-6);
+  border-top: 1px solid var(--df-hairline);
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+.df-settings__footer-support {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500 !important;
+}
+.df-settings__footer-email {
+  overflow-wrap: anywhere;
+}
+.df-settings__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 640px) {
+  .df-settings__footer-links {
+    margin-left: 0;
+  }
+}

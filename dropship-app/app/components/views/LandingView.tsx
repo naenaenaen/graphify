@@ -45,6 +45,7 @@ import {
   type MarketingPlan,
 } from "../../config/marketing";
 import { PLANS, type BillingCycle } from "../../lib/billing";
+import { LEGAL_LINKS, SUPPORT_EMAIL, SUPPORT_MAILTO } from "../../config/legal";
 import "../../styles/features/landing.css";
 
 /* ========================================================================== */
@@ -1307,6 +1308,18 @@ function Footer() {
               </a>
             </li>
           ))}
+          {LEGAL_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link className="lp-footer__link" to={link.href}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <a className="lp-footer__link" href={SUPPORT_MAILTO}>
+              {SUPPORT_EMAIL}
+            </a>
+          </li>
         </ul>
       </div>
     </footer>
@@ -1425,8 +1438,16 @@ export function LoginScreen({
       </main>
       <footer className="lp-footer">
         <div className="lp-container lp-footer__inner">
-          <span>© 2026 DropFlow</span>
-          <span>Secured by Shopify sign-in</span>
+          <span>© 2026 DropFlow · Secured by Shopify sign-in</span>
+          <ul className="lp-footer__links">
+            {LEGAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link className="lp-footer__link" to={link.href}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </footer>
     </div>

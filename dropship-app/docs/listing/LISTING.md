@@ -220,75 +220,55 @@ customer data.
 
 ---
 
-## Privacy policy outline
+## Privacy policy
 
-The policy must be hosted at a public URL and linked in the listing. Outline
-for the owner (or counsel) to complete. Square brackets are owner input.
+Published at **`<APP_URL>/privacy`** (source: `app/routes/privacy.tsx`;
+`<APP_URL>` is the app's public URL, `SHOPIFY_APP_URL`). Effective
+December 15, 2026. It covers, from what the code actually stores:
 
-1. **Who we are.** [Legal entity name], [address], [contact email]. DropFlow
-   is a Shopify app; this policy covers data we process when a merchant
-   installs it.
-2. **Data we collect from merchants.**
-   - Store data via the Shopify API: shop domain, store name, timezone,
-     currency; an access token issued by Shopify for the scopes listed below.
-   - Product data the merchant imports or creates: supplier URLs, titles,
-     descriptions, images, variants, costs, prices.
-   - Settings: pricing rules, supplier connection status, extension token.
-   - AliExpress OAuth tokens, if the merchant connects AliExpress (stored to
-     place orders on the merchant's behalf; never shared).
-   - Billing status (plan name and subscription status from Shopify Billing).
-     No payment card data is collected or stored.
-3. **Data we collect about the merchant's customers** (protected customer
-   data). For orders containing DropFlow products only: order number,
-   customer name, shipping address and phone number, line items. Used solely
-   to place the supplier order and to add tracking. We do not use it for
-   marketing, profiling or anything else.
-4. **How we use data.** To provide the app's features: importing, pricing,
-   pushing products, placing supplier orders, adding tracking, sync and
-   analytics. To operate and secure the service (logs, error diagnosis).
-5. **Who we share data with (subprocessors).**
-   - Shopify (platform and billing).
-   - AliExpress / Alibaba.com (Open Platform API): product lookups; and the
-     customer's shipping details when the merchant places an order.
-   - Anthropic (AI copywriter, Pro and Scale, only when the merchant uses
-     it): product title and description text only.
-   - [Hosting provider and region], [database provider], [error monitoring, if any].
-6. **Retention and deletion.**
-   - Supplier orders and customer details: kept while the app is installed
-     and needed for fulfilment; [N] days after shipping, customer fields are
-     removed [owner to decide; suggest 90 days].
-   - On uninstall: sessions are deleted immediately; all other shop data is
-     deleted within 48 hours of Shopify's `shop/redact` webhook.
-   - `customers/redact`: the customer's name, address and phone are erased
-     from supplier orders. `customers/data_request`: we provide the stored
-     data for that customer to the merchant.
-7. **Security.** Encrypted transport (TLS), access tokens stored server-side
-   only, shop-scoped access, [encryption at rest], [access controls].
-8. **International transfers.** [Where data is stored and transferred; SCCs
-   if serving EU merchants.]
-9. **Rights.** How merchants and their customers can request access,
-   correction or deletion ([privacy email]); GDPR and CCPA statements.
-10. **Changes and contact.** How we notify changes; effective date.
+- Merchant data: shop domain and Shopify access token (Session table),
+  settings and pricing rules, imported product data, AliExpress OAuth tokens,
+  the extension token, AI usage counts. Plan status comes from Shopify
+  Billing; no card data is ever seen.
+- Customer data (protected customer data, orders with DropFlow products only):
+  order name, customer name, shipping address and phone, line items, tracking.
+  Used only to place the supplier order and fulfil it.
+- Sharing: Shopify, Render (hosting and database, United States), AliExpress
+  (orders the merchant places), Anthropic (product title, options and
+  description text, only when the merchant asks for an AI rewrite).
+- Deletion: `app/uninstalled` deletes sessions and AliExpress tokens and
+  revokes the extension token at once; `shop/redact` (48 hours after
+  uninstall) deletes everything else; `customers/redact` deletes that
+  customer's supplier orders; `customers/data_request` is acknowledged and
+  logged.
+- No selling of data, no advertising or analytics tracking.
+- Rights requests (GDPR, CCPA) by email to supportdropflow@proton.me or
+  through Shopify's customer data request flow.
+
+Terms of service are published at **`<APP_URL>/terms`**
+(`app/routes/terms.tsx`). Plan prices and limits on both pages are read from
+`PLANS` in `app/lib/billing.ts`.
 
 ---
 
-## Support (owner to fill in)
+## Support
 
 | Field | Value |
 |---|---|
-| Support email | [support@your-domain] |
-| Support portal / help centre URL | [https://...] |
-| Response time | [e.g. within 1 business day; Scale: priority, within 4 business hours] |
-| Support hours and timezone | [e.g. Mon-Fri 9:00-18:00 CET] |
-| Phone (optional) | [+...] |
-| Privacy policy URL | [https://.../privacy] |
-| Terms of service URL | [https://.../terms] |
-| FAQ / documentation URL | [https://.../docs] |
-| Demo store URL | [https://...myshopify.com] with password [...] |
-| Screencast URL (for review) | [unlisted video walking through install, import, push, order, uninstall] |
-| Test credentials for reviewers | [AliExpress test account, or note that import works without one] |
-| Developer name shown on listing | [Company or developer name] |
-| Developer website | [https://...] |
+| Support email | supportdropflow@proton.me |
+| Support URL (help centre and FAQ) | `<APP_URL>/support` |
+| Response time | Within 2 business days |
+| Privacy policy URL | `<APP_URL>/privacy` |
+| Terms of service URL | `<APP_URL>/terms` |
+| Developer name shown on listing | DropFlow (United States) |
+| Developer website | `<APP_URL>` |
+| Demo store URL | [owner: a development store with DropFlow installed, and its password] |
+| Screencast URL (for review) | [owner: unlisted video walking through install, import, push, order, uninstall] |
+| Test credentials for reviewers | [owner: AliExpress test account, or note that import by link works without one] |
+
+The support email, response time and legal links are defined once in
+`app/config/legal.ts` and shown on the landing page footer, the Settings page
+footer and the three public pages.
 
 ---
 

@@ -26,6 +26,7 @@ import {
 } from "../ui";
 import { compareAtPrice, profit, sellingPrice, type PricingRules } from "../../lib/pricing";
 import type { ProductStatusDefault, SettingsData } from "./types";
+import { LEGAL_LINKS, SUPPORT_EMAIL, SUPPORT_MAILTO, SUPPORT_RESPONSE_TIME } from "../../config/legal";
 import { mockSettings } from "./mocks";
 import "../../styles/features/settings.css";
 
@@ -686,6 +687,8 @@ export function SettingsView({
         </form>
       </div>
 
+      <SettingsFooter />
+
       <SaveBar
         visible={dirty || saving}
         saving={saving}
@@ -698,6 +701,30 @@ export function SettingsView({
 }
 
 export default SettingsView;
+
+/** Help and legal links. Opened in a new tab: they are public pages outside Shopify admin. */
+function SettingsFooter() {
+  return (
+    <footer className="df-settings__footer" aria-label="Help and legal">
+      <a className="df-link df-settings__footer-support" href={SUPPORT_MAILTO} target="_blank" rel="noopener noreferrer">
+        <Icon name="info" size={14} />
+        Contact support
+      </a>
+      <span className="df-settings__footer-email">
+        {SUPPORT_EMAIL} · we reply {SUPPORT_RESPONSE_TIME}
+      </span>
+      <ul className="df-settings__footer-links">
+        {LEGAL_LINKS.map((link) => (
+          <li key={link.href}>
+            <a className="df-link" href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.longLabel}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </footer>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Pieces
