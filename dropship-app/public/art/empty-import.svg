@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+<defs>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dx="1" dy="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3634D1"/><stop offset=".6" stop-color="#8B3DFF"/><stop offset="1" stop-color="#FF7A5C"/>
+  </linearGradient>
+  <radialGradient id="fl"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="160" cy="196" rx="120" ry="10" fill="url(#fl)"/>
+<ellipse cx="200" cy="110" rx="70" ry="50" fill="url(#brand)" opacity=".16" filter="url(#glow)"/>
+<g filter="url(#sh)"><rect x="36" y="34" width="248" height="44" rx="22" fill="#FFFFFF"/></g><rect x="36.5" y="34.5" width="247" height="43" rx="21.5" stroke="#000" stroke-opacity=".06" fill="none"/>
+<circle cx="62" cy="56" r="11" fill="#F5F5F7"/>
+<path fill="none" d="M58 59l8-8M60 53l2-2a4 4 0 0 1 6 6l-2 2M64 59l-2 2a4 4 0 0 1-6-6l2-2" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="82" y="52" width="128" height="8" rx="4.0" fill="#E8E8ED"/>
+<rect x="222" y="42" width="52" height="28" rx="14" fill="#1D1D1F"/>
+<path fill="none" d="M240 56h16M250 50l6 6-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="none" d="M160 82v18" stroke="#D2D2D7" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>
+<g filter="url(#sh)"><rect x="88" y="104" width="144" height="84" rx="16" fill="#FFFFFF"/></g><rect x="88.5" y="104.5" width="143" height="83" rx="15.5" stroke="#000" stroke-opacity=".06" fill="none"/>
+<rect x="100" y="116" width="60" height="60" rx="10" fill="#F5F5F7"/>
+<path d="M118 160l10-12 8 9 6-6 8 9z" fill="#D2D2D7"/><circle cx="142" cy="132" r="5" fill="url(#brand)"/>
+<rect x="170" y="124" width="50" height="8" rx="4.0" fill="#D2D2D7"/><rect x="170" y="140" width="36" height="8" rx="4.0" fill="#E8E8ED"/><rect x="170" y="162" width="28" height="8" rx="4.0" fill="#1D1D1F"/>
+</svg>

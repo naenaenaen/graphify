@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+<defs>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dx="1" dy="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3634D1"/><stop offset=".6" stop-color="#8B3DFF"/><stop offset="1" stop-color="#FF7A5C"/>
+  </linearGradient>
+  <radialGradient id="fl"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="160" cy="196" rx="120" ry="10" fill="url(#fl)"/>
+<ellipse cx="120" cy="120" rx="70" ry="50" fill="url(#brand)" opacity=".15" filter="url(#glow)"/>
+<path fill="none" d="M60 168C100 168 110 96 160 96s70 40 110 40" stroke="#D2D2D7" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>
+<g filter="url(#sh)">
+  <path d="M84 92l52-24 52 24v58l-52 26-52-26z" fill="#FFFFFF"/>
+</g>
+<path fill="none" d="M84 92l52 24 52-24M136 116v60" stroke="#D2D2D7" stroke-width="1.6" stroke-linejoin="round"/>
+<path fill="none" d="M84 92l52-24 52 24v58l-52 26-52-26z" stroke="#000" stroke-opacity=".07"/>
+<path fill="none" d="M110 80l52 24v18" stroke="#C7C7CC" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<path d="M136 116l52-24v58l-52 26z" fill="#F5F5F7"/>
+<g filter="url(#sh)"><rect x="206" y="112" width="92" height="48" rx="14" fill="#FFFFFF"/></g><rect x="206.5" y="112.5" width="91" height="47" rx="13.5" stroke="#000" stroke-opacity=".06" fill="none"/>
+<circle cx="226" cy="136" r="9" fill="#F5F5F7"/><path fill="none" d="M222 136l3 3 6-6" stroke="#1F7A57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="242" y="128" width="42" height="8" rx="4.0" fill="#D2D2D7"/><rect x="242" y="142" width="28" height="8" rx="4.0" fill="#E8E8ED"/>
+<circle cx="270" cy="56" r="7" fill="url(#brand)"/>
+<circle cx="270" cy="56" r="14" stroke="url(#brand)" stroke-opacity=".35" stroke-width="1.6"/>
+</svg>

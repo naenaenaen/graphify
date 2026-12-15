@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DropFlow Importer</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app" data-connected="unknown">
+      <header class="hero">
+        <div class="hero__art" aria-hidden="true">
+          <span class="glow glow--indigo"></span>
+          <span class="glow glow--violet"></span>
+          <span class="glow glow--coral"></span>
+          <svg class="hero__contours" viewBox="0 0 360 132" preserveAspectRatio="none">
+            <g fill="none" stroke="currentColor" stroke-width="0.8">
+              <path d="M-10 96c46-22 88-30 132-18s86 30 132 18 74-34 116-30" />
+              <path d="M-10 108c46-20 92-26 134-14s84 26 130 14 76-30 116-26" />
+              <path d="M-10 120c48-18 94-22 136-10s82 22 128 10 78-26 116-22" />
+              <path d="M-10 84c44-24 86-34 130-22s88 34 134 22 72-38 116-34" />
+              <path d="M-10 72c42-26 84-38 128-26s90 38 136 26 70-42 116-38" />
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="0.9" opacity=".7">
+              <circle cx="292" cy="38" r="22" />
+              <circle cx="292" cy="38" r="34" />
+              <circle cx="292" cy="38" r="48" />
+            </g>
+          </svg>
+        </div>
+        <div class="hero__content">
+          <div class="brand">
+            <img class="brand__mark" src="../icons/icon-48.png" width="32" height="32" alt="" />
+            <div>
+              <p class="brand__name">DropFlow Importer</p>
+              <p class="brand__status" id="connection-status">
+                <span class="dot" aria-hidden="true"></span><span id="connection-label">Checking connection</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="card card--import" id="import-card" aria-labelledby="import-heading">
+          <div class="card__head">
+            <h2 class="eyebrow" id="import-heading">This page</h2>
+            <span class="source" id="page-source" data-source="other"><span class="source__dot"></span><span id="page-source-label">Other</span></span>
+          </div>
+          <p class="page-title" id="page-title">
+            <span class="skeleton skeleton--line"></span><span class="skeleton skeleton--line skeleton--short"></span>
+          </p>
+          <p class="hint" id="page-hint"></p>
+          <button class="btn btn--primary btn--block" id="import-button" type="button" disabled>
+            <span class="btn__sheen" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4.5v10M8 10.5l4 4 4-4M5 15.5v2.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="import-label">Import this page</span>
+          </button>
+
+          <div class="result" id="result" hidden role="status" aria-live="polite">
+            <img class="result__thumb" id="result-thumb" alt="" hidden referrerpolicy="no-referrer" />
+            <div class="result__text">
+              <p class="result__eyebrow" id="result-eyebrow"></p>
+              <p class="result__title" id="result-title"></p>
+            </div>
+            <a class="btn btn--secondary btn--sm" id="result-edit" target="_blank" rel="noopener noreferrer" hidden>Edit in DropFlow</a>
+          </div>
+        </section>
+
+        <section class="recent" id="recent" hidden aria-labelledby="recent-heading">
+          <h2 class="eyebrow" id="recent-heading">Recently imported</h2>
+          <ul class="recent__list" id="recent-list"></ul>
+        </section>
+
+        <details class="card card--connect" id="connect">
+          <summary class="connect__summary">
+            <span>
+              <span class="connect__title">Connect store</span>
+              <span class="connect__sub" id="connect-sub">Paste the values from DropFlow Settings.</span>
+            </span>
+            <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <form class="connect__form" id="connect-form" novalidate>
+            <label class="field">
+              <span class="field__label">App URL</span>
+              <input class="field__input" id="app-url" name="appUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://dropflow.example.com" required />
+            </label>
+            <label class="field">
+              <span class="field__label">Extension token</span>
+              <span class="field__wrap">
+                <input class="field__input field__input--mono" id="token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="dfx_…" required />
+                <button class="field__reveal" id="reveal" type="button" aria-pressed="false" aria-label="Show token">Show</button>
+              </span>
+              <span class="field__hint">Settings, Browser extension, Access token.</span>
+            </label>
+            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+            <div class="connect__actions">
+              <button class="btn btn--secondary" id="test-button" type="button">Test connection</button>
+              <button class="btn btn--primary" id="save-button" type="submit">Save</button>
+            </div>
+          </form>
+        </details>
+      </main>
+
+      <footer class="footer">
+        Reads only the page you're viewing, when you choose to import it.
+        <span class="footer__help">Help: <a class="footer__link" href="mailto:supportdropflow@proton.me" target="_blank" rel="noopener noreferrer">supportdropflow@proton.me</a></span>
+      </footer>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

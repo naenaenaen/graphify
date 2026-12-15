@@ -1,0 +1,417 @@
+/* ==========================================================================
+   Shipping estimate panel (ShippingEstimate). Uses --df- tokens only.
+   ========================================================================== */
+
+.df-ship {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Decorative bloom retired (DESIGN.md: no decorative glows in the app). */
+.df-ship__glow {
+  display: none;
+}
+
+.df-ship__head {
+  display: flex;
+  gap: var(--df-space-3);
+  align-items: flex-start;
+  margin-bottom: var(--df-space-5);
+}
+
+.df-ship__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--df-radius-control);
+  color: var(--df-ink-strong-2);
+  background: var(--df-fill-active);
+}
+
+.df-ship__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.df-ship__title {
+  margin: 0;
+  font-size: var(--df-text-17);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-tight);
+  color: var(--df-ink);
+}
+
+.df-ship__subtitle {
+  margin: 2px 0 0;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+
+.df-ship__controls {
+  display: grid;
+  gap: var(--df-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--df-space-4);
+}
+
+.df-ship__controls--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .df-ship__controls--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Option list -------------------------------------------------------- */
+
+.df-ship__body {
+  min-height: 120px;
+}
+
+.df-ship__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-2);
+  transition: opacity var(--df-dur-fast) var(--df-ease);
+}
+
+.df-ship__list--stale {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.df-ship__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-3);
+  width: 100%;
+  padding: var(--df-space-3) var(--df-space-4);
+  border: 0;
+  border-radius: var(--df-radius-control);
+  background: var(--df-fill);
+  box-shadow: inset 0 0 0 1px var(--df-hairline);
+  font: inherit;
+  text-align: left;
+  color: var(--df-ink);
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    background var(--df-dur-fast) var(--df-ease),
+    box-shadow var(--df-dur-fast) var(--df-ease);
+}
+
+.df-ship__row:hover {
+  background: var(--df-fill-hover);
+}
+
+.df-ship__row:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--df-hairline),
+    var(--df-focus-ring);
+}
+
+.df-ship__row--selected {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+.df-ship__row--selected:hover {
+  background: transparent;
+}
+
+/* Shared-layout highlight that springs between rows. */
+.df-ship__row-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--df-glass-strong);
+  box-shadow:
+    inset 0 0 0 1.5px var(--df-accent),
+    var(--df-shadow-1);
+  z-index: -1;
+}
+
+.df-ship__row--skeleton {
+  cursor: default;
+}
+
+.df-ship__radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--df-ink-4); /* unselected radio ring at 3:1 */
+  transition: box-shadow var(--df-dur-fast) var(--df-ease);
+}
+
+.df-ship__radio--on {
+  box-shadow: inset 0 0 0 1.5px var(--df-accent);
+}
+
+.df-ship__radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--df-accent);
+}
+
+.df-ship__row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.df-ship__company {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--df-space-2);
+  font-size: var(--df-text-15);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.df-ship__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--df-space-1) var(--df-space-3);
+  font-size: var(--df-text-12);
+  color: var(--df-ink-2);
+}
+
+.df-ship__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.df-ship__meta-item--warn {
+  color: var(--df-warning-ink);
+}
+
+.df-ship__cost {
+  flex: none;
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--df-ink);
+}
+
+.df-ship__cost--free {
+  color: var(--df-success);
+}
+
+/* ---- Notices ------------------------------------------------------------ */
+
+.df-ship__notice {
+  display: flex;
+  gap: var(--df-space-2);
+  align-items: flex-start;
+  padding: var(--df-space-3) var(--df-space-4);
+  border-radius: var(--df-radius-control);
+  font-size: var(--df-text-13);
+  line-height: 1.45;
+}
+
+.df-ship__notice p {
+  margin: 0 0 var(--df-space-2);
+}
+
+.df-ship__notice p:last-child {
+  margin-bottom: 0;
+}
+
+.df-ship__notice > .df-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.df-ship__notice--error {
+  color: var(--df-critical);
+  background: var(--df-critical-soft);
+}
+
+.df-ship__notice--quiet {
+  color: var(--df-ink-strong-2); /* grey text on a fill: ink-2 drops to ~4.3:1 on #F5F5F7 */
+  background: var(--df-fill);
+  box-shadow: inset 0 0 0 1px var(--df-hairline);
+}
+
+/* ---- Summary ------------------------------------------------------------ */
+
+.df-ship__summary {
+  margin-top: var(--df-space-5);
+  padding-top: var(--df-space-5);
+  border-top: 1px solid var(--df-hairline);
+}
+
+.df-ship__sum {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-2);
+}
+
+.df-ship__sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+
+.df-ship__sum-row dt,
+.df-ship__sum-row dd {
+  margin: 0;
+}
+
+.df-ship__sum-row dd {
+  font-variant-numeric: tabular-nums;
+  color: var(--df-ink);
+}
+
+.df-ship__sum-row--total {
+  margin-top: var(--df-space-1);
+  padding-top: var(--df-space-2);
+  border-top: 1px dashed var(--df-hairline-strong);
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  color: var(--df-ink);
+}
+
+.df-ship__margin {
+  margin-top: var(--df-space-5);
+}
+
+.df-ship__bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: var(--df-radius-pill);
+  overflow: hidden;
+  background: var(--df-fill);
+}
+
+.df-ship__bar-seg {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.df-ship__bar-seg--cost {
+  background: var(--df-hairline-strong);
+}
+
+.df-ship__bar-seg--ship {
+  background: var(--df-ink-4);
+}
+
+.df-ship__bar-seg--profit {
+  background: var(--df-ink);
+}
+
+.df-ship__legend {
+  display: flex;
+  gap: var(--df-space-4);
+  margin: var(--df-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--df-text-12);
+  color: var(--df-ink-2);
+}
+
+.df-ship__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.df-ship__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.df-ship__swatch--cost { background: var(--df-hairline-strong); }
+.df-ship__swatch--ship { background: var(--df-ink-4); }
+.df-ship__swatch--profit { background: var(--df-ink); }
+
+.df-ship__figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--df-space-3);
+  margin-top: var(--df-space-4);
+}
+
+@media (max-width: 640px) {
+  .df-ship__figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.df-ship__figure {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--df-space-3);
+  border-radius: var(--df-radius-control);
+  background: var(--df-fill);
+  box-shadow: inset 0 0 0 1px var(--df-hairline);
+}
+
+.df-ship__figure-label {
+  font-size: var(--df-text-12);
+  color: var(--df-ink-2);
+}
+
+.df-ship__figure-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--df-space-2);
+  font-size: var(--df-text-17);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--df-ink);
+}
+
+.df-ship__figure-value--neg {
+  color: var(--df-critical);
+}
+
+.df-ship__hint {
+  margin: var(--df-space-3) 0 0;
+  font-size: var(--df-text-13);
+  line-height: 1.45;
+  color: var(--df-ink-2);
+}
+
+.df-ship__hint--critical {
+  color: var(--df-critical);
+}
+
+.df-ship__foot {
+  margin: var(--df-space-4) 0 0;
+  font-size: var(--df-text-12);
+  color: var(--df-ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-ship__row,
+  .df-ship__radio,
+  .df-ship__list {
+    transition: none;
+  }
+}

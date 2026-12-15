@@ -1,0 +1,738 @@
+/* ==========================================================================
+   Import list — app/components/views/ImportView.tsx
+   Uses --df- tokens from app/styles/dropflow.css.
+   ========================================================================== */
+
+.df-import {
+  padding-bottom: 120px; /* room for the bulk bar */
+}
+
+/* Composer ---------------------------------------------------------------- */
+/* A plain white card on the #F5F5F7 canvas: no tinted glow, so the blue
+   Import button is the only colour in the composer. */
+.df-import-composer {
+  overflow: hidden;
+  border-radius: var(--df-radius-hero);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+}
+.df-import-composer__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-5);
+  padding: var(--df-space-8);
+}
+.df-import-composer__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--df-space-4);
+  flex-wrap: wrap;
+}
+.df-import-composer__title {
+  margin: 0;
+  letter-spacing: -0.022em;
+}
+.df-import-composer__form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--df-space-3);
+}
+.df-import-composer__form--many {
+  flex-direction: column;
+  align-items: stretch;
+}
+.df-import-composer__form--many .df-import-composer__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.df-import-composer__field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.df-import-composer__field .df-field__control {
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: var(--df-text-17);
+}
+.df-import-composer__field .df-field__input {
+  font-size: var(--df-text-17);
+}
+.df-import-composer__field--many .df-field__control {
+  min-height: 140px;
+}
+.df-import-composer__field--many .df-field__input {
+  font-family: var(--df-font-mono);
+  font-size: var(--df-text-13);
+  line-height: 1.7;
+}
+.df-import-composer__actions .df-btn {
+  min-height: 52px;
+}
+.df-import-composer__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-4);
+  flex-wrap: wrap;
+  min-height: 28px;
+}
+.df-import-composer__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--df-space-2);
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--df-ink-2);
+}
+.df-import-composer__note .df-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Supplier chips */
+.df-import-chips {
+  display: flex;
+  gap: var(--df-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.df-import-chip {
+  --df-chip: var(--df-src-other);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 10px;
+  border-radius: var(--df-radius-pill);
+  font-size: var(--df-text-13);
+  font-weight: 500;
+  color: var(--df-ink-strong-2); /* grey text on a fill: ink-2 drops to ~4.3:1 on #F5F5F7 */
+  background: var(--df-fill);
+  transition:
+    color 0.24s var(--df-ease-out),
+    background-color 0.24s var(--df-ease-out),
+    box-shadow 0.24s var(--df-ease-out);
+}
+.df-import-chip--aliexpress {
+  --df-chip: var(--df-src-aliexpress);
+}
+.df-import-chip--alibaba {
+  --df-chip: var(--df-src-alibaba);
+}
+.df-import-chip--temu {
+  --df-chip: var(--df-src-temu);
+}
+/* Supplier colour lives on this 7px dot only. */
+.df-import-chip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--df-chip);
+}
+.df-import-chip--on {
+  color: var(--df-ink);
+  background: var(--df-canvas-raised);
+  box-shadow: inset 0 0 0 1px var(--df-hairline-strong);
+}
+.df-import-chip__mark {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  color: var(--df-ink);
+  font-size: var(--df-text-12);
+  font-weight: 600;
+}
+
+/* Detection status */
+.df-import-status .df-truncate {
+  white-space: normal;
+}
+.df-import-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--df-ink-2);
+}
+.df-import-status--ok {
+  color: var(--df-success);
+}
+.df-import-status--warn {
+  color: var(--df-warning-ink);
+}
+.df-import-status--error {
+  color: var(--df-critical);
+}
+
+/* Multi-link results */
+.df-import-results {
+  overflow: hidden;
+  border-top: 1px solid var(--df-hairline);
+}
+.df-import-results__head {
+  padding-top: var(--df-space-4);
+}
+.df-import-results__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--df-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.df-import-result {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-3);
+  padding: 8px 10px;
+  border-radius: var(--df-radius-control);
+}
+.df-import-result:hover {
+  background: var(--df-fill);
+}
+.df-import-result__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.df-import-result--ok .df-import-result__icon {
+  color: var(--df-success);
+  background: var(--df-success-soft);
+}
+.df-import-result--error .df-import-result__icon {
+  color: var(--df-critical);
+  background: var(--df-critical-soft);
+}
+.df-import-result__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.df-import-result__title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Toolbar ----------------------------------------------------------------- */
+.df-import-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-5);
+}
+.df-import-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--df-space-4);
+  flex-wrap: wrap;
+}
+.df-import-toolbar__end {
+  --df-gap: var(--df-space-3);
+}
+.df-import-toolbar__count {
+  font-size: var(--df-text-13);
+}
+
+/* Grid -------------------------------------------------------------------- */
+.df-import-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--df-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.df-import-grid__cell {
+  display: flex;
+  min-width: 0;
+}
+.df-import-grid__cell > .df-import-card {
+  flex: 1 1 auto;
+}
+
+/* Card -------------------------------------------------------------------- */
+.df-import-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow 0.28s var(--df-ease-out);
+}
+/* Selection is control state, so the action blue is allowed here. */
+.df-import-card--selected {
+  box-shadow:
+    0 0 0 2px var(--df-accent),
+    var(--df-shadow-3);
+}
+.df-import-card--busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* Studio-style product well. Supplier photos are almost always square, so the
+   well is square too: a 5:4 crop cut the tops off backpacks, plants and lamps
+   and made real listings look broken. */
+.df-import-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--df-canvas-sunken);
+}
+.df-import-card__media > .df-skeleton {
+  position: absolute;
+  inset: 0;
+}
+.df-import-card__thumb.df-thumb {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: var(--df-canvas-sunken);
+  box-shadow: none;
+}
+.df-import-card__thumb .df-thumb__img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  transition:
+    opacity 260ms var(--df-ease),
+    transform 0.6s var(--df-ease-out);
+}
+.df-import-card--interactive:hover .df-import-card__thumb .df-thumb__img,
+.df-import-card:hover .df-import-card__thumb .df-thumb__img {
+  transform: scale(1.035);
+}
+.df-import-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 -1px 0 var(--df-hairline);
+}
+.df-import-card__source {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  -webkit-backdrop-filter: var(--df-glass-blur);
+  backdrop-filter: var(--df-glass-blur);
+}
+.df-import-card__count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--df-radius-pill);
+  font-size: var(--df-text-12);
+  font-weight: 500;
+  color: #ffffff;
+  /* 0.6 keeps white 12px text >= 4.5:1 even over a white product photo */
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.df-import-card__fetching {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--df-radius-pill);
+  font-size: var(--df-text-13);
+  font-weight: 500;
+  color: var(--df-ink-2);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-1);
+  transform: translate(-50%, -50%);
+}
+.df-import-card__fetching .df-icon {
+  animation: df-import-spin 1.2s linear infinite;
+}
+@keyframes df-import-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Selection checkbox */
+.df-import-check {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+.df-import-check__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.df-import-check__box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(0, 0, 0, 0.5), /* unchecked box edge >= 3:1 on its white fill */
+    0 2px 6px -2px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.2s var(--df-ease-out),
+    transform 0.28s var(--df-ease),
+    background-color 0.2s var(--df-ease-out),
+    color 0.2s var(--df-ease-out);
+}
+.df-import-card:hover .df-import-check__box,
+.df-import-card:focus-within .df-import-check__box,
+.df-import-card--selected .df-import-check__box,
+.df-import-check__input:focus-visible + .df-import-check__box {
+  opacity: 1;
+  transform: scale(1);
+}
+.df-import-check__input:checked + .df-import-check__box {
+  color: #fff;
+  background: var(--df-accent);
+  box-shadow: none;
+}
+.df-import-check__input:focus-visible + .df-import-check__box {
+  box-shadow: var(--df-focus-ring);
+}
+@media (hover: none) {
+  .df-import-check__box {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Body */
+.df-import-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--df-space-4) var(--df-space-5) var(--df-space-3);
+}
+.df-import-card__title {
+  margin: 0;
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  min-height: calc(2 * 1.35em);
+}
+.df-import-card__link,
+.df-root .df-import-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+.df-import-card__link:hover,
+.df-root .df-import-card__link:hover {
+  color: var(--df-link);
+}
+.df-import-card__link:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--df-focus-ring);
+}
+.df-import-card__meta {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pricing strip */
+.df-import-price {
+  /* Same layout on every card: cost → price on one line, margin under it. */
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: var(--df-space-3);
+  row-gap: 10px;
+  margin-top: auto;
+  padding-top: var(--df-space-3);
+  border-top: 1px solid var(--df-hairline);
+}
+.df-import-price__cost,
+.df-import-price__value {
+  white-space: nowrap;
+}
+.df-import-price__col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.df-import-price__label {
+  font-size: var(--df-text-12);
+  font-weight: 500;
+  color: var(--df-ink-2);
+}
+.df-import-price__cost,
+.df-import-price__value {
+  /* Shared line box so the COST and PRICE labels sit on one baseline. */
+  line-height: 24px;
+}
+.df-import-price__cost {
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+.df-import-price__value {
+  font-size: var(--df-text-17);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--df-ink);
+}
+.df-import-price__arrow {
+  display: inline-flex;
+  padding-bottom: 3px;
+  color: var(--df-ink-3);
+}
+.df-import-price__margin {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Actions */
+.df-import-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  padding: var(--df-space-3) var(--df-space-4) var(--df-space-4) var(--df-space-5);
+}
+.df-import-card__remove {
+  margin-left: auto;
+}
+.df-import-card__remove:hover:not(:disabled) {
+  color: var(--df-critical);
+}
+
+.df-import-card--skeleton .df-import-card__body {
+  gap: 10px;
+}
+
+/* Empty states ------------------------------------------------------------ */
+.df-import-empty {
+  text-align: center;
+}
+.df-import-filtered-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--df-space-2);
+  padding: var(--df-space-10) var(--df-space-4);
+  color: var(--df-ink-2);
+  text-align: center;
+}
+.df-import-filtered-empty p {
+  margin: 0;
+}
+
+/* Bulk bar ---------------------------------------------------------------- */
+.df-import-bulk-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.df-import-bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-6);
+  width: min(680px, 100%);
+  padding: 10px 10px 10px 16px;
+  border-radius: 20px;
+  pointer-events: auto;
+  background: var(--df-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow:
+    0 0 0 0.5px var(--df-hairline-strong),
+    var(--df-shadow-3);
+}
+.df-import-bulk__count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--df-text-15);
+  font-weight: 500;
+}
+.df-import-bulk__count > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.df-import-bulk__num {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--df-radius-pill);
+  color: var(--df-canvas-raised);
+  background: var(--df-ink);
+  font-size: var(--df-text-15);
+  font-weight: 600;
+}
+.df-import-bulk__hint {
+  font-size: var(--df-text-13);
+  font-weight: 400;
+  color: var(--df-ink-2);
+}
+.df-import-bulk__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .df-import-composer__inner {
+    padding: var(--df-space-5);
+    gap: var(--df-space-4);
+  }
+  .df-import-composer__form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .df-import-composer__actions .df-btn {
+    width: 100%;
+  }
+  .df-import-toolbar .df-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .df-import-bulk-dock {
+    bottom: 12px;
+    padding: 0 12px;
+  }
+  .df-import-bulk {
+    gap: var(--df-space-3);
+    padding: 8px 8px 8px 14px;
+  }
+  .df-import-bulk__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-import-card__thumb .df-thumb__img,
+  .df-import-check__box,
+  .df-import-chip,
+  .df-import-chip__dot {
+    transition: none;
+  }
+  .df-import-card__fetching .df-icon {
+    animation: none;
+  }
+  .df-import-card:hover .df-import-card__thumb .df-thumb__img {
+    transform: none;
+  }
+}
+
+/* Import limit reached: calm inline upgrade card above the composer -------- */
+.df-import-limit {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-5);
+  padding: var(--df-space-6);
+  border-radius: var(--df-radius-card);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+}
+.df-import-limit__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--df-ink);
+  background: var(--df-fill-hover);
+}
+.df-import-limit__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.df-import-limit__title {
+  margin: 0;
+  font-size: var(--df-text-17);
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  color: var(--df-ink);
+}
+.df-import-limit__body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--df-ink-2);
+  text-wrap: pretty;
+}
+.df-import-limit__meter {
+  max-width: 320px;
+  margin-top: 4px;
+}
+.df-import-limit__actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.df-import-limit__reassure {
+  font-size: 13px;
+  color: var(--df-ink-2);
+}
+
+@media (max-width: 640px) {
+  .df-import-limit {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--df-space-4);
+    padding: var(--df-space-5);
+  }
+  .df-import-limit__actions {
+    align-items: stretch;
+  }
+  .df-import-limit__actions .df-btn {
+    width: 100%;
+  }
+}

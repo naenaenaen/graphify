@@ -1,0 +1,10 @@
+{
+  "delivery_estimate": {
+    "range_separator": "to",
+    "business_days_note": "Counted in business days. Weekends excluded.",
+    "range_label": "Estimated delivery window"
+  },
+  "trust_badges": {
+    "list_label": "Store guarantees"
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="skey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="pfl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#F1F1F3"/><stop offset="1" stop-color="#D7D7DC"/></linearGradient><linearGradient id="pe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DADADF"/></linearGradient></defs><rect width="400" height="400" fill="url(#sbg)"/><rect width="400" height="400" fill="url(#skey)"/><g transform="translate(200 214) scale(1.12) translate(-200 -214)"><ellipse cx="200" cy="322" rx="124" ry="15" fill="url(#pfl)"/>
+<rect x="122" y="176" width="156" height="128" rx="52" fill="url(#pc)"/>
+<path fill="none" d="M124 222h152" stroke="#C7C7CC" stroke-width="2"/>
+<rect x="122" y="176" width="156" height="128" rx="52" fill="none" stroke="#000" stroke-opacity=".05"/>
+<circle cx="200" cy="262" r="4" fill="#30D158"/>
+<path fill="none" d="M140 196c18-12 98-12 120 0" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+<g transform="translate(92 96) rotate(-24) scale(1.35)">
+  <ellipse cx="26" cy="22" rx="24" ry="20" fill="url(#pe)"/>
+  <rect x="30" y="26" width="15" height="58" rx="7.5" fill="url(#pe)"/>
+  <ellipse cx="16" cy="18" rx="8" ry="6" fill="#1D1D1F" opacity=".85"/>
+</g>
+<g transform="translate(244 78) rotate(18) scale(1.35)">
+  <ellipse cx="26" cy="22" rx="24" ry="20" fill="url(#pe)"/>
+  <rect x="8" y="26" width="15" height="58" rx="7.5" fill="url(#pe)"/>
+  <ellipse cx="36" cy="18" rx="8" ry="6" fill="#1D1D1F" opacity=".85"/>
+</g>
+</g></svg>

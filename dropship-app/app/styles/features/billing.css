@@ -1,0 +1,567 @@
+/* ==========================================================================
+   Plan and billing: app/components/views/BillingView.tsx
+   Uses --df- tokens from dropflow.css.
+   ========================================================================== */
+
+.df-billing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-6, 24px);
+}
+
+/* Error ------------------------------------------------------------------- */
+.df-billing-alert {
+  overflow: hidden;
+}
+.df-billing-alert__inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--df-space-2, 8px);
+  padding: var(--df-space-3, 12px) var(--df-space-4, 16px);
+  border-radius: var(--df-radius-control, 10px);
+  background: var(--df-critical-soft);
+  color: var(--df-critical);
+  font-size: var(--df-text-13, 13px);
+  line-height: 1.45;
+}
+.df-billing-alert__inner .df-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Current plan + usage ----------------------------------------------------- */
+.df-billing-current {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--df-space-8, 32px);
+  align-items: start;
+}
+.df-billing-current__plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-2, 8px);
+  min-width: 0;
+}
+.df-billing-current__name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--df-space-2, 8px);
+  font-size: var(--df-text-28, 28px);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display, -0.022em);
+  line-height: 1.15;
+}
+.df-billing-current__meta {
+  margin: 0;
+  color: var(--df-ink-2);
+  font-size: var(--df-text-13, 13px);
+  font-variant-numeric: tabular-nums;
+}
+.df-billing-current__next {
+  margin-top: var(--df-space-4, 16px);
+  padding-top: var(--df-space-4, 16px);
+  border-top: 1px solid var(--df-hairline);
+}
+.df-root .df-billing-current__next-title {
+  margin: 0 0 var(--df-space-2, 8px);
+  font-size: var(--df-text-13, 13px);
+  font-weight: 600;
+  color: var(--df-ink-2);
+}
+.df-billing-current__next-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.df-billing-current__next-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--df-text-15, 15px);
+  color: var(--df-ink);
+}
+.df-billing-current__next-list svg {
+  flex: none;
+  color: var(--df-ink);
+}
+.df-billing-current__actions {
+  margin-top: var(--df-space-2, 8px);
+  margin-left: calc(-1 * var(--df-space-2, 8px));
+}
+.df-billing-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-2, 8px);
+  margin-left: var(--df-space-2, 8px);
+  padding: var(--df-space-3, 12px);
+  border-radius: var(--df-radius-control, 10px);
+  background: var(--df-critical-soft);
+}
+.df-billing-confirm__text {
+  font-size: var(--df-text-13, 13px);
+  line-height: 1.45;
+  color: var(--df-ink);
+}
+.df-billing-confirm__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--df-space-2, 8px);
+  justify-content: flex-end;
+}
+
+.df-billing-usage {
+  --df-billing-meter: var(--df-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-3, 12px);
+  padding: var(--df-space-5, 20px);
+  border-radius: var(--df-radius-card, 18px);
+  background: var(--df-canvas-sunken);
+}
+.df-billing-usage[data-tone="near"] {
+  --df-billing-meter: var(--df-warning);
+}
+.df-billing-usage[data-tone="full"] {
+  --df-billing-meter: var(--df-critical);
+}
+.df-billing-usage__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--df-space-3, 12px);
+}
+.df-billing-usage__label {
+  font-size: var(--df-text-15, 15px);
+  color: var(--df-ink-2);
+}
+.df-billing-usage__value {
+  font-size: var(--df-text-24, 24px);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display, -0.022em);
+  font-variant-numeric: tabular-nums;
+  color: var(--df-ink);
+}
+.df-billing-usage__of {
+  font-size: var(--df-text-15, 15px);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--df-ink-2);
+}
+.df-billing-meter {
+  position: relative;
+  height: 6px;
+  border-radius: var(--df-radius-pill, 980px);
+  background: var(--df-fill-quaternary);
+  overflow: hidden;
+}
+.df-billing-meter__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  border-radius: inherit;
+  background: var(--df-billing-meter);
+}
+.df-billing-usage__note {
+  margin: 0;
+  font-size: var(--df-text-13, 13px);
+  line-height: 1.45;
+  color: var(--df-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.df-billing-usage[data-tone="full"] .df-billing-usage__note {
+  color: var(--df-ink);
+}
+.df-billing-usage__upsell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--df-space-2, 8px);
+}
+.df-billing-usage__upsell .df-btn--link {
+  margin-left: -2px;
+}
+
+/* Cycle toggle ------------------------------------------------------------- */
+.df-billing-cycle {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--df-space-8, 32px);
+}
+.df-billing-cycle .df-tabs__tab {
+  height: 36px;
+  padding: 0 18px;
+}
+.df-billing-cycle__annual {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.df-billing-cycle__save {
+  padding: 2px 8px;
+  border-radius: var(--df-radius-pill, 980px);
+  border: 1px solid var(--df-hairline-strong);
+  color: var(--df-ink-strong-2);
+  font-size: var(--df-text-12, 12px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.df-billing-cycle__note {
+  margin: calc(-1 * var(--df-space-2, 8px)) 0 0;
+  text-align: center;
+  font-size: var(--df-text-13, 13px);
+  color: var(--df-ink-2);
+}
+
+/* Plan cards (Apple store style: white, 28px radius, soft shadow) --------- */
+.df-billing-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--df-space-5, 20px);
+  align-items: stretch;
+}
+.df-billing-plans__slot {
+  display: flex;
+}
+.df-billing-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--df-space-3, 12px);
+  width: 100%;
+  border-radius: var(--df-radius-hero, 28px);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+}
+.df-billing-plan--recommended {
+  box-shadow: var(--df-shadow-3);
+}
+.df-billing-plan__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--df-space-2, 8px);
+  min-height: 28px;
+}
+.df-billing-plan__name {
+  margin: 0;
+  font-size: var(--df-text-24, 24px);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display, -0.022em);
+  color: var(--df-ink);
+}
+.df-billing-plan__badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.df-billing-plan__tagline {
+  margin: 0;
+  color: var(--df-ink-2);
+  font-size: var(--df-text-15, 15px);
+  line-height: 1.45;
+  min-height: 2.9em;
+}
+
+.df-billing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: var(--df-space-2, 8px);
+}
+.df-billing-price__amount {
+  font-size: var(--df-text-40, 40px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--df-ink);
+}
+.df-billing-price__unit {
+  color: var(--df-ink-2);
+  font-size: var(--df-text-15, 15px);
+}
+.df-billing-price__sub {
+  min-height: 20px;
+  margin-bottom: var(--df-space-3, 12px);
+  font-size: var(--df-text-13, 13px);
+  color: var(--df-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.df-billing-price__sub > span {
+  display: inline-block;
+}
+.df-billing-price__save {
+  color: var(--df-ink);
+  font-weight: 600;
+}
+
+.df-billing-plan__features {
+  margin-top: var(--df-space-3, 12px);
+  padding-top: var(--df-space-5, 20px);
+  border-top: 1px solid var(--df-hairline);
+}
+.df-billing-plan__inherits {
+  margin: 0 0 var(--df-space-3, 12px);
+  font-size: var(--df-text-13, 13px);
+  font-weight: 600;
+  color: var(--df-ink);
+}
+.df-billing-plan__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: var(--df-text-15, 15px);
+  line-height: 1.4;
+  color: var(--df-ink);
+}
+.df-billing-plan__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.df-billing-plan__check {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--df-ink);
+}
+
+/* Comparison table --------------------------------------------------------- */
+.df-billing-compare__head {
+  padding: var(--df-space-6, 24px) var(--df-space-6, 24px) var(--df-space-3, 12px);
+}
+.df-billing-compare__title {
+  margin: 0;
+  font-size: var(--df-text-22, 22px);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display, -0.022em);
+}
+.df-billing-compare__sub {
+  margin: 4px 0 0;
+  color: var(--df-ink-2);
+  font-size: var(--df-text-13, 13px);
+}
+.df-billing-table__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.df-billing-table__scroll:focus-visible {
+  outline: none;
+  box-shadow: var(--df-focus-ring);
+  border-radius: var(--df-radius-card);
+}
+.df-billing-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--df-text-13, 13px);
+}
+.df-billing-table th,
+.df-billing-table td {
+  padding: 12px 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--df-hairline);
+  vertical-align: middle;
+}
+.df-billing-table tbody:last-of-type tr:last-child th,
+.df-billing-table tbody:last-of-type tr:last-child td {
+  border-bottom: 0;
+}
+.df-billing-table thead th {
+  position: sticky;
+  top: 0;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  background: var(--df-canvas-raised);
+  font-weight: 600;
+}
+.df-billing-table__feature {
+  text-align: left !important;
+  font-weight: 500;
+  width: 40%;
+}
+.df-billing-table th.df-billing-table__feature {
+  padding-left: var(--df-space-6, 24px);
+}
+.df-billing-table__feature > span:first-child {
+  display: block;
+}
+.df-billing-table__hint {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: var(--df-text-13, 13px);
+  color: var(--df-ink-2);
+}
+.df-billing-table__plan {
+  display: block;
+  font-size: var(--df-text-15, 15px);
+  letter-spacing: var(--df-tracking-tight, -0.011em);
+}
+.df-billing-table__you {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: var(--df-radius-pill, 980px);
+  background: var(--df-fill-hover);
+  color: var(--df-ink-strong-2);
+  font-size: var(--df-text-12, 12px);
+  font-weight: 500;
+}
+.df-billing-table__group th {
+  padding: 18px 16px 8px var(--df-space-6, 24px);
+  text-align: left;
+  font-size: var(--df-text-12, 12px);
+  font-weight: 600;
+  color: var(--df-ink-2);
+}
+.df-billing-table__col--recommended {
+  background: var(--df-fill);
+}
+.df-billing-table thead .df-billing-table__col--recommended {
+  background: var(--df-canvas-sunken);
+}
+.df-billing-table__text {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.df-billing-table__yes {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--df-ink);
+}
+.df-billing-table__no {
+  color: var(--df-ink-4);
+}
+
+.df-root .df-billing-footnote {
+  margin: 0 auto;
+  align-self: center;
+  max-width: 720px;
+  text-align: center;
+  font-size: var(--df-text-13, 13px);
+  line-height: 1.55;
+  color: var(--df-ink-2);
+}
+
+/* FAQ --------------------------------------------------------------------- */
+.df-root .df-billing-faq {
+  max-width: 760px;
+  width: 100%;
+  margin: var(--df-space-12, 48px) auto 0;
+  align-self: center;
+}
+.df-root .df-billing-faq__title {
+  margin: 0 0 var(--df-space-6, 24px);
+  font-size: var(--df-text-28, 28px);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display, -0.022em);
+  text-align: center;
+  color: var(--df-ink);
+}
+.df-billing-faq__list {
+  border-top: 1px solid var(--df-hairline);
+}
+.df-billing-faq__item {
+  border-bottom: 1px solid var(--df-hairline);
+}
+.df-billing-faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--df-space-4, 16px);
+  padding: 18px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--df-text-17, 17px);
+  font-weight: 500;
+  letter-spacing: var(--df-tracking-tight, -0.011em);
+  color: var(--df-ink);
+}
+.df-billing-faq__q::-webkit-details-marker {
+  display: none;
+}
+.df-billing-faq__q:focus-visible {
+  outline: 2px solid var(--df-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.df-billing-faq__chev {
+  flex: none;
+  color: var(--df-ink-2);
+  transition: transform var(--df-dur-fast, 160ms) var(--df-ease, ease);
+}
+.df-billing-faq__item[open] .df-billing-faq__chev {
+  transform: rotate(180deg);
+}
+.df-billing-faq__a {
+  margin: 0;
+  padding: 0 2px 20px;
+  max-width: 640px;
+  font-size: var(--df-text-15, 15px);
+  line-height: 1.55;
+  color: var(--df-ink-2);
+}
+
+/* Responsive -------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .df-billing-plans {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .df-billing-plan__tagline {
+    min-height: 0;
+  }
+}
+@media (max-width: 720px) {
+  .df-billing-current {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--df-space-5, 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-billing-meter__fill,
+  .df-billing-faq__chev {
+    transition: none;
+  }
+}
+
+/* Phones: fit all three plan columns on screen instead of scrolling them
+   out of view; feature hints are dropped to keep rows short. */
+@media (max-width: 640px) {
+  .df-billing-table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .df-billing-table th,
+  .df-billing-table td {
+    padding: 12px 4px;
+  }
+  .df-billing-table__feature {
+    width: 46%;
+  }
+  .df-billing-table th.df-billing-table__feature,
+  .df-billing-table td.df-billing-table__feature {
+    padding-left: var(--df-space-4, 16px);
+  }
+  .df-billing-table__hint {
+    display: none;
+  }
+  .df-billing-table__plan {
+    font-size: var(--df-text-13, 13px);
+  }
+}

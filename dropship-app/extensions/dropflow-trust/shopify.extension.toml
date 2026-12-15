@@ -1,0 +1,7 @@
+# DropFlow storefront theme app extension.
+# Adds two app blocks for Online Store 2.0 themes:
+#   - Delivery estimate (product pages)
+#   - Trust badges (product pages)
+# Deploy with `shopify app deploy` from the app root (see README.md).
+name = "DropFlow trust & delivery"
+type = "theme"

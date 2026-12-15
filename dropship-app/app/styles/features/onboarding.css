@@ -1,0 +1,723 @@
+/* ==========================================================================
+   Onboarding wizard — app/components/views/OnboardingView.tsx
+   Full-bleed over the hero Backdrop. Uses --df- tokens from dropflow.css.
+   ========================================================================== */
+
+.df-onb {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  isolation: isolate;
+}
+.df-onb > *:not(.df-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top bar ---------------------------------------------------------------- */
+.df-onb__top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--df-space-4);
+  padding: var(--df-space-5) var(--df-gutter);
+}
+.df-onb__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  font-size: var(--df-text-15);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-tight);
+}
+.df-onb__brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #fff;
+  /* App icon: one of the few places the brand gradient is allowed. */
+  background: var(--df-brand-gradient);
+  box-shadow: var(--df-shadow-1);
+}
+.df-onb__skip {
+  justify-self: end;
+}
+
+/* Step indicator --------------------------------------------------------- */
+.df-onb__steps ol {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-1);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: var(--df-radius-pill);
+  background: var(--df-fill-hover);
+}
+.df-onb__stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-1);
+}
+.df-onb__stepper button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  height: 32px;
+  padding: 0 var(--df-space-3) 0 6px;
+  border: 0;
+  border-radius: var(--df-radius-pill);
+  background: transparent;
+  color: var(--df-ink-2);
+  font: inherit;
+  font-size: var(--df-text-13);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--df-dur) var(--df-ease);
+}
+.df-onb__stepper button:hover {
+  color: var(--df-ink);
+}
+.df-onb__stepper button:focus-visible {
+  outline: none;
+  box-shadow: var(--df-focus-ring);
+}
+.df-onb__stepper-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-1), inset 0 0 0 1px var(--df-hairline);
+}
+.df-onb__stepper-dot,
+.df-onb__stepper-label {
+  position: relative;
+  z-index: 1;
+}
+.df-onb__stepper-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: var(--df-text-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--df-fill-active);
+  color: var(--df-ink-2);
+  transition: background var(--df-dur) var(--df-ease), color var(--df-dur) var(--df-ease);
+}
+.df-onb__stepper-dot > span {
+  display: inline-grid;
+  place-items: center;
+}
+.df-onb__stepper--current button {
+  color: var(--df-ink);
+}
+.df-onb__stepper--current .df-onb__stepper-dot {
+  background: var(--df-ink);
+  color: var(--df-canvas-raised);
+}
+.df-onb__stepper--done .df-onb__stepper-dot {
+  background: var(--df-fill-active);
+  color: var(--df-ink);
+}
+.df-onb__stepper-track {
+  position: relative;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--df-hairline-strong);
+  overflow: hidden;
+}
+.df-onb__stepper-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--df-ink);
+  transform-origin: left center;
+}
+
+/* Stage ------------------------------------------------------------------ */
+.df-onb__stage {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  max-width: var(--df-content-max);
+  margin: 0 auto;
+  padding: var(--df-space-6) var(--df-gutter) var(--df-space-8);
+  overflow-x: clip;
+}
+.df-onb__step {
+  width: 100%;
+}
+.df-onb__step:focus {
+  outline: none;
+}
+
+.df-onb__heading {
+  display: grid;
+  gap: var(--df-space-3);
+  margin-bottom: var(--df-space-8);
+  max-width: 620px;
+}
+.df-onb__title {
+  margin: 0;
+  color: var(--df-ink);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.df-onb__title:focus {
+  outline: none;
+}
+.df-onb__title--lg {
+  font-size: var(--df-text-40);
+}
+.df-onb__title--xl {
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.04;
+  letter-spacing: var(--df-tracking-hero, -0.03em);
+}
+/* The page's single gradient-text phrase (40px+). */
+.df-onb__title-accent {
+  background: var(--df-brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.df-onb__lede {
+  margin: 0;
+  font-size: var(--df-text-17);
+  line-height: 1.55;
+  color: var(--df-ink-2);
+  text-wrap: pretty;
+}
+
+/* Welcome ---------------------------------------------------------------- */
+.df-onb__welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--df-space-12);
+}
+.df-onb__welcome .df-onb__heading {
+  margin-bottom: var(--df-space-6);
+}
+.df-onb__promises {
+  display: grid;
+  gap: var(--df-space-3);
+  margin: 0 0 var(--df-space-8);
+  padding: 0;
+  list-style: none;
+  font-size: var(--df-text-15);
+  color: var(--df-ink);
+}
+.df-onb__promises li {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-3);
+}
+.df-onb__promises li svg {
+  flex: none;
+  color: var(--df-ink);
+}
+.df-onb__welcome-art {
+  position: relative;
+  aspect-ratio: 480 / 380;
+  border-radius: var(--df-radius-hero);
+  background: linear-gradient(180deg, #fbfbfd, #f0f0f3);
+  box-shadow: var(--df-shadow-2);
+  overflow: hidden;
+}
+.df-onb__flow {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.df-onb__flow-label {
+  font-family: var(--df-font);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--df-ink);
+}
+.df-onb__flow-label--strong {
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--df-ink);
+}
+
+/* Pricing ---------------------------------------------------------------- */
+.df-onb__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: var(--df-space-12);
+  align-items: start;
+}
+.df-onb__form {
+  display: grid;
+  gap: var(--df-space-6);
+  max-width: 520px;
+}
+.df-onb__field-group {
+  display: grid;
+  gap: var(--df-space-3);
+}
+.df-onb__fieldset {
+  display: grid;
+  gap: var(--df-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.df-onb__collapse {
+  overflow: hidden;
+}
+.df-onb__form-error {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  padding: var(--df-space-3) var(--df-space-4);
+  border-radius: var(--df-radius-control);
+  background: var(--df-critical-soft);
+  color: var(--df-critical);
+  font-size: var(--df-text-13);
+}
+
+.df-onb__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--df-space-2);
+}
+.df-onb__chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--df-space-4);
+  border: 1px solid var(--df-hairline-strong);
+  border-radius: var(--df-radius-pill);
+  background: var(--df-canvas-raised);
+  color: var(--df-ink-2);
+  font: inherit;
+  font-size: var(--df-text-13);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color var(--df-dur) var(--df-ease), border-color var(--df-dur) var(--df-ease);
+}
+.df-onb__chip--sm {
+  height: 26px;
+  padding: 0 var(--df-space-3);
+  font-size: var(--df-text-12);
+}
+.df-onb__chip:hover {
+  color: var(--df-ink);
+  border-color: var(--df-hairline-strong);
+}
+.df-onb__chip:focus-visible {
+  outline: none;
+  box-shadow: var(--df-focus-ring);
+}
+/* Selected chip: neutral, ink outline (blue is reserved for the CTA). */
+.df-onb__chip.is-active {
+  color: var(--df-ink);
+  border-color: transparent;
+}
+.df-onb__chip-bg {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--df-canvas-raised);
+  box-shadow: inset 0 0 0 1.5px var(--df-ink);
+}
+.df-onb__chip-label {
+  position: relative;
+}
+
+.df-onb__aside {
+  position: sticky;
+  top: var(--df-space-6);
+}
+.df-onb__example {
+  display: grid;
+  gap: var(--df-space-5);
+  border-radius: var(--df-radius-hero);
+}
+.df-onb__example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--df-space-3);
+  flex-wrap: wrap;
+}
+.df-onb__ledger {
+  display: grid;
+  gap: var(--df-space-2);
+  margin: 0;
+  padding: var(--df-space-4);
+  border-radius: var(--df-radius-card);
+  background: var(--df-canvas-sunken);
+}
+.df-onb__ledger > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--df-space-3);
+  font-size: var(--df-text-13);
+}
+.df-onb__ledger dt {
+  color: var(--df-ink-2);
+}
+.df-onb__ledger dd {
+  margin: 0;
+  font-weight: 500;
+}
+.df-onb__ledger > div:last-child {
+  padding-top: var(--df-space-2);
+  border-top: 1px dashed var(--df-hairline-strong);
+}
+.df-onb__price {
+  display: grid;
+  gap: var(--df-space-1);
+}
+.df-onb__price-value {
+  display: block;
+  font-size: var(--df-text-56);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.df-onb__profit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--df-space-4);
+}
+.df-onb__profit > div {
+  display: grid;
+  gap: 2px;
+}
+.df-onb__profit strong {
+  font-size: var(--df-text-22);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display);
+  color: var(--df-ink);
+}
+.df-onb__meter {
+  height: 6px;
+  border-radius: var(--df-radius-pill);
+  background: var(--df-fill-quaternary);
+  overflow: hidden;
+}
+.df-onb__meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--df-ink);
+  transform-origin: left center;
+}
+
+/* Suppliers -------------------------------------------------------------- */
+.df-onb__supplier-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: var(--df-space-5);
+}
+.df-onb__supplier-main {
+  grid-row: span 2;
+}
+.df-onb__supplier-card {
+  display: grid;
+  gap: var(--df-space-3);
+  align-content: start;
+  height: 100%;
+}
+.df-onb__supplier-card--primary {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--df-radius-hero);
+}
+.df-onb__supplier-card--primary > * {
+  position: relative;
+}
+.df-onb__supplier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--df-space-2);
+}
+.df-onb__badges {
+  display: inline-flex;
+  gap: var(--df-space-2);
+}
+.df-onb__card-title {
+  font-size: var(--df-text-22);
+  font-weight: 600;
+  letter-spacing: var(--df-tracking-display);
+}
+.df-onb__supplier-card:not(.df-onb__supplier-card--primary) .df-onb__card-title {
+  font-size: var(--df-text-17);
+}
+.df-onb__checks {
+  display: grid;
+  gap: var(--df-space-2);
+  margin: var(--df-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.df-onb__checks li {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
+}
+.df-onb__checks svg {
+  flex: none;
+  color: var(--df-ink);
+}
+.df-onb__card-actions {
+  display: flex;
+  gap: var(--df-space-2);
+  margin-top: var(--df-space-2);
+}
+.df-onb__ext-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--df-fill-hover);
+  color: var(--df-ink);
+}
+.df-onb__token {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-2);
+  padding: 6px 6px 6px var(--df-space-3);
+  border-radius: var(--df-radius-control);
+  background: var(--df-canvas-sunken);
+  border: 1px solid var(--df-hairline);
+}
+.df-onb__token-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--df-text-13);
+  user-select: all;
+}
+.df-onb__link {
+  color: var(--df-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Import ----------------------------------------------------------------- */
+.df-onb__import {
+  max-width: 760px;
+}
+.df-onb__import-card {
+  border-radius: var(--df-radius-hero);
+}
+.df-onb__import-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--df-space-3);
+}
+.df-onb__import-form > .df-btn {
+  margin-top: 26px; /* aligns with the input under its label */
+}
+.df-onb__detected {
+  margin-top: var(--df-space-2);
+  overflow: hidden;
+}
+.df-onb__importing {
+  display: grid;
+  gap: var(--df-space-2);
+  margin-top: var(--df-space-4);
+}
+.df-onb__shimmer {
+  display: block;
+  height: 6px;
+  border-radius: var(--df-radius-pill);
+  background: linear-gradient(90deg, var(--df-fill) 0%, var(--df-fill-active) 50%, var(--df-fill) 100%);
+  background-size: 200% 100%;
+  animation: df-onb-shimmer 1.4s var(--df-ease) infinite;
+}
+@keyframes df-onb-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.df-onb__import-foot {
+  margin: var(--df-space-4) 0 0;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+.df-onb__plan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--df-space-2) var(--df-space-3);
+  margin-top: var(--df-space-6);
+  padding: var(--df-space-4) var(--df-space-5);
+  border-radius: var(--df-radius-card);
+  background: var(--df-canvas-raised);
+  box-shadow: var(--df-shadow-2);
+  font-size: var(--df-text-15);
+  color: var(--df-ink);
+}
+.df-onb__plan-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.df-onb__plan-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--df-text-13);
+  color: var(--df-ink-2);
+}
+
+/* Footer ----------------------------------------------------------------- */
+.df-onb > .df-onb__footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--df-space-4) var(--df-gutter) var(--df-space-5);
+}
+/* Phones: a sticky bar would sit on top of the step's own button at first
+   view, so the footer follows the content instead. */
+@media (max-width: 640px) {
+  .df-onb > .df-onb__footer {
+    position: static;
+  }
+}
+.df-onb__footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--df-space-4);
+  max-width: var(--df-content-max);
+  margin: 0 auto;
+  padding: var(--df-space-2);
+  border-radius: var(--df-radius-pill);
+  background: var(--df-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--df-hairline);
+  box-shadow: var(--df-shadow-2);
+}
+.df-onb__footer-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--df-space-2);
+}
+.df-onb__hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-family: var(--df-font);
+  font-size: var(--df-text-12);
+  color: var(--df-ink-2);
+  background: var(--df-canvas-raised);
+  box-shadow: inset 0 -1px 0 var(--df-hairline-strong), 0 0 0 1px var(--df-hairline);
+}
+
+/* Responsive ------------------------------------------------------------- */
+@media (max-width: 1000px) {
+  .df-onb__welcome,
+  .df-onb__split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--df-space-8);
+  }
+  .df-onb__welcome-art {
+    max-width: 560px;
+  }
+  .df-onb__aside {
+    position: static;
+  }
+  .df-onb__stepper-label {
+    display: none;
+  }
+  .df-onb__stepper--current .df-onb__stepper-label {
+    display: inline;
+  }
+}
+@media (max-width: 760px) {
+  .df-onb__top {
+    grid-template-columns: 1fr auto;
+  }
+  .df-onb__steps {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .df-onb__supplier-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .df-onb__supplier-main {
+    grid-row: auto;
+  }
+  .df-onb__hint {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .df-onb__title--lg {
+    font-size: var(--df-text-28);
+  }
+  .df-onb__heading {
+    margin-bottom: var(--df-space-6);
+  }
+  .df-onb__price-value {
+    font-size: var(--df-text-40);
+  }
+  .df-onb__import-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .df-onb__import-form > .df-btn {
+    margin-top: 0;
+  }
+  .df-onb__footer-inner {
+    border-radius: var(--df-radius-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-onb__shimmer {
+    animation: none;
+  }
+  .df-onb__stepper button,
+  .df-onb__chip,
+  .df-onb__stepper-dot {
+    transition: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .df-onb__welcome-art {
+    background: linear-gradient(180deg, #1c1c1e, #161617);
+  }
+}
+
+/* Phones: the flow art would shrink its labels below 12px, so the welcome
+   step is copy and one button only. */
+@media (max-width: 640px) {
+  .df-onb__welcome-art {
+    display: none;
+  }
+}

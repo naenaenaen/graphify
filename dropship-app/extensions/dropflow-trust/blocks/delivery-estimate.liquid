@@ -1,0 +1,290 @@
+{%- comment -%}
+  DropFlow: delivery estimate app block.
+
+  Shows an estimated delivery date range on product pages:
+    total days = processing days + shipping days (from block settings),
+  optionally overridden per product by the metafields
+    dropflow.delivery_min_days / dropflow.delivery_max_days
+  (integer total days, processing included). The range is rendered in Liquid
+  using the shop's clock so it works without JavaScript; the deferred
+  dropflow-trust.js then recomputes it with the shopper's own date (pages are
+  cached) and formats it in the storefront language.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = block.settings
+
+  # Settings ranges are already bounded by the schema; still guard min <= max.
+  assign proc_min = s.processing_min | plus: 0
+  assign proc_max = s.processing_max | plus: 0
+  if proc_max < proc_min
+    assign proc_max = proc_min
+  endif
+  assign ship_min = s.shipping_min | plus: 0
+  assign ship_max = s.shipping_max | plus: 0
+  if ship_max < ship_min
+    assign ship_max = ship_min
+  endif
+
+  assign min_days = proc_min | plus: ship_min
+  assign max_days = proc_max | plus: ship_max
+  assign source = 'settings'
+
+  # Per-product overrides. Accept integer or numeric-text metafields; ignore
+  # anything that is not a whole number between 0 and 180.
+  if product
+    assign mf_min_raw = product.metafields.dropflow.delivery_min_days.value | append: '' | strip
+    assign mf_max_raw = product.metafields.dropflow.delivery_max_days.value | append: '' | strip
+
+    if mf_min_raw != blank
+      assign mf_min = mf_min_raw | plus: 0
+      assign mf_min_check = mf_min | append: ''
+      if mf_min_check == mf_min_raw and mf_min >= 0 and mf_min <= 180
+        assign min_days = mf_min
+        assign source = 'metafield'
+      endif
+    endif
+
+    if mf_max_raw != blank
+      assign mf_max = mf_max_raw | plus: 0
+      assign mf_max_check = mf_max | append: ''
+      if mf_max_check == mf_max_raw and mf_max >= 0 and mf_max <= 180
+        assign max_days = mf_max
+        assign source = 'metafield'
+      endif
+    endif
+  endif
+
+  if max_days < min_days
+    assign max_days = min_days
+  endif
+
+  case s.date_format
+    when 'weekday'
+      assign fmt = '%a, %b %-d'
+    when 'long'
+      assign fmt = '%B %-d'
+    else
+      assign fmt = '%b %-d'
+  endcase
+
+  # Server-side computation (shop timezone). Business days skip Sat/Sun.
+  assign now_ts = 'now' | date: '%s' | plus: 0
+  assign start_ts = now_ts
+  assign end_ts = now_ts
+
+  if s.skip_weekends
+    assign counted = 0
+    assign start_found = false
+    assign end_found = false
+    if min_days == 0
+      assign start_found = true
+    endif
+    if max_days == 0
+      assign end_found = true
+    endif
+    assign limit = max_days | times: 2 | plus: 7
+    for i in (1..limit)
+      if end_found
+        break
+      endif
+      assign ts = i | times: 86400 | plus: now_ts
+      assign dow = ts | date: '%u' | plus: 0
+      if dow < 6
+        assign counted = counted | plus: 1
+        if start_found == false and counted == min_days
+          assign start_ts = ts
+          assign start_found = true
+        endif
+        if counted == max_days
+          assign end_ts = ts
+          assign end_found = true
+        endif
+      endif
+    endfor
+  else
+    assign start_ts = min_days | times: 86400 | plus: now_ts
+    assign end_ts = max_days | times: 86400 | plus: now_ts
+  endif
+
+  assign start_label = start_ts | date: fmt
+  assign end_label = end_ts | date: fmt
+  assign start_iso = start_ts | date: '%Y-%m-%d'
+  assign end_iso = end_ts | date: '%Y-%m-%d'
+  assign same_day = false
+  if start_iso == end_iso
+    assign same_day = true
+  endif
+-%}
+
+<div
+  class="dft dft-delivery dft--{{ s.style | default: 'card' }}"
+  data-dft-delivery
+  data-min="{{ min_days }}"
+  data-max="{{ max_days }}"
+  data-skip-weekends="{{ s.skip_weekends }}"
+  data-format="{{ s.date_format | default: 'short' }}"
+  data-source="{{ source }}"
+  {%- if s.accent != blank and s.accent.alpha != 0 %} style="--dft-accent: {{ s.accent }};"{% endif %}
+  {{ block.shopify_attributes }}
+>
+  {%- if s.show_icon -%}
+    <span class="dft-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M2.75 6.75A1.75 1.75 0 0 1 4.5 5h8.75a1.75 1.75 0 0 1 1.75 1.75V16H2.75z"/>
+        <path d="M15 9h3.1a1.5 1.5 0 0 1 1.2.6l1.7 2.27a1.5 1.5 0 0 1 .3.9V16H15"/>
+        <circle cx="6.5" cy="17.25" r="1.75"/>
+        <circle cx="17.5" cy="17.25" r="1.75"/>
+        <path d="M8.25 17.25h7.5M2.75 16v1.25h2M19.25 17.25h2V16"/>
+      </svg>
+    </span>
+  {%- endif -%}
+
+  <div class="dft-delivery__body">
+    {%- if s.heading != blank -%}
+      <p class="dft-delivery__heading">{{ s.heading | escape }}</p>
+    {%- endif -%}
+    <p class="dft-delivery__dates" aria-label="{{ 'delivery_estimate.range_label' | t }}">
+      {%- if s.lead != blank -%}
+        <span class="dft-delivery__lead">{{ s.lead | escape }}</span>{{ ' ' }}
+      {%- endif -%}
+      <time class="dft-delivery__date" datetime="{{ start_iso }}" data-dft-start>{{ start_label }}</time>
+      <span class="dft-delivery__sep" data-dft-sep{% if same_day %} hidden{% endif %}>
+        <span aria-hidden="true">&ndash;</span>
+        <span class="dft-visually-hidden">{{ 'delivery_estimate.range_separator' | t }}</span>
+      </span>
+      <time class="dft-delivery__date" datetime="{{ end_iso }}" data-dft-end{% if same_day %} hidden{% endif %}>{{ end_label }}</time>
+    </p>
+    {%- if s.skip_weekends and s.show_note -%}
+      <p class="dft-delivery__note">{{ 'delivery_estimate.business_days_note' | t }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Delivery estimate",
+  "target": "section",
+  "stylesheet": "dropflow-trust.css",
+  "javascript": "dropflow-trust.js",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Estimated delivery"
+    },
+    {
+      "type": "text",
+      "id": "lead",
+      "label": "Text before dates",
+      "default": "Arrives"
+    },
+    {
+      "type": "select",
+      "id": "date_format",
+      "label": "Date format",
+      "options": [
+        { "value": "short", "label": "Dec 18" },
+        { "value": "weekday", "label": "Fri, Dec 18" },
+        { "value": "long", "label": "December 18" }
+      ],
+      "default": "short"
+    },
+    {
+      "type": "header",
+      "content": "Timing"
+    },
+    {
+      "type": "paragraph",
+      "content": "Total days = processing + shipping. Products with the metafields dropflow.delivery_min_days and dropflow.delivery_max_days (total days, whole numbers) use those instead."
+    },
+    {
+      "type": "range",
+      "id": "processing_min",
+      "label": "Processing time, minimum",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "d",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "processing_max",
+      "label": "Processing time, maximum",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "d",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "shipping_min",
+      "label": "Shipping time, minimum",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "d",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "shipping_max",
+      "label": "Shipping time, maximum",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "d",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "skip_weekends",
+      "label": "Count business days only",
+      "info": "Skips Saturdays and Sundays when counting days.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_note",
+      "label": "Show business days note",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "card", "label": "Card" },
+        { "value": "plain", "label": "Plain" }
+      ],
+      "default": "card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show truck icon",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Icon accent color",
+      "info": "Leave empty to follow the theme's text color."
+    }
+  ]
+}
+{% endschema %}

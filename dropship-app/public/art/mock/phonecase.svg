@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset="0.62" stop-color="#F1F1F4"/><stop offset="1" stop-color="#E6E6EB"/></linearGradient><radialGradient id="skey" cx="0.32" cy="0.22" r="0.7"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="pfl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.6" stop-color="#000" stop-opacity="0.06999999999999999"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="pb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B3A5C"/><stop offset="0.55" stop-color="#1E2A44"/><stop offset="1" stop-color="#141C30"/></linearGradient></defs><rect width="400" height="400" fill="url(#sbg)"/><rect width="400" height="400" fill="url(#skey)"/><g transform="translate(200 214) scale(1.12) translate(-200 -214)"><ellipse cx="200" cy="322" rx="96" ry="15" fill="url(#pfl)"/>
+<g transform="rotate(-8 200 200)">
+  <rect x="134" y="66" width="132" height="256" rx="30" fill="url(#pb)"/>
+  <rect x="134" y="66" width="132" height="256" rx="30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="148" y="80" width="62" height="62" rx="16" fill="#101624"/>
+  <circle cx="166" cy="98" r="11" fill="#05070B"/><circle cx="166" cy="98" r="4" fill="#24314F"/>
+  <circle cx="192" cy="124" r="11" fill="#05070B"/><circle cx="192" cy="124" r="4" fill="#24314F"/>
+  <circle cx="192" cy="98" r="4" fill="#3A3A3F"/>
+  <rect x="146" y="160" width="7" height="140" rx="3.5" fill="#fff" opacity=".1"/>
+</g>
+</g></svg>

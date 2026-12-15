@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice">
+  <defs>
+    <filter id="b1" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="110"/></filter>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="70"/></filter>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#field)"/>
+  <g filter="url(#b1)">
+    <ellipse cx="800" cy="-40" rx="760" ry="300" fill="#FFFFFF"/>
+    <ellipse cx="260" cy="420" rx="420" ry="260" fill="#E3E5EC" opacity=".55"/>
+    <ellipse cx="1340" cy="520" rx="420" ry="240" fill="#E6E6EE" opacity=".5"/>
+  </g>
+  <g filter="url(#b2)">
+    <ellipse cx="1180" cy="200" rx="260" ry="150" fill="#3634D1" opacity=".10"/>
+    <ellipse cx="980" cy="260" rx="220" ry="130" fill="#8B3DFF" opacity=".09"/>
+    <ellipse cx="1290" cy="330" rx="140" ry="90" fill="#FF7A5C" opacity=".07"/>
+  </g>
+</svg>

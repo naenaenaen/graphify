@@ -1,0 +1,193 @@
+{%- comment -%}
+  DropFlow: trust badges app block.
+  Up to three guarantees (secure checkout, free returns, tracked shipping),
+  each with editable title and supporting text and an inline SVG icon.
+  No JavaScript.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = block.settings
+  assign visible = 0
+  if s.show_secure and s.secure_title != blank
+    assign visible = visible | plus: 1
+  endif
+  if s.show_returns and s.returns_title != blank
+    assign visible = visible | plus: 1
+  endif
+  if s.show_tracking and s.tracking_title != blank
+    assign visible = visible | plus: 1
+  endif
+-%}
+
+{%- if visible > 0 -%}
+<div
+  class="dft dft-badges dft--{{ s.style | default: 'card' }} dft-badges--{{ s.layout | default: 'row' }} dft-badges--align-{{ s.alignment | default: 'start' }}"
+  {%- if s.accent != blank and s.accent.alpha != 0 %} style="--dft-accent: {{ s.accent }};"{% endif %}
+  {{ block.shopify_attributes }}
+>
+  <ul class="dft-badges__list" role="list" aria-label="{{ 'trust_badges.list_label' | t }}" style="--dft-count: {{ visible }};">
+    {%- if s.show_secure and s.secure_title != blank -%}
+      <li class="dft-badge">
+        <span class="dft-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="4.75" y="10.25" width="14.5" height="10" rx="2.25"/>
+            <path d="M8 10.25V7.5a4 4 0 0 1 8 0v2.75"/>
+            <path d="M12 14.25v2"/>
+          </svg>
+        </span>
+        <span class="dft-badge__text">
+          <span class="dft-badge__title">{{ s.secure_title | escape }}</span>
+          {%- if s.secure_text != blank -%}<span class="dft-badge__body">{{ s.secure_text | escape }}</span>{%- endif -%}
+        </span>
+      </li>
+    {%- endif -%}
+    {%- if s.show_returns and s.returns_title != blank -%}
+      <li class="dft-badge">
+        <span class="dft-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M8.5 5.75 4.75 9.5l3.75 3.75"/>
+            <path d="M4.75 9.5h10a4.5 4.5 0 0 1 0 9H9.5"/>
+          </svg>
+        </span>
+        <span class="dft-badge__text">
+          <span class="dft-badge__title">{{ s.returns_title | escape }}</span>
+          {%- if s.returns_text != blank -%}<span class="dft-badge__body">{{ s.returns_text | escape }}</span>{%- endif -%}
+        </span>
+      </li>
+    {%- endif -%}
+    {%- if s.show_tracking and s.tracking_title != blank -%}
+      <li class="dft-badge">
+        <span class="dft-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 20.75s-6.25-5.2-6.25-10.25a6.25 6.25 0 0 1 12.5 0c0 5.05-6.25 10.25-6.25 10.25z"/>
+            <circle cx="12" cy="10.5" r="2.25"/>
+          </svg>
+        </span>
+        <span class="dft-badge__text">
+          <span class="dft-badge__title">{{ s.tracking_title | escape }}</span>
+          {%- if s.tracking_text != blank -%}<span class="dft-badge__body">{{ s.tracking_text | escape }}</span>{%- endif -%}
+        </span>
+      </li>
+    {%- endif -%}
+  </ul>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Trust badges",
+  "target": "section",
+  "stylesheet": "dropflow-trust.css",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Secure checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secure",
+      "label": "Show badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "secure_title",
+      "label": "Title",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "text",
+      "id": "secure_text",
+      "label": "Text",
+      "default": "Encrypted payments"
+    },
+    {
+      "type": "header",
+      "content": "Free returns"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_returns",
+      "label": "Show badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "returns_title",
+      "label": "Title",
+      "default": "Free returns"
+    },
+    {
+      "type": "text",
+      "id": "returns_text",
+      "label": "Text",
+      "default": "Within 30 days"
+    },
+    {
+      "type": "header",
+      "content": "Tracked shipping"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tracking",
+      "label": "Show badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "tracking_title",
+      "label": "Title",
+      "default": "Tracked shipping"
+    },
+    {
+      "type": "text",
+      "id": "tracking_text",
+      "label": "Text",
+      "default": "Updates at every step"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "row", "label": "Row" },
+        { "value": "stack", "label": "Stacked" }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "start", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "card", "label": "Card" },
+        { "value": "plain", "label": "Plain" }
+      ],
+      "default": "card"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Icon accent color",
+      "info": "Leave empty to follow the theme's text color."
+    }
+  ]
+}
+{% endschema %}
