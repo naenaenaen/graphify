@@ -19,9 +19,9 @@
   .rule { margin-top: 20px; padding: 16px 18px; display: flex; align-items: center; gap: 10px; }
   .rule .lbl { font-size: 13px; font-weight: 600; margin-right: 6px; display: flex; align-items: center; gap: 8px; }
   .rule .lbl svg { width: 16px; height: 16px; color: var(--df-accent); }
-  .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 9px; background: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 0 0 1px var(--df-hairline), 0 1px 2px rgba(31,30,27,.05); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 9px; background: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 0 0 1px var(--df-hairline), 0 1px 2px rgba(0,0,0,.05); }
   .chip span { color: var(--df-ink-3); font-weight: 500; }
-  .rule .edit { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--df-accent-hover); }
+  .rule .edit { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--df-link); }
   table { width: 100%; border-collapse: collapse; margin-top: 18px; }
   .tbl { padding: 6px 18px 10px; margin-top: 16px; }
   th { text-align: right; font-size: 11.5px; font-weight: 600; color: var(--df-ink-3); padding: 12px 0 10px; border-bottom: 1px solid var(--df-hairline); }
@@ -29,12 +29,12 @@
   td { text-align: right; padding: 13px 0; font-size: 13.5px; border-bottom: 1px solid var(--df-hairline); font-variant-numeric: tabular-nums; }
   tr:last-child td { border-bottom: 0; }
   td .v { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-  td .sw { width: 16px; height: 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(31,30,27,.12); }
+  td .sw { width: 16px; height: 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
   td .sku { font-weight: 500; color: var(--df-ink-3); font-size: 12px; }
   td.price b { font-weight: 600; }
   td.cmp { color: var(--df-ink-3); text-decoration: line-through; }
   td.pr { color: var(--df-success); font-weight: 600; }
-  tr.hot td { background: linear-gradient(90deg, rgba(217,119,87,0), rgba(217,119,87,.07) 30%, rgba(217,119,87,.07) 70%, rgba(217,119,87,0)); }
+  tr.hot td { background: linear-gradient(90deg, rgba(0,113,227,0), rgba(0,113,227,.06) 30%, rgba(0,113,227,.06) 70%, rgba(0,113,227,0)); }
   .more { font-size: 12.5px; color: var(--df-ink-2); padding: 12px 0 2px; font-weight: 500; }
   .margin { left: 770px; top: 650px; width: 216px; text-align: left; }
   .ring { position: relative; width: 112px; height: 112px; margin: 2px auto 10px; }
@@ -46,7 +46,7 @@
   .calc .row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; font-variant-numeric: tabular-nums; }
   .calc .row span { color: var(--df-ink-2); }
   .calc .row.total { border-top: 1px solid var(--df-hairline); margin-top: 6px; padding-top: 9px; font-weight: 600; }
-  .calc .row.total b { color: var(--df-accent-hover); font-size: 16px; }
+  .calc .row.total b { color: var(--df-link); font-size: 16px; }
   .margin .ring { width: 96px; height: 96px; } .margin .ring svg { width: 96px; height: 96px; } .margin .ring b { font-size: 24px; }
   .calc h5 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--df-ink-3); }
 </style>
@@ -82,8 +82,8 @@
           <tr><td><span class="v"><span class="sw" style="background:#26252a"></span>Midnight black <span class="sku">Standard</span></span></td><td>$8.90</td><td class="price"><b>$23.99</b></td><td class="cmp">$33.99</td><td class="pr">$15.09</td></tr>
           <tr><td><span class="v"><span class="sw" style="background:#f4f1ea"></span>Pearl white <span class="sku">Standard</span></span></td><td>$8.90</td><td class="price"><b>$23.99</b></td><td class="cmp">$33.99</td><td class="pr">$15.09</td></tr>
           <tr class="hot"><td><span class="v"><span class="sw" style="background:#9fb39a"></span>Sage green <span class="sku">Pro case</span></span></td><td>$9.40</td><td class="price"><b>$25.99</b></td><td class="cmp">$36.99</td><td class="pr">$16.59</td></tr>
-          <tr><td><span class="v"><span class="sw" style="background:#d97757"></span>Clay <span class="sku">Pro case</span></span></td><td>$10.20</td><td class="price"><b>$27.99</b></td><td class="cmp">$39.99</td><td class="pr">$17.79</td></tr>
-          <tr><td><span class="v"><span class="sw" style="background:#3b3f8f"></span>Indigo <span class="sku">Pro case</span></span></td><td>$10.20</td><td class="price"><b>$27.99</b></td><td class="cmp">$39.99</td><td class="pr">$17.79</td></tr>
+          <tr><td><span class="v"><span class="sw" style="background:#c9b8a6"></span>Sandstone <span class="sku">Pro case</span></span></td><td>$10.20</td><td class="price"><b>$27.99</b></td><td class="cmp">$39.99</td><td class="pr">$17.79</td></tr>
+          <tr><td><span class="v"><span class="sw" style="background:#2c3e66"></span>Navy <span class="sku">Pro case</span></span></td><td>$10.20</td><td class="price"><b>$27.99</b></td><td class="cmp">$39.99</td><td class="pr">$17.79</td></tr>
         </tbody>
       </table>
     </div>
@@ -91,7 +91,7 @@
 
   <div class="float margin">
     <div class="ring">
-      <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="47" fill="none" stroke="rgba(31,30,27,.07)" stroke-width="11"/><circle cx="56" cy="56" r="47" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="186 296"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B08F"/><stop offset="1" stop-color="#C4673F"/></linearGradient></defs></svg>
+      <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="47" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="11"/><circle cx="56" cy="56" r="47" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="186 296"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0071E3"/><stop offset="1" stop-color="#0071E3"/></linearGradient></defs></svg>
       <b class="num">63%</b>
     </div>
     <div class="cap"><strong>Average margin</strong>across 14 variants</div>

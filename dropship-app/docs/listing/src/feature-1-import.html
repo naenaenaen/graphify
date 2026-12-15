@@ -11,21 +11,21 @@
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
   .p { padding: 12px; min-width: 0; }
   .p .thumb { width: 100%; height: 140px; position: relative; }
-  .p .thumb .src { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); padding: 4px 9px; border-radius: 99px; box-shadow: 0 1px 2px rgba(31,30,27,.08); }
+  .p .thumb .src { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); padding: 4px 9px; border-radius: 99px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .p h4 { margin: 12px 2px 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 2px; font-size: 12.5px; }
   .p .row b { font-size: 15px; font-weight: 600; }
   .p .row .muted s { color: var(--df-ink-3); }
-  .p.new { box-shadow: 0 0 0 2px rgba(217,119,87,.55), 0 18px 40px -18px rgba(196,103,63,.55), var(--df-highlight); }
+  .p.new { box-shadow: 0 0 0 2px var(--df-accent), 0 18px 40px -20px rgba(0,0,0,.18); }
   .done { left: 560px; top: 676px; width: 318px; }
   .done .t { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
   .done .t .ok { width: 28px; height: 28px; border-radius: 99px; background: var(--df-success); color: #fff; display: grid; place-items: center; }
   .done .t .ok svg { width: 16px; height: 16px; stroke-width: 2.2; }
   .done .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; gap: 8px; }
-  .done .stats div { background: rgba(31,30,27,.04); border-radius: 10px; padding: 9px 10px; }
+  .done .stats div { background: rgba(0,0,0,.04); border-radius: 10px; padding: 9px 10px; }
   .done .stats b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
   .done .stats span { font-size: 11.5px; color: var(--df-ink-2); }
-  .tabs { display: flex; gap: 4px; margin-top: 22px; padding: 4px; background: rgba(31,30,27,.05); border-radius: 999px; width: max-content; }
+  .tabs { display: flex; gap: 4px; margin-top: 22px; padding: 4px; background: rgba(0,0,0,.05); border-radius: 999px; width: max-content; }
   .tabs span { padding: 6px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--df-ink-2); }
   .tabs span.on { background: #fff; color: var(--df-ink); box-shadow: var(--df-shadow); }
   .tabs em { font-style: normal; color: var(--df-ink-3); margin-left: 5px; font-weight: 500; }

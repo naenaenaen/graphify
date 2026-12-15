@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="300 300 600 600" width="600" height="600">
   <title>DropFlow</title>
-  <!-- Glyph only, in clay tones for light surfaces. Same geometry as icon.svg. -->
+  <!-- Glyph only, in the brand gradient for light surfaces. Same geometry as icon.svg. -->
   <defs>
+    <linearGradient id="df-mark-bg" gradientUnits="userSpaceOnUse" x1="300" y1="427" x2="900" y2="773">
+      <stop offset="0" stop-color="#3634D1"/>
+      <stop offset=".58" stop-color="#8B3DFF"/>
+      <stop offset="1" stop-color="#FF7A5C"/>
+    </linearGradient>
     <mask id="df-mark" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="1200">
       <path d="M300 328Q300 300 328 300H600A300 300 0 1 1 300 600Z" fill="#fff"/>
       <g fill="none" stroke="#000" stroke-width="30" stroke-linecap="round">
@@ -11,8 +16,8 @@
     </mask>
   </defs>
   <g mask="url(#df-mark)">
-    <rect width="1200" height="1200" fill="#EBA483"/>
-    <path d="M220 800C370 800 450 720 600 720S820 630 980 630L980 0L220 0Z" fill="#E08562"/>
-    <path d="M220 640C370 640 440 560 590 560S800 470 980 470L980 0L220 0Z" fill="#D97757"/>
+    <rect width="1200" height="1200" fill="url(#df-mark-bg)"/>
+    <path d="M220 800C370 800 450 720 600 720S820 630 980 630L980 0L220 0Z" fill="#FFFFFF" fill-opacity=".16"/>
+    <path d="M220 640C370 640 440 560 590 560S800 470 980 470L980 0L220 0Z" fill="#FFFFFF" fill-opacity=".14"/>
   </g>
 </svg>

@@ -57,7 +57,7 @@
     document.querySelectorAll(".df-l-points li").forEach(function (li) {
       li.insertAdjacentHTML(
         "afterbegin",
-        '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#D97757" fill-opacity=".14"/><path d="m8.2 13.3 3.2 3.2 6.4-7" fill="none" stroke="#C4673F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#0071E3" fill-opacity=".1"/><path d="m8.2 13.3 3.2 3.2 6.4-7" fill="none" stroke="#0066CC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
       );
     });
     document.querySelectorAll(".df-l-bg").forEach(function (bg) {
