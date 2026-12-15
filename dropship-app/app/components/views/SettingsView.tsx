@@ -460,7 +460,7 @@ export function SettingsView({
           </>
         }
         actions={
-          <span className="df-settings__saved df-subtle" title={formatDate(settings.updatedAt, { time: true })}>
+          <span className="df-settings__saved df-muted" title={formatDate(settings.updatedAt, { time: true })}>
             <Icon name="clock" size={14} />
             Saved {formatRelative(settings.updatedAt, reference)}
           </span>
@@ -1217,7 +1217,7 @@ function ExtensionCard({
               <div>
                 <strong>Send products from any supplier page</strong>
                 <span className="df-muted">
-                  On an AliExpress, Alibaba or Temu product, click Send to DropFlow. It appears in Import within seconds.
+                  On an AliExpress, Alibaba or Temu product, click Import to DropFlow. It appears in Import within seconds.
                 </span>
               </div>
             </li>

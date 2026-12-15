@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -721,17 +721,15 @@ function Composer({
 // Cards
 // ---------------------------------------------------------------------------
 
-function CardMotion({
-  children,
-  reduced,
-  index = 0,
-}: {
-  children: ReactNode;
-  reduced: boolean;
-  index?: number;
-}) {
+// forwardRef: AnimatePresence mode="popLayout" measures each exiting child
+// through a ref, so the wrapper must pass it on to the <li>.
+const CardMotion = forwardRef<
+  HTMLLIElement,
+  { children: ReactNode; reduced: boolean; index?: number }
+>(function CardMotion({ children, reduced, index = 0 }, ref) {
   return (
     <motion.li
+      ref={ref}
       className="df-import-grid__cell"
       layout={!reduced}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
@@ -742,7 +740,7 @@ function CardMotion({
       {children}
     </motion.li>
   );
-}
+});
 
 interface ImportCardProps {
   item: ImportListItem;
