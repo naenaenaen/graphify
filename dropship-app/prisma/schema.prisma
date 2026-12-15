@@ -106,3 +106,13 @@ model SupplierOrder {
   @@unique([shop, shopifyOrderId])
   @@index([shop, status])
 }
+
+/// One row per successful AI rewrite or translation; counts against the monthly AI allowance.
+model AiUsage {
+  id        String   @id @default(cuid())
+  shop      String
+  intent    String   // rewrite | translate
+  createdAt DateTime @default(now())
+
+  @@index([shop, createdAt])
+}

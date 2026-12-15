@@ -143,17 +143,20 @@ list in one click.
 Matches `app/lib/billing.ts` (Shopify Billing, USD). Paid plans can be billed
 monthly or yearly; yearly costs ten monthly payments (two months free).
 
-| Plan | Price | Imports | Includes |
-|---|---|---|---|
-| **Starter** | Free | 25 a month | AliExpress, Alibaba and Temu import; pricing rules; push to Shopify; manual order fulfilment with tracking |
-| **Pro** (recommended) | $19.99 / month, or $199.90 / year | 500 a month | Everything in Starter, plus auto-order on AliExpress and AI product titles and descriptions |
-| **Scale** | $49.99 / month, or $499.90 / year | Unlimited | Everything in Pro, plus automatic price and stock sync and priority support |
+| Plan | Price | Imports | AI rewrites | Includes |
+|---|---|---|---|---|
+| **Starter** | Free | 100 a month | None | AliExpress, Alibaba and Temu import; pricing rules; push to Shopify; manual order fulfilment with tracking |
+| **Pro** (recommended) | $9.99 / month, or $99.90 / year | 500 a month | 50 a month | Everything in Starter, plus auto-order on AliExpress and AI product titles and descriptions |
+| **Scale** | $18.99 / month, or $189.90 / year | Unlimited | 100 a month | Everything in Pro, plus automatic price and stock sync and priority support |
+
+An AI rewrite is one generated rewrite or translation in the product editor;
+the allowance resets on the first of each month (UTC).
 
 Listing form entries:
 
-- **Starter**: Free. "25 imports a month. Import from AliExpress, Alibaba and Temu, pricing rules, push to Shopify, manual order fulfilment."
-- **Pro**: $19.99 / month (yearly: $199.90). "500 imports a month. Auto-order on AliExpress. AI product titles and descriptions. Everything in Starter."
-- **Scale**: $49.99 / month (yearly: $499.90). "Unlimited imports. Automatic price and stock sync. Priority support. Everything in Pro."
+- **Starter**: Free. "100 imports a month. Import from AliExpress, Alibaba and Temu, pricing rules, push to Shopify, manual order fulfilment."
+- **Pro**: $9.99 / month (yearly: $99.90). "500 imports a month. Auto-order on AliExpress. AI product titles and descriptions, 50 AI rewrites a month. Everything in Starter."
+- **Scale**: $18.99 / month (yearly: $189.90). "Unlimited imports. Automatic price and stock sync. Priority support. 100 AI rewrites a month. Everything in Pro."
 
 No free trial is configured in `billing.ts` today. If one is added, state
 the number of days on each paid plan in the form; don't mention a trial

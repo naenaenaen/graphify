@@ -12,6 +12,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     db.importedProduct.deleteMany({ where: { shop } }),
     db.shopSettings.deleteMany({ where: { shop } }),
     db.session.deleteMany({ where: { shop } }),
+    db.aiUsage.deleteMany({ where: { shop } }),
   ]);
 
   console.log(

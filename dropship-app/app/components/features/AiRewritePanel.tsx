@@ -107,8 +107,12 @@ export function AiRewritePanel({
   const result = fetcher.data;
   const suggestion = result && result.ok && result.productId === productId ? result.suggestion : null;
   const error = result && !result.ok ? result.error : null;
-  // 402 from /app/api/ai: the plan doesn't include AI copy. Offer the Plan page, not a retry.
-  const upgradeHref = result && !result.ok && result.code === "plan_required" ? result.upgradeHref ?? "/app/billing" : null;
+  // 402 from /app/api/ai: the plan doesn't include AI copy, or this month's AI
+  // allowance is used up. Offer the Plan page, not a retry.
+  const upgradeHref =
+    result && !result.ok && (result.code === "plan_required" || result.code === "ai_quota")
+      ? result.upgradeHref ?? "/app/billing"
+      : null;
 
   useEffect(() => {
     if (fetcher.state === "idle" && suggestion) {

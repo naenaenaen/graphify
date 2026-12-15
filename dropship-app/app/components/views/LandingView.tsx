@@ -26,6 +26,7 @@ import {
   TextField,
   cx,
   formatMoney,
+  formatNumber,
   formatPercent,
   gentleSpring,
   spring,
@@ -43,7 +44,7 @@ import {
   TRUST_FACTS,
   type MarketingPlan,
 } from "../../config/marketing";
-import type { BillingCycle } from "../../lib/billing";
+import { PLANS, type BillingCycle } from "../../lib/billing";
 import "../../styles/features/landing.css";
 
 /* ========================================================================== */
@@ -175,7 +176,7 @@ interface Faq {
 const FAQS: Faq[] = [
   {
     q: "Is DropFlow really free?",
-    a: "Yes. The Starter plan costs nothing and includes 25 imports a month from AliExpress, Alibaba and Temu, pricing rules and publishing to Shopify. You only pay if you choose Pro or Scale.",
+    a: `Yes. The Starter plan costs nothing and includes ${formatNumber(PLANS.starter.importsPerMonth ?? 0)} imports a month from AliExpress, Alibaba and Temu, pricing rules and publishing to Shopify. You only pay if you choose ${PLANS.pro.name} (from ${formatMoney(PLANS.pro.monthlyPrice)} a month) or ${PLANS.scale.name}.`,
   },
   {
     q: "Do I need a credit card?",
@@ -183,7 +184,11 @@ const FAQS: Faq[] = [
   },
   {
     q: "What happens when I reach my import limit?",
-    a: "Your allowance resets on the first of each month. If you need more before then, you can move to Pro (500 a month) or Scale (unlimited) from the Plans page in the app. Products you already imported stay where they are.",
+    a: `Your allowance resets on the first of each month. If you need more before then, you can move to ${PLANS.pro.name} (${PLANS.pro.importsPerMonth === null ? "unlimited" : `${formatNumber(PLANS.pro.importsPerMonth)} a month`}) or ${PLANS.scale.name} (${PLANS.scale.importsPerMonth === null ? "unlimited" : `${formatNumber(PLANS.scale.importsPerMonth)} a month`}) from the Plans page in the app. Products you already imported stay where they are.`,
+  },
+  {
+    q: "How many AI rewrites do I get?",
+    a: `${PLANS.pro.name} includes ${formatNumber(PLANS.pro.aiRewritesPerMonth)} AI rewrites or translations a month and ${PLANS.scale.name} includes ${formatNumber(PLANS.scale.aiRewritesPerMonth)}. The count resets on the first of each month, and you only use one when a suggestion is generated.`,
   },
   {
     q: "Which suppliers can I order from automatically?",

@@ -10,6 +10,9 @@
 //                           Falls back to the stored product.
 //
 // Returns a suggestion only. Nothing is saved: the editor applies it.
+// Each successful rewrite or translation counts against the plan's monthly
+// AI allowance (PLANS[tier].aiRewritesPerMonth); over it the route returns 402
+// with code "ai_quota".
 
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
@@ -25,7 +28,7 @@ import {
   type ProductCopySuggestion,
 } from "../lib/ai.server";
 import type { ProductOption } from "../lib/types";
-import { UPGRADE_HREF, featureLockedMessage, getPlan } from "../lib/plan.server";
+import { UPGRADE_HREF, canUseAi, featureLockedMessage, getPlan, recordAiUsage } from "../lib/plan.server";
 
 export type AiIntent = "rewrite" | "translate";
 
@@ -131,6 +134,20 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return fail(featureLockedMessage("aiCopy"), 402, { code: "plan_required", upgradeHref: UPGRADE_HREF });
   }
 
+  // Monthly AI allowance (rewrites and translations count the same).
+  // If the usage count can't be read, let the request through (as when recording
+  // fails below) rather than throwing an unhandled 500 at the AI panel.
+  const allowance = await canUseAi(shop, plan).catch((e) => {
+    console.error("[app.api.ai] could not read AI usage", e instanceof Error ? e.message : e);
+    return null;
+  });
+  if (allowance && !allowance.ok) {
+    return fail(allowance.message ?? "You've used this month's AI rewrites.", 402, {
+      code: "ai_quota",
+      upgradeHref: allowance.upgradeHref,
+    });
+  }
+
   try {
     const body = await readBody(request);
     const intent = body.intent;
@@ -182,6 +199,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       suggestion = await rewriteProduct({ title, descriptionHtml, options, tone, language, audience });
     } else {
       suggestion = await translateProduct({ title, descriptionHtml, options, language });
+    }
+
+    // Count only successful generations against the monthly allowance.
+    try {
+      await recordAiUsage(shop, intent);
+    } catch (e) {
+      console.error("[app.api.ai] could not record AI usage", e instanceof Error ? e.message : e);
     }
 
     return data<AiActionResult>({ ok: true, intent, productId: product.id, suggestion });

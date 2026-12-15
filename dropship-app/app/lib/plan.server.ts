@@ -15,7 +15,10 @@ import { authenticate, unauthenticated } from "../shopify.server";
 import {
   PAID_PLAN_KEYS,
   PLANS,
+  PLAN_ORDER,
+  tierRank,
   canImport as fitsQuota,
+  canUseAiRewrite,
   currentPlanFromSubscriptions,
   minimumTierFor,
   nextQuotaReset,
@@ -42,11 +45,19 @@ export interface ShopPlan {
   features: Record<PlanFeature, boolean>;
   /** Imports allowed per calendar month (UTC); null means unlimited. */
   importsPerMonth: number | null;
+  /** AI rewrites or translations allowed per calendar month (UTC); 0 without AI copy. */
+  aiRewritesPerMonth: number;
 }
 
 function planFor(tier: PlanTier): ShopPlan {
   const p = PLANS[tier];
-  return { key: tier, name: p.name, features: { ...p.features }, importsPerMonth: p.importsPerMonth };
+  return {
+    key: tier,
+    name: p.name,
+    features: { ...p.features },
+    importsPerMonth: p.importsPerMonth,
+    aiRewritesPerMonth: p.aiRewritesPerMonth,
+  };
 }
 
 export const STARTER_PLAN: ShopPlan = planFor("starter");
@@ -154,6 +165,45 @@ export function importLimitMessage(plan: ShopPlan, remaining: number, count = 1)
       ? `You have ${remaining} import${remaining === 1 ? "" : "s"} left this month on ${plan.name}, not enough for ${count}.`
       : `You've used all ${plan.importsPerMonth} imports included in ${plan.name} this month.`;
   return `${head} Upgrade to ${PLANS.pro.name} for ${PLANS.pro.importsPerMonth} a month, or wait until ${resets} when your count resets.`;
+}
+
+/** AI rewrites and translations recorded this calendar month (UTC), the AI quota window. */
+export function aiRewritesThisMonth(shop: string, now = new Date()): Promise<number> {
+  return db.aiUsage.count({ where: { shop, createdAt: { gte: startOfBillingMonth(now) } } });
+}
+
+/** Record one successful AI rewrite or translation against the shop's monthly allowance. */
+export async function recordAiUsage(shop: string, intent: string): Promise<void> {
+  await db.aiUsage.create({ data: { shop, intent } });
+}
+
+export interface AiAllowance {
+  ok: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+  /** Friendly message for the merchant when `ok` is false. */
+  message: string | null;
+  upgradeHref: string;
+}
+
+/** Whether `count` more AI rewrites fit in the shop's plan this month. */
+export async function canUseAi(shop: string, plan: ShopPlan, count = 1): Promise<AiAllowance> {
+  const limit = plan.aiRewritesPerMonth;
+  const used = await aiRewritesThisMonth(shop);
+  const remaining = Math.max(0, limit - used);
+  const ok = canUseAiRewrite(plan.key, used, count);
+  return { ok, used, limit, remaining, message: ok ? null : aiLimitMessage(plan), upgradeHref: UPGRADE_HREF };
+}
+
+export function aiLimitMessage(plan: ShopPlan): string {
+  const resets = nextQuotaReset().toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  const head = `You've used all ${plan.aiRewritesPerMonth} AI rewrites included in ${plan.name} this month.`;
+  const higher = PLAN_ORDER.slice(tierRank(plan.key) + 1)
+    .map((t) => PLANS[t])
+    .find((p) => p.aiRewritesPerMonth > plan.aiRewritesPerMonth);
+  const upgrade = higher ? ` Upgrade to ${higher.name} for ${higher.aiRewritesPerMonth} a month, or wait` : " Wait";
+  return `${head}${upgrade} until ${resets} when your count resets.`;
 }
 
 /** Friendly message for a feature the plan doesn't include. */

@@ -1494,8 +1494,9 @@ function ImportStep({
           card needed.
           <span>
             {PLANS.pro.name} adds {PLANS.pro.importsPerMonth ?? 0} imports a
-            month, auto-order on AliExpress and AI product copy, whenever you
-            need them.
+            month, auto-order on AliExpress and{" "}
+            {PLANS.pro.aiRewritesPerMonth} AI product rewrites a month, whenever
+            you need them.
           </span>
         </p>
       </motion.div>

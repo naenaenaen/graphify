@@ -90,6 +90,11 @@ function importsCell(tier: PlanTier): string {
   return n === null ? "Unlimited" : formatNumber(n);
 }
 
+function aiRewritesCell(tier: PlanTier): CellValue {
+  const n = PLANS[tier].aiRewritesPerMonth;
+  return n > 0 ? formatNumber(n) : false;
+}
+
 const COMPARISON: ComparisonGroup[] = [
   {
     title: "Import",
@@ -109,6 +114,11 @@ const COMPARISON: ComparisonGroup[] = [
           pro: PLANS.pro.features.aiCopy,
           scale: PLANS.scale.features.aiCopy,
         },
+      },
+      {
+        label: "AI rewrites per month",
+        hint: "Each rewrite or translation counts as one. Resets on the first of the month.",
+        values: { starter: aiRewritesCell("starter"), pro: aiRewritesCell("pro"), scale: aiRewritesCell("scale") },
       },
     ],
   },
@@ -762,6 +772,14 @@ const FAQ: { q: string; a: string }[] = [
     a: "New imports pause until your allowance resets on the first day of the next month (UTC). Products you have already imported are not affected. You can upgrade at any time to keep importing.",
   },
   {
+    q: "Is AI copy unlimited?",
+    a: `No. ${PLANS.pro.name} includes ${formatNumber(PLANS.pro.aiRewritesPerMonth)} AI rewrites or translations a month and ${
+      PLANS.scale.name
+    } includes ${formatNumber(
+      PLANS.scale.aiRewritesPerMonth,
+    )}. Only suggestions that are generated count, and the allowance resets on the first day of each month (UTC).`,
+  },
+  {
     q: "Can I switch plans or cancel?",
     a: "Yes, from this page. A switch takes effect right away. If you move back to Starter, Shopify credits the unused part of your current period.",
   },
@@ -805,7 +823,7 @@ function BillingFaq() {
 export const previewProps: BillingViewProps = {
   data: {
     current: { tier: "starter", planKey: null, cycle: null, subscription: null },
-    usage: { importsThisMonth: 20, limit: PLANS.starter.importsPerMonth, resetsOn: "2027-01-01T00:00:00.000Z" },
+    usage: { importsThisMonth: 80, limit: PLANS.starter.importsPerMonth, resetsOn: "2027-01-01T00:00:00.000Z" },
     testMode: false,
   },
   pending: null,

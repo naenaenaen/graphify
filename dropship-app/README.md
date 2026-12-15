@@ -94,7 +94,7 @@ flowchart LR
 | `app/lib/shopify-push.server.ts` | Build the `productSet` input and push to Shopify. |
 | `app/lib/orders.server.ts` | Map orders to supplier SKUs, record them, fulfil with tracking. |
 | `app/lib/sync.server.ts` | Supplier price and stock sync. |
-| `prisma/schema.prisma` | `Session`, `ShopSettings`, `ImportedProduct`, `SupplierOrder`. |
+| `prisma/schema.prisma` | `Session`, `ShopSettings`, `ImportedProduct`, `SupplierOrder`, `AiUsage` (monthly AI rewrite count). |
 | `extension-browser/` | Chrome / Edge / Firefox (MV3) extension. |
 | `extensions/dropflow-trust/` | Theme app extension. |
 | `tests/` | Vitest unit tests for the backend library. |
@@ -205,7 +205,9 @@ monthly and annual) are defined in `app/lib/billing.ts` and passed to
 charges public (App Store) apps, so use a development store while testing.
 `app/lib/plan.server.ts` reads the shop's plan and enforces it: the Starter
 import allowance (import page, dashboard quick import, onboarding, Discover,
-Bulk and the browser extension, which gets HTTP 402), AI copy (Pro), AliExpress
+Bulk and the browser extension, which gets HTTP 402), AI copy (Pro) and its
+monthly AI rewrite allowance (counted in the `AiUsage` table; HTTP 402 with
+`code: "ai_quota"` when used up), AliExpress
 auto-ordering (Pro) and the scheduled `/jobs/sync` run (Scale only). If the plan
 can't be read, the shop is treated as Starter.
 

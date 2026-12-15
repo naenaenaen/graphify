@@ -41,6 +41,8 @@ export interface PlanDefinition {
   monthlyPrice: number;
   /** Product imports allowed per calendar month; null means unlimited. */
   importsPerMonth: number | null;
+  /** AI rewrites or translations allowed per calendar month; 0 when the plan has no AI copy. */
+  aiRewritesPerMonth: number;
   features: Record<PlanFeature, boolean>;
   /** Short highlights shown on the plan card. */
   highlights: string[];
@@ -58,7 +60,8 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     name: "Starter",
     tagline: "Try DropFlow on a few products.",
     monthlyPrice: 0,
-    importsPerMonth: 25,
+    importsPerMonth: 100,
+    aiRewritesPerMonth: 0,
     features: {
       autoOrderAliexpress: false,
       aiCopy: false,
@@ -66,7 +69,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
       prioritySupport: false,
     },
     highlights: [
-      "25 imports a month",
+      "100 imports a month",
       "AliExpress, Alibaba and Temu",
       "Pricing rules and push to Shopify",
       "Manual order fulfilment",
@@ -76,8 +79,9 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     tier: "pro",
     name: "Pro",
     tagline: "For a store that is starting to sell.",
-    monthlyPrice: 19.99,
+    monthlyPrice: 9.99,
     importsPerMonth: 500,
+    aiRewritesPerMonth: 50,
     features: {
       autoOrderAliexpress: true,
       aiCopy: true,
@@ -88,6 +92,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
       "500 imports a month",
       "Auto-order on AliExpress",
       "AI product titles and descriptions",
+      "50 AI rewrites a month",
       "Everything in Starter",
     ],
     recommended: true,
@@ -96,8 +101,9 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     tier: "scale",
     name: "Scale",
     tagline: "For catalogues that never sit still.",
-    monthlyPrice: 49.99,
+    monthlyPrice: 18.99,
     importsPerMonth: null,
+    aiRewritesPerMonth: 100,
     features: {
       autoOrderAliexpress: true,
       aiCopy: true,
@@ -108,6 +114,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
       "Unlimited imports",
       "Automatic price and stock sync",
       "Priority support",
+      "100 AI rewrites a month",
       "Everything in Pro",
     ],
   },
@@ -250,6 +257,16 @@ export function canImport(planName: string | null | undefined, usedThisMonth: nu
   return limit === null || usedThisMonth + count <= limit;
 }
 
+/** Monthly AI rewrite/translate allowance; 0 when the plan has no AI copy. */
+export function aiRewriteLimit(planName: string | null | undefined): number {
+  return PLANS[tierOf(planName)].aiRewritesPerMonth;
+}
+
+/** Whether `count` more AI rewrites fit under the plan given what was used this month. */
+export function canUseAiRewrite(planName: string | null | undefined, usedThisMonth: number, count = 1): boolean {
+  return usedThisMonth + count <= aiRewriteLimit(planName);
+}
+
 /** Cheapest tier that unlocks a feature, for upgrade prompts. */
 export function minimumTierFor(feature: PlanFeature): PlanTier {
   return PLAN_ORDER.find((t) => PLANS[t].features[feature]) ?? "scale";
@@ -315,7 +332,7 @@ export function currentPlanFromSubscriptions(subscriptions: SubscriptionLike[] |
   };
 }
 
-/** First instant of the current calendar month (UTC), the import-quota window. */
+/** First instant of the current calendar month (UTC), the import and AI quota window. */
 export function startOfBillingMonth(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }

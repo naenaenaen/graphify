@@ -1032,11 +1032,11 @@ export const previewProps: DashboardViewProps = {
     ],
   },
   // Example usage for the preview only.
-  plan: { name: "Starter", importsUsed: 21, importsLimit: 25, upgradeHref: "/app/billing" },
+  plan: { name: "Starter", importsUsed: 84, importsLimit: PLANS.starter.importsPerMonth, upgradeHref: "/app/billing" },
 };
 
 /** A brand-new install, for reviewing the empty states. */
 export const previewPropsEmpty: DashboardViewProps = {
   data: { ...mockDashboardEmpty, openProfit: 0, supplierMix: [] },
-  plan: { name: "Starter", importsUsed: 0, importsLimit: 25, upgradeHref: "/app/billing" },
+  plan: { name: "Starter", importsUsed: 0, importsLimit: PLANS.starter.importsPerMonth, upgradeHref: "/app/billing" },
 };
